@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.block.Blocks;
 import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -337,13 +338,27 @@ public class SoulCore implements ModInitializer {
                                 || !world.getBlockState(head).isAir()
                                 || !world.getBlockState(feet).getFluidState().isEmpty()) continue;
                         var floorState = world.getBlockState(floor);
-                        if (floorState.isAir() || !floorState.getFluidState().isEmpty()) continue;
+                        if (!isSafeFloor(floorState)) continue;
                         return feet;
                     }
                 }
             }
         }
         return null;
+    }
+
+    private static boolean isSafeFloor(net.minecraft.block.BlockState state) {
+        return !state.isAir()
+                && state.getFluidState().isEmpty()
+                && !state.isOf(Blocks.MAGMA_BLOCK)
+                && !state.isOf(Blocks.CAMPFIRE)
+                && !state.isOf(Blocks.SOUL_CAMPFIRE)
+                && !state.isOf(Blocks.FIRE)
+                && !state.isOf(Blocks.SOUL_FIRE)
+                && !state.isOf(Blocks.CACTUS)
+                && !state.isOf(Blocks.POWDER_SNOW)
+                && !state.isOf(Blocks.SWEET_BERRY_BUSH)
+                && !state.isOf(Blocks.WITHER_ROSE);
     }
 
     private static BlockPos findFallStart(ServerWorld world, BlockPos center) {
@@ -386,7 +401,7 @@ public class SoulCore implements ModInitializer {
                     if (!world.getBlockState(feet).isAir()
                             || !world.getBlockState(head).isAir()) continue;
                     var floorState = world.getBlockState(floor);
-                    if (floorState.isAir() || !floorState.getFluidState().isEmpty()) continue;
+                    if (!isSafeFloor(floorState)) continue;
                     return feet;
                 }
             }
