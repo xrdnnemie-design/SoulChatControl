@@ -65,6 +65,10 @@ jobs:
           s = core.read_text()
           s = s.replace("host.getName()", "host.name()")
           s = s.replace(".requires(SoulCore::isHost)", "")
+          s = s.replace(
+              "refreshTab(ctx.getSource());",
+              "refreshTab(ctx.getSource().getServer());"
+          )
           core.write_text(s)
 
           s = mixin.read_text()
