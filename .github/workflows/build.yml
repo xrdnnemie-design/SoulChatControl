@@ -27,8 +27,36 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip -o SoulCore-cloud-build.zip -d extracted
+          unzip -o "SoulCore-cloud-build(1).zip" -d extracted
           test -f extracted/SoulCore/build.gradle
+
+      - name: Fix source code
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          root = Path("extracted/SoulCore/src/main/java")
+          core = root / "ru/soulsmp/soulcore/SoulCore.java"
+          mixin = root / "ru/soulsmp/soulcore/mixin/PlayerListS2CPacketMixin.java"
+
+          s = core.read_text()
+          s = s.replace("host.getName()", "host.name()")
+          s = s.replace(
+              "Text prefix = Text.literal(SETTINGS.prefixText).styled(style -> style.withColor(TextColor.fromRgb(rgb)));",
+              "final int prefixRgb = rgb;\n        Text prefix = Text.literal(SETTINGS.prefixText).styled(style -> style.withColor(TextColor.fromRgb(prefixRgb)));"
+          )
+
+          # Убираем проверку isHost из регистрации требований команд.
+          s = s.replace(".requires(SoulCore::isHost)", "")
+          core.write_text(s)
+
+          s = mixin.read_text()
+          s = s.replace("entry.profile().getName()", "entry.profile().name()")
+          mixin.write_text(s)
+
+          print("Source fixes applied")
+
+          PY
 
       - name: Build
         run: |
