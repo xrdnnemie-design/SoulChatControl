@@ -1,3 +1,4 @@
+
 name: Build SoulCore
 
 on:
@@ -25,10 +26,15 @@ jobs:
         with:
           gradle-version: '9.2.0'
 
-      - name: Extract SoulCore project
+      - name: Extract SoulCore
         run: |
           unzip -o SoulCore-cloud-build.zip -d extracted
           test -f extracted/SoulCore/build.gradle
+
+      - name: Fix GameProfile methods
+        run: |
+          sed -i 's/host\.getName()/host.name()/g' extracted/SoulCore/src/main/java/ru/soulsmp/soulcore/SoulCore.java
+          sed -i 's/entry\.profile()\.getName()/entry.profile().name()/g' extracted/SoulCore/src/main/java/ru/soulsmp/soulcore/mixin/PlayerListS2CPacketMixin.java
 
       - name: Build SoulCore
         run: |
