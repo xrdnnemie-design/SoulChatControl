@@ -266,6 +266,12 @@ def make_biome(dim, row):
         {"particle":{"type":particle},"probability":0.01}
       ]
     })
+    features = template.get("features", [])
+    # Minecraft accepts biome feature-step arrays with omitted trailing empty steps;
+    # normalize every generated biome to the full 11-step 1.21.11 layout.
+    if len(features) > 11:
+        raise ValueError(f"{dim}: vanilla biome {source_name} has {len(features)} feature steps (expected at most 11)")
+    features = list(features) + [[] for _ in range(11 - len(features))]
     return {
       "has_precipitation": template.get("has_precipitation", False),
       "temperature": template.get("temperature", 0.5),
@@ -273,7 +279,7 @@ def make_biome(dim, row):
       "attributes": attributes,
       "effects": effects,
       "carvers": template.get("carvers", []),
-      "features": template.get("features", [[] for _ in range(11)]),
+      "features": features,
       "spawners": template.get("spawners", {}),
       "spawn_costs": template.get("spawn_costs", {})
     }
