@@ -302,7 +302,7 @@ public class SoulCore implements ModInitializer {
 
         BlockPos biomePos = located.getFirst();
         BlockPos safePos = dimensionName.equals("underend")
-                ? findSafeCave(target, biomePos) : findSafeSurface(target, biomePos);
+                ? findSafeCave(target, biomePos, biomeKey) : findSafeSurface(target, biomePos, biomeKey);
         if (safePos == null) {
             source.sendError(Text.literal("Биом найден, но рядом не удалось найти безопасное место."));
             return 0;
@@ -317,6 +317,10 @@ public class SoulCore implements ModInitializer {
     }
 
     private static BlockPos findSafeCave(ServerWorld world, BlockPos center) {
+        return findSafeCave(world, center, null);
+    }
+
+    private static BlockPos findSafeCave(ServerWorld world, BlockPos center, RegistryKey<Biome> requiredBiome) {
         int[] verticalOffsets = {0, 8, -8, 16, -16, 24, -24, 32, -32, 40, -40, 48, -48, 56, -56, 64, -64};
         for (int radius = 0; radius <= 64; radius += 8) {
             for (int dx = -radius; dx <= radius; dx += 8) {
@@ -330,6 +334,7 @@ public class SoulCore implements ModInitializer {
                         BlockPos feet = new BlockPos(x, y, z);
                         BlockPos head = feet.up();
                         BlockPos floor = feet.down();
+                        if (requiredBiome != null && !world.getBiome(feet).matchesKey(requiredBiome)) continue;
                         if (!world.getBlockState(feet).isAir()
                                 || !world.getBlockState(head).isAir()
                                 || !world.getBlockState(feet).getFluidState().isEmpty()) continue;
@@ -364,6 +369,10 @@ public class SoulCore implements ModInitializer {
     }
 
     private static BlockPos findSafeSurface(ServerWorld world, BlockPos center) {
+        return findSafeSurface(world, center, null);
+    }
+
+    private static BlockPos findSafeSurface(ServerWorld world, BlockPos center, RegistryKey<Biome> requiredBiome) {
         for (int radius = 0; radius <= 32; radius += 8) {
             for (int dx = -radius; dx <= radius; dx += 8) {
                 for (int dz = -radius; dz <= radius; dz += 8) {
@@ -374,6 +383,7 @@ public class SoulCore implements ModInitializer {
                     BlockPos feet = new BlockPos(x, y, z);
                     BlockPos head = feet.up();
                     BlockPos floor = feet.down();
+                    if (requiredBiome != null && !world.getBiome(feet).matchesKey(requiredBiome)) continue;
                     if (y <= world.getBottomY() || y >= world.getTopY()
                             || !world.getBlockState(feet).isAir()
                             || !world.getBlockState(head).isAir()) continue;
