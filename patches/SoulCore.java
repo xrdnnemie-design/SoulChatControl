@@ -33,6 +33,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -110,7 +111,7 @@ public class SoulCore implements ModInitializer {
 
             ServerWorld target = world.getServer().getWorld(destination);
             if (target == null) return;
-            for (ServerPlayerEntity player : world.getPlayers()) {
+            for (ServerPlayerEntity player : List.copyOf(world.getPlayers())) {
                 if (player.getY() < -20.0) {
                     BlockPos origin = BlockPos.ofFloored(player.getX(), 0, player.getZ());
                     BlockPos start = findFallStart(target, origin);
