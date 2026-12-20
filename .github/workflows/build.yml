@@ -85,6 +85,13 @@ jobs:
           print("Source fixes applied")
           PY
 
+      - name: Apply SoulCore implementation
+        run: |
+          cp patches/SoulCore.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/SoulCore.java"
+          cp patches/PlayerListS2CPacketMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/PlayerListS2CPacketMixin.java"
+          mkdir -p "$PROJECT_DIR/src/main/resources/data/soulcore/dimension"
+          cp patches/underend.json "$PROJECT_DIR/src/main/resources/data/soulcore/dimension/underend.json"
+
       - name: Build
         run: |
           cd "$PROJECT_DIR"
