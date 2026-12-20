@@ -157,8 +157,26 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
                 "then_run":{"type":"minecraft:block","result_state":{"Name":surface}}
               }
             })
-    # Keep vanilla boundary rules (including bedrock floor/roof) as the final fallback.
-    rules.append(data["surface_rule"])
+    # Preserve bedrock boundaries before biome surface overrides, otherwise
+    # a custom floor/ceiling rule could replace the bedrock roof or floor.
+    base_rule = data["surface_rule"]
+
+    def contains_bedrock(node):
+        if isinstance(node, dict):
+            if node.get("type") == "minecraft:block" and node.get("result_state", {}).get("Name") == "minecraft:bedrock":
+                return True
+            return any(contains_bedrock(child) for child in node.values())
+        if isinstance(node, list):
+            return any(contains_bedrock(child) for child in node)
+        return False
+
+    if base_rule.get("type") == "minecraft:sequence":
+        base_sequence = base_rule.get("sequence", [])
+        boundary_rules = [rule for rule in base_sequence if contains_bedrock(rule)]
+        remaining_rules = [rule for rule in base_sequence if not contains_bedrock(rule)]
+        rules = boundary_rules + rules + remaining_rules
+    else:
+        rules.append(base_rule)
     data["surface_rule"] = {"type":"minecraft:sequence","sequence":rules}
     write_json(ROOT / "worldgen/noise_settings" / f"{dim}.json", data)
 
