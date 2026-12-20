@@ -93,8 +93,47 @@ jobs:
           cp patches/generate_worldgen.py "$PROJECT_DIR/generate_worldgen.py"
           cd "$PROJECT_DIR"
           python3 generate_worldgen.py
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("src/main/resources/data")
+          for path in root.rglob("*.json"):
+              try:
+                  json.loads(path.read_text(encoding="utf-8"))
+              except Exception as exc:
+                  raise SystemExit(f"Invalid JSON: {path}: {exc}")
+
+          soul = root / "soulcore"
+          expected_dimensions = {"underend", "wormhole", "iznanka"}
+          for name in expected_dimensions:
+              dimension = json.loads((soul / "dimension" / f"{name}.json").read_text())
+              assert dimension["type"] == f"soulcore:{name}_type", name
+              assert dimension["generator"]["settings"] == f"soulcore:{name}", name
+              assert (soul / "dimension_type" / f"{name}_type.json").exists(), name
+              assert (soul / "worldgen" / "noise_settings" / f"{name}.json").exists(), name
+
+          biomes = list((soul / "worldgen" / "biome").glob("*.json"))
+          assert len(biomes) == 30, f"Expected 30 biomes, got {len(biomes)}"
+          for path in biomes:
+              biome = json.loads(path.read_text())
+              assert len(biome.get("features", [])) == 11, f"Invalid feature steps: {path}"
+              assert "carvers" in biome and "spawners" in biome, f"Incomplete biome: {path}"
+
+          structure_sets = list((soul / "worldgen" / "structure_set").glob("*.json"))
+          structures = list((soul / "worldgen" / "structure").glob("*.json"))
+          assert len(structure_sets) == 6, f"Expected 6 structure sets, got {len(structure_sets)}"
+          assert len(structures) == 6, f"Expected 6 structures, got {len(structures)}"
+
+          for path in [root / "minecraft/worldgen/noise_settings/overworld.json",
+                       root / "minecraft/worldgen/noise_settings/nether.json",
+                       root / "minecraft/dimension_type/the_nether.json"]:
+              assert path.exists(), f"Missing vanilla worldgen override: {path}"
+
+          print("Static datapack validation passed.")
+          PY
           cd - >/dev/null
-          sed -i "s/^mod_version=.*/mod_version=0.3.1/" "$PROJECT_DIR/gradle.properties"
+          sed -i "s/^mod_version=.*/mod_version=0.4.0/" "$PROJECT_DIR/gradle.properties"
 
       - name: Build
         run: |
@@ -104,6 +143,6 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SoulCore-0.3.1-JAR
+          name: SoulCore-0.4.0-JAR
           path: extracted/**/build/libs/*.jar
           if-no-files-found: error
