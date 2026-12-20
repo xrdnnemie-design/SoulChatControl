@@ -14,6 +14,7 @@ import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -83,7 +84,9 @@ public class SoulCore implements ModInitializer {
 
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             if (!"underend".equals(SETTINGS.spawnModes.get(newPlayer.getUuidAsString()))) return;
-            ServerWorld underEnd = ((ServerWorld) newPlayer.getWorld()).getServer().getWorld(UNDEREND_KEY);
+             MinecraftServer server = newPlayer.getServer();
+            if (server == null) return;
+            ServerWorld underEnd = server.getWorld(UNDEREND_KEY);
             if (underEnd != null) {
                 newPlayer.teleport(underEnd, 0.5, 80.0, 0.5,
                         Set.of(), newPlayer.getYaw(), newPlayer.getPitch(), false);
@@ -217,7 +220,8 @@ public class SoulCore implements ModInitializer {
 
     private static boolean isOperator(ServerCommandSource source) {
         ServerPlayerEntity player = source.getPlayer();
-        return player == null || source.getServer().getPlayerManager().isOperator(player.getGameProfile());
+        return player == null || source.getServer().getPlayerManager().isOperator(
+                PlayerConfigEntry.fromNickname(player.getName().getString()));
     }
 
     private static boolean isHost(ServerCommandSource source) {
