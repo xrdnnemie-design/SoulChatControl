@@ -102,6 +102,12 @@ POINTS = [
  (0.4,-0.3,0.0,-0.8,-0.4),(0.8,0.7,-0.4,0.0,0.0)
 ]
 
+DEPTH_VALUES = {
+ "underend": [-0.8,-0.6,-0.4,-0.2,0.0,0.2,0.4,0.6,0.8,1.0],
+ "wormhole": [-0.6,-0.45,-0.3,-0.15,0.0,0.15,0.3,0.45,0.6,0.75],
+ "iznanka": [-0.7,-0.55,-0.4,-0.25,-0.1,0.05,0.2,0.35,0.5,0.65]
+}
+
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
@@ -115,9 +121,11 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     data["noise"]["height"] = height
     data["noise"]["size_horizontal"] = 2 if dim in ("underend", "wormhole") else 1
     if dim == "underend":
-        # Disable aquifers instead of assigning the invalid fluid id minecraft:air.
+        # Disable aquifers and borrow the vanilla vertical depth sampler so
+        # multi-noise biomes can occupy distinct cave layers.
         data["aquifers_enabled"] = False
         data["ore_veins_enabled"] = False
+        data["noise_router"]["depth"] = "minecraft:overworld/depth"
     surfaces = {
       "underend": ["minecraft:gray_concrete","minecraft:purple_concrete","minecraft:amethyst_block","minecraft:deepslate","minecraft:obsidian","minecraft:calcite","minecraft:packed_ice","minecraft:crying_obsidian","minecraft:moss_block","minecraft:quartz_block"],
       "wormhole": ["minecraft:coarse_dirt","minecraft:warped_nylium","minecraft:clay","minecraft:tuff","minecraft:red_sandstone","minecraft:red_nether_bricks","minecraft:moss_block","minecraft:rooted_dirt","minecraft:sand","minecraft:prismarine"],
@@ -331,10 +339,11 @@ for dim, rows in SETS.items():
     for i, row in enumerate(rows):
         name = row[0]
         t,h,c,e,w = POINTS[i]
+        depth = DEPTH_VALUES[dim][i]
         params = {
           "temperature":[t-0.16,t+0.16], "humidity":[h-0.16,h+0.16],
           "continentalness":[c-0.16,c+0.16], "erosion":[e-0.16,e+0.16],
-          "depth":[0.0,0.0], "weirdness":[w-0.16,w+0.16], "offset":0.0
+          "depth":[depth-0.16,depth+0.16], "weirdness":[w-0.16,w+0.16], "offset":0.0
         }
         entries.append({"parameters":params,"biome":f"soulcore:{dim}_{name}"})
         write_json(ROOT / "worldgen/biome" / f"{dim}_{name}.json", make_biome(dim,row))
