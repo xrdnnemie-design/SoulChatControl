@@ -65,21 +65,35 @@ def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
-def make_noise_settings(dim, preset, block, min_y, height):
+def make_noise_settings(dim, preset, block, min_y, height, rows):
     source = urllib.request.urlopen(BASE.format(preset), timeout=30).read()
     data = json.loads(source)
     data["default_block"] = {"Name": block}
     data["sea_level"] = -64 if dim == "wormhole" else 0
     data["noise"]["min_y"] = min_y
     data["noise"]["height"] = height
-    if dim == "iznanka":
-        # A pale mineral crust makes the floating-island dimension visually distinct.
-        data["surface_rule"] = {"type":"minecraft:block","result_state":{"Name":"minecraft:calcite"}}
     if dim == "underend":
         data["default_fluid"] = {"Name":"minecraft:air"}
-        data["surface_rule"] = {"type":"minecraft:block","result_state":{"Name":"minecraft:end_stone"}}
-    if dim == "wormhole":
-        data["surface_rule"] = {"type":"minecraft:block","result_state":{"Name":"minecraft:stone"}}
+    # Every biome gets its own surface material, so regions differ in terrain as well as color and atmosphere.
+    surfaces = {
+      "underend": ["minecraft:gray_concrete","minecraft:purple_concrete","minecraft:amethyst_block","minecraft:deepslate","minecraft:obsidian","minecraft:calcite","minecraft:packed_ice","minecraft:crying_obsidian","minecraft:moss_block","minecraft:quartz_block"],
+      "wormhole": ["minecraft:coarse_dirt","minecraft:warped_nylium","minecraft:clay","minecraft:tuff","minecraft:red_sandstone","minecraft:red_nether_bricks","minecraft:moss_block","minecraft:rooted_dirt","minecraft:sand","minecraft:prismarine"],
+      "iznanka": ["minecraft:calcite","minecraft:pink_terracotta","minecraft:mud","minecraft:deepslate","minecraft:bone_block","minecraft:blue_ice","minecraft:moss_block","minecraft:prismarine","minecraft:purpur_block","minecraft:smooth_quartz"]
+    }[dim]
+    rules = []
+    for row, surface in zip(rows, surfaces):
+        biome_id = f"soulcore:{dim}_{row[0]}"
+        rules.append({
+          "type":"minecraft:condition",
+          "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
+          "then_run":{
+            "type":"minecraft:condition",
+            "if_true":{"type":"minecraft:stone_depth","add_surface_depth":False,"offset":0,"secondary_depth_range":0,"surface_type":"floor"},
+            "then_run":{"type":"minecraft:block","result_state":{"Name":surface}}
+          }
+        })
+    rules.append({"type":"minecraft:block","result_state":{"Name":block}})
+    data["surface_rule"] = {"type":"minecraft:sequence","sequence":rules}
     write_json(ROOT / "worldgen/noise_settings" / f"{dim}.json", data)
 
 def make_biome(dim, row):
@@ -98,7 +112,7 @@ def make_biome(dim, row):
 
 for dim, rows in SETS.items():
     preset, dimension_type, block, min_y, height = NOISE_PRESETS[dim]
-    make_noise_settings(dim, preset, block, min_y, height)
+    make_noise_settings(dim, preset, block, min_y, height, rows)
     entries = []
     for i, row in enumerate(rows):
         name = row[0]
