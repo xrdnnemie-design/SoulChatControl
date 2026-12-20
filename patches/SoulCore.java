@@ -292,7 +292,7 @@ public class SoulCore implements ModInitializer {
         RegistryKey<Biome> biomeKey = RegistryKey.of(
                 RegistryKeys.BIOME, Identifier.of(MOD_ID, dimensionName + "_" + normalized));
         BlockPos origin = BlockPos.ofFloored(player.getX(), player.getY(), player.getZ());
-        var located = target.locateBiome(entry -> entry.matchesKey(biomeKey), origin, 6400, 32, 32);
+        var located = target.locateBiome(entry -> entry.matchesKey(biomeKey), origin, 4096, 64, 32);
         if (located == null) {
             source.sendError(Text.literal("Биом не найден в радиусе поиска. Попробуй позже или с другой позиции."));
             return 0;
