@@ -24,6 +24,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.biome.Biome;
 
 import java.io.Reader;
@@ -89,6 +90,10 @@ public class SoulCore implements ModInitializer {
         });
 
         ServerTickEvents.END_WORLD_TICK.register(world -> {
+            if (world.getRegistryKey().equals(WORMHOLE_KEY)
+                    && !Boolean.TRUE.equals(world.getGameRules().get(GameRules.REDUCED_DEBUG_INFO))) {
+                world.getGameRules().setValue(GameRules.REDUCED_DEBUG_INFO, true, world.getServer());
+            }
             RegistryKey<World> current = world.getRegistryKey();
             RegistryKey<World> destination;
             // The fall route is layered below the End: End -> The Other Side
