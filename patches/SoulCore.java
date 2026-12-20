@@ -330,7 +330,7 @@ public class SoulCore implements ModInitializer {
                     int z = center.getZ() + dz;
                     for (int dy : verticalOffsets) {
                         int y = center.getY() + dy;
-                        if (y <= world.getBottomY() || y >= world.getTopY() - 1) continue;
+                        if (y <= world.getBottomY() || y >= (world.getBottomY() + world.getHeight()) - 1) continue;
                         BlockPos feet = new BlockPos(x, y, z);
                         BlockPos head = feet.up();
                         BlockPos floor = feet.down();
@@ -371,7 +371,7 @@ public class SoulCore implements ModInitializer {
                     int x = center.getX() + dx;
                     int z = center.getZ() + dz;
                     int surfaceY = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-                    int y = Math.min(316, world.getTopY() - 4);
+                    int y = Math.min(316, (world.getBottomY() + world.getHeight()) - 4);
                     if (surfaceY > y - 2) continue;
                     BlockPos feet = new BlockPos(x, y, z);
                     if (world.getBlockState(feet).isAir() && world.getBlockState(feet.up()).isAir()
@@ -394,7 +394,7 @@ public class SoulCore implements ModInitializer {
                     int x = center.getX() + dx;
                     int z = center.getZ() + dz;
                     int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-                    if (y <= world.getBottomY() || y >= world.getTopY() - 1) continue;
+                    if (y <= world.getBottomY() || y >= (world.getBottomY() + world.getHeight()) - 1) continue;
                     BlockPos feet = new BlockPos(x, y, z);
                     BlockPos head = feet.up();
                     BlockPos floor = feet.down();
