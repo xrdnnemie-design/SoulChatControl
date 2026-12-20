@@ -48,6 +48,13 @@ jobs:
 
           echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
 
+      - name: Save extracted source project
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoulCore-Source-Project
+          path: extracted/
+          if-no-files-found: error
+
       - name: Fix source code
         run: |
           python3 - <<'PY'
