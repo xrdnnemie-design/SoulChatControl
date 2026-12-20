@@ -77,14 +77,14 @@ public class SoulCore implements ModInitializer {
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             RegistryKey<World> current = world.getRegistryKey();
             RegistryKey<World> destination;
+            // The fall route is layered below the End: End -> The Other Side
+            // (Iznanka) -> UnderEnd -> Wormhole. Wormhole is the final layer.
             if (current.equals(World.END)) {
-                destination = UNDEREND_KEY;
-            } else if (current.equals(UNDEREND_KEY)) {
-                destination = WORMHOLE_KEY;
-            } else if (current.equals(WORMHOLE_KEY)) {
                 destination = IZNANKA_KEY;
             } else if (current.equals(IZNANKA_KEY)) {
                 destination = UNDEREND_KEY;
+            } else if (current.equals(UNDEREND_KEY)) {
+                destination = WORMHOLE_KEY;
             } else {
                 return;
             }
