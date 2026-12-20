@@ -86,9 +86,6 @@ jobs:
         run: |
           cp patches/SoulCore.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/SoulCore.java"
           cp patches/PlayerListS2CPacketMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/PlayerListS2CPacketMixin.java"
-          mkdir -p "$PROJECT_DIR/src/main/resources/data/soulcore/dimension"
-          cp patches/underend.json "$PROJECT_DIR/src/main/resources/data/soulcore/dimension/underend.json"
-          cp patches/wormhole.json "$PROJECT_DIR/src/main/resources/data/soulcore/dimension/wormhole.json"
           cp patches/SoulCore.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/SoulCore.java"
           cp patches/generate_worldgen.py "$PROJECT_DIR/generate_worldgen.py"
           cd "$PROJECT_DIR"
