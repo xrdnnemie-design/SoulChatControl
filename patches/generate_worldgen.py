@@ -125,7 +125,9 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
         # multi-noise biomes can occupy distinct cave layers.
         data["aquifers_enabled"] = False
         data["ore_veins_enabled"] = False
-        data["noise_router"]["depth"] = "minecraft:overworld/depth"
+        overworld_router = json.loads(urllib.request.urlopen(BASE.format("overworld"), timeout=30).read())["noise_router"]
+        for sampler_key in ("continents", "erosion", "ridges", "depth", "temperature", "vegetation"):
+            data["noise_router"][sampler_key] = overworld_router[sampler_key]
     surfaces = {
       "underend": ["minecraft:gray_concrete","minecraft:purple_concrete","minecraft:amethyst_block","minecraft:deepslate","minecraft:obsidian","minecraft:calcite","minecraft:packed_ice","minecraft:crying_obsidian","minecraft:moss_block","minecraft:quartz_block"],
       "wormhole": ["minecraft:coarse_dirt","minecraft:warped_nylium","minecraft:clay","minecraft:tuff","minecraft:red_sandstone","minecraft:red_nether_bricks","minecraft:moss_block","minecraft:rooted_dirt","minecraft:sand","minecraft:prismarine"],
