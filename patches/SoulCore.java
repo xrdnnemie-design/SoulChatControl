@@ -402,7 +402,9 @@ public class SoulCore implements ModInitializer {
                     if (!world.getBlockState(feet).isAir()
                             || !world.getBlockState(head).isAir()) continue;
                     var floorState = world.getBlockState(floor);
-                    if (!isSafeFloor(floorState)) continue;
+                    if (!world.getBlockState(feet).getFluidState().isEmpty()
+                            || !world.getBlockState(head).getFluidState().isEmpty()) continue;
+                    if (!isSafeFloor(world, floor, floorState)) continue;
                     return feet;
                 }
             }
