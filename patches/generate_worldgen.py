@@ -229,14 +229,18 @@ def make_biome(dim, row):
       "grass_color": hex_color(grass),
       "foliage_color": hex_color(grass)
     }
-    attributes = {
+    attributes = dict(template.get("attributes", {}))
+    attributes.update({
       "minecraft:visual/sky_color": hex_color(sky),
       "minecraft:visual/fog_color": hex_color(fog),
       "minecraft:visual/water_fog_color": hex_color(water),
       "minecraft:visual/sky_light_color": hex_color(fog),
       "minecraft:visual/sky_light_factor": 0.65 if dim == "underend" else 1.0,
-      "minecraft:visual/cloud_color": cloud
-    }
+      "minecraft:visual/cloud_color": cloud,
+      "minecraft:visual/ambient_particles": [
+        {"particle":{"type":particle},"probability":0.01}
+      ]
+    })
     return {
       "has_precipitation": template.get("has_precipitation", False),
       "temperature": template.get("temperature", 0.5),
