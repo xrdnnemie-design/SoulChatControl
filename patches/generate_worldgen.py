@@ -260,11 +260,13 @@ def make_structures(dim, rows):
       "structures":[{"structure":f"soulcore:{portal_id}","weight":1}]
     })
 
-    # One additional landmark per dimension, each with a distinct vanilla loot table.
+    # Place the second landmark only in biomes that fit its environment.
     if dim == "underend":
         key = f"{dim}_buried_city"
+        landmark_biomes = [f"soulcore:{dim}_{name}" for name in
+                           ("dead_stars", "echo_fields", "obsidian_ridges", "void_gardens")]
         structure = {
-          "type":"minecraft:jigsaw","biomes":biome_ids,"max_distance_from_center":116,
+          "type":"minecraft:jigsaw","biomes":landmark_biomes,"max_distance_from_center":116,
           "size":7,"spawn_overrides":{},"start_height":{"absolute":-27},
           "start_jigsaw_name":"minecraft:city_anchor",
           "start_pool":"minecraft:ancient_city/city_center",
@@ -274,15 +276,19 @@ def make_structures(dim, rows):
         spacing, separation, salt = 52, 24, 918273
     elif dim == "wormhole":
         key = f"{dim}_stranded_vessels"
+        landmark_biomes = [f"soulcore:{dim}_{name}" for name in
+                           ("glass_marsh", "ashen_coast", "sunken_fields")]
         structure = {
-          "type":"minecraft:shipwreck","biomes":biome_ids,"is_beached":True,
+          "type":"minecraft:shipwreck","biomes":landmark_biomes,"is_beached":True,
           "spawn_overrides":{},"step":"surface_structures"
         }
         spacing, separation, salt = 37, 12, 918274
     else:
         key = f"{dim}_forgotten_shelters"
+        landmark_biomes = [f"soulcore:{dim}_{name}" for name in
+                           ("mirror_pines", "pale_bloom", "blue_embers", "floating_crown")]
         structure = {
-          "type":"minecraft:igloo","biomes":biome_ids,
+          "type":"minecraft:igloo","biomes":landmark_biomes,
           "spawn_overrides":{},"step":"surface_structures"
         }
         spacing, separation, salt = 49, 20, 918275
