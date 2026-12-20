@@ -116,6 +116,8 @@ jobs:
               biome = json.loads(path.read_text())
               assert len(biome.get("features", [])) == 11, f"Invalid feature steps: {path}"
               assert "carvers" in biome and "spawners" in biome, f"Incomplete biome: {path}"
+              particles = biome.get("attributes", {}).get("minecraft:visual/ambient_particles", [])
+              assert particles and all(0 <= p["probability"] <= 1 for p in particles), f"Invalid ambient particles: {path}"
 
           structure_sets = list((soul / "worldgen" / "structure_set").glob("*.json"))
           structures = list((soul / "worldgen" / "structure").glob("*.json"))
