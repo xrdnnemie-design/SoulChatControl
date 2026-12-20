@@ -380,12 +380,12 @@ public class SoulCore implements ModInitializer {
                     int x = center.getX() + dx;
                     int z = center.getZ() + dz;
                     int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    if (y <= world.getBottomY() || y >= world.getTopY() - 1) continue;
                     BlockPos feet = new BlockPos(x, y, z);
                     BlockPos head = feet.up();
                     BlockPos floor = feet.down();
                     if (requiredBiome != null && !world.getBiome(feet).matchesKey(requiredBiome)) continue;
-                    if (y <= world.getBottomY() || y >= world.getTopY()
-                            || !world.getBlockState(feet).isAir()
+                    if (!world.getBlockState(feet).isAir()
                             || !world.getBlockState(head).isAir()) continue;
                     var floorState = world.getBlockState(floor);
                     if (floorState.isAir() || !floorState.getFluidState().isEmpty()) continue;
