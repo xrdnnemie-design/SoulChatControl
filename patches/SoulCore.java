@@ -14,6 +14,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.command.ServerCommandSource;
@@ -349,7 +350,7 @@ public class SoulCore implements ModInitializer {
 
     private static boolean isSafeFloor(net.minecraft.block.BlockState state) {
         return !state.isAir()
-                && state.getFluidState().isEmpty()
+                && !state.getFluidState().isIn(FluidTags.LAVA)
                 && !state.isOf(Blocks.MAGMA_BLOCK)
                 && !state.isOf(Blocks.CAMPFIRE)
                 && !state.isOf(Blocks.SOUL_CAMPFIRE)
