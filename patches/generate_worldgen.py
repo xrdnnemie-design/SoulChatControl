@@ -174,6 +174,12 @@ def make_vanilla_world_profiles():
     nether["noise"]["height"] = 256
     nether["noise"]["size_horizontal"] = 2
     nether["sea_level"] = 64
+    # Lower climate-noise frequency so Nether biome regions become much larger
+    # and remain vertically continuous from the floor toward the roof.
+    for climate_key in ("temperature", "vegetation"):
+        climate = nether["noise_router"].get(climate_key)
+        if isinstance(climate, dict) and "xz_scale" in climate:
+            climate["xz_scale"] *= 0.5
 
     def scale_vertical_gradients(value):
         if isinstance(value, dict):
