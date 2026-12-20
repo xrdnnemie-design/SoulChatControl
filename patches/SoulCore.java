@@ -21,7 +21,10 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
 
 import java.io.Reader;
 import java.io.Writer;
@@ -46,6 +49,17 @@ public class SoulCore implements ModInitializer {
     private static final RegistryKey<World> IZNANKA_KEY = RegistryKey.of(
             RegistryKeys.WORLD, Identifier.of(MOD_ID, "iznanka"));
     public static final Settings SETTINGS = loadSettings();
+    private static final Map<String, Set<String>> BIOME_NAMES = Map.of(
+            "underend", Set.of("ashen_wastes", "violet_glass", "dead_stars", "echo_fields",
+                    "obsidian_ridges", "soul_mist", "black_ice", "shattered_crown",
+                    "void_gardens", "celestial_sky"),
+            "wormhole", Set.of("rusted_meadows", "upside_down_forest", "glass_marsh",
+                    "hollow_highlands", "ashen_coast", "red_static", "sunken_fields",
+                    "fractured_grove", "silent_dunes", "inverted_sky"),
+            "iznanka", Set.of("mirror_pines", "pale_bloom", "night_bog", "hanging_vales",
+                    "bonewood", "blue_embers", "muted_orchard", "withered_sea",
+                    "far_echoes", "floating_crown")
+    );
 
     public static class PrefixData {
         public String text;
@@ -216,10 +230,90 @@ public class SoulCore implements ModInitializer {
                         return 1;
                     })));
 
+            dispatcher.register(literal("underend")
+                    .then(argument("biome", StringArgumentType.word()).executes(ctx ->
+                            teleportToBiome(ctx.getSource(), UNDEREND_KEY, "underend",
+                                    StringArgumentType.getString(ctx, "biome")))));
+            dispatcher.register(literal("wormhole")
+                    .then(argument("biome", StringArgumentType.word()).executes(ctx ->
+                            teleportToBiome(ctx.getSource(), WORMHOLE_KEY, "wormhole",
+                                    StringArgumentType.getString(ctx, "biome")))));
+            dispatcher.register(literal("iznanka")
+                    .then(argument("biome", StringArgumentType.word()).executes(ctx ->
+                            teleportToBiome(ctx.getSource(), IZNANKA_KEY, "iznanka",
+                                    StringArgumentType.getString(ctx, "biome")))));
+
             dispatcher.register(literal("soulspawn")
                     .then(literal("underend").executes(ctx -> setSpawnMode(ctx.getSource(), "underend")))
                     .then(literal("normal").executes(ctx -> setSpawnMode(ctx.getSource(), "normal"))));
         });
+    }
+
+    private static int teleportToBiome(ServerCommandSource source, RegistryKey<World> dimensionKey,
+                                             String dimensionName, String biomeName)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        if (!isOperator(source)) {
+            source.sendError(Text.literal("Недостаточно прав."));
+            return 0;
+        }
+        String normalized = biomeName.toLowerCase(java.util.Locale.ROOT);
+        if (!BIOME_NAMES.getOrDefault(dimensionName, Set.of()).contains(normalized)) {
+            source.sendError(Text.literal("Неизвестный биом. Проверь написание названия."));
+            return 0;
+        }
+
+        ServerPlayerEntity player = source.getPlayerOrThrow();
+        ServerWorld target = source.getServer().getWorld(dimensionKey);
+        if (target == null) {
+            source.sendError(Text.literal("Измерение не загружено: " + dimensionName));
+            return 0;
+        }
+
+        RegistryKey<Biome> biomeKey = RegistryKey.of(
+                RegistryKeys.BIOME, Identifier.of(MOD_ID, dimensionName + "_" + normalized));
+        BlockPos origin = BlockPos.ofFloored(player.getX(), player.getY(), player.getZ());
+        var located = target.locateBiome(entry -> entry.matchesKey(biomeKey), origin, 6400, 32, 32);
+        if (located == null) {
+            source.sendError(Text.literal("Биом не найден в радиусе поиска. Попробуй позже или с другой позиции."));
+            return 0;
+        }
+
+        BlockPos biomePos = located.getFirst();
+        BlockPos safePos = findSafeSurface(target, biomePos);
+        if (safePos == null) {
+            source.sendError(Text.literal("Биом найден, но рядом не удалось найти безопасное место."));
+            return 0;
+        }
+
+        player.teleport(target, safePos.getX() + 0.5, safePos.getY(), safePos.getZ() + 0.5,
+                Set.of(), player.getYaw(), player.getPitch(), false);
+        source.sendFeedback(() -> Text.literal("[SoulCore] Перемещение в " + dimensionName
+                + " / " + normalized + " (" + safePos.getX() + ", " + safePos.getY()
+                + ", " + safePos.getZ() + ")."), false);
+        return 1;
+    }
+
+    private static BlockPos findSafeSurface(ServerWorld world, BlockPos center) {
+        for (int radius = 0; radius <= 32; radius += 8) {
+            for (int dx = -radius; dx <= radius; dx += 8) {
+                for (int dz = -radius; dz <= radius; dz += 8) {
+                    if (radius != 0 && Math.abs(dx) != radius && Math.abs(dz) != radius) continue;
+                    int x = center.getX() + dx;
+                    int z = center.getZ() + dz;
+                    int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    BlockPos feet = new BlockPos(x, y, z);
+                    BlockPos head = feet.up();
+                    BlockPos floor = feet.down();
+                    if (y <= world.getBottomY() || y >= world.getTopY()
+                            || !world.getBlockState(feet).isAir()
+                            || !world.getBlockState(head).isAir()) continue;
+                    var floorState = world.getBlockState(floor);
+                    if (floorState.isAir() || !floorState.getFluidState().isEmpty()) continue;
+                    return feet;
+                }
+            }
+        }
+        return null;
     }
 
     private static int setSpawnMode(ServerCommandSource source, String mode) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
