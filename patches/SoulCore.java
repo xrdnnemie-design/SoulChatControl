@@ -117,7 +117,11 @@ public class SoulCore implements ModInitializer {
                     BlockPos start = destination.equals(UNDEREND_KEY)
                             ? findSafeCave(target, new BlockPos(origin.getX(), 32, origin.getZ()))
                             : findFallStart(target, origin);
-                    if (start == null) start = findSafeSurface(target, origin);
+                    if (start == null && destination.equals(UNDEREND_KEY)) {
+                        start = findSafeCave(target, new BlockPos(0, 32, 0));
+                    } else if (start == null) {
+                        start = findSafeSurface(target, origin);
+                    }
                     if (start != null) {
                         player.teleport(target, start.getX() + 0.5, start.getY(), start.getZ() + 0.5,
                                 Set.of(), player.getYaw(), player.getPitch(), false);
@@ -134,7 +138,7 @@ public class SoulCore implements ModInitializer {
             if (underEnd != null) {
                 BlockPos origin = new BlockPos(0, 0, 0);
                 BlockPos start = findSafeCave(underEnd, new BlockPos(0, 32, 0));
-                if (start == null) start = findSafeSurface(underEnd, origin);
+                if (start == null) start = findSafeCave(underEnd, new BlockPos(0, 32, 0));
                 if (start != null) {
                     newPlayer.teleport(underEnd, start.getX() + 0.5, start.getY(), start.getZ() + 0.5,
                             Set.of(), newPlayer.getYaw(), newPlayer.getPitch(), false);
