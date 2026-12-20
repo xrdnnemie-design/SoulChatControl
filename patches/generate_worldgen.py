@@ -7,9 +7,18 @@ ROOT = Path("src/main/resources/data/soulcore")
 BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/worldgen/noise_settings/{}.json"
 
 NOISE_PRESETS = {
-    "underend": ("end", "minecraft:the_end", "minecraft:end_stone", 0, 256),
-    "wormhole": ("amplified", "minecraft:overworld", "minecraft:stone", -64, 384),
-    "iznanka": ("floating_islands", "minecraft:overworld", "minecraft:calcite", 0, 256),
+    # None of the new dimensions reuse End terrain or End's island generator.
+    "underend": ("caves", "soulcore:underend_type", "minecraft:deepslate", -64, 384),
+    "wormhole": ("amplified", "soulcore:wormhole_type", "minecraft:tuff", -64, 384),
+    "iznanka": ("overworld", "soulcore:iznanka_type", "minecraft:calcite", -64, 384),
+}
+
+DIMENSION_TYPE_BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/dimension_type/overworld.json"
+
+DIMENSION_SKIES = {
+    "underend": ("#30263E", "#21182E", "#191323"),
+    "wormhole": ("#455A7A", "#2C3B55", "#242D40"),
+    "iznanka": ("#315B60", "#142C32", "#1B3438"),
 }
 
 SETS = {
@@ -93,25 +102,64 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     data["surface_rule"] = {"type":"minecraft:sequence","sequence":rules}
     write_json(ROOT / "worldgen/noise_settings" / f"{dim}.json", data)
 
+def hex_color(value):
+    return f"#{value:06X}"
+
 def make_biome(dim, row):
     name, grass, water, sky, fog, particle = row
+    # In 1.21.11 sky/fog/particle visuals are Environment Attributes,
+    # not legacy fields inside effects. Biome attributes override the
+    # dimension defaults and blend smoothly near biome borders.
+    cloud = {
+      "underend": "#00FFFFFF",
+      "wormhole": "#667B8CA8",
+      "iznanka": "#558DA8A0"
+    }[dim]
     effects = {
-      "fog_color": fog, "water_color": water, "water_fog_color": water,
-      "sky_color": sky, "grass_color": grass, "foliage_color": grass,
-      "mood_sound": {"sound":"minecraft:ambient.cave","tick_delay":5000,"block_search_extent":8,"offset":2.0},
-      "particle": {"options":{"type":particle},"probability":0.012}
+      "water_color": hex_color(water),
+      "grass_color": hex_color(grass),
+      "foliage_color": hex_color(grass)
     }
-    # In 1.21.11 biome carvers are a flat list of configured-carver IDs.
-    # Omit the field to use the codec's empty default; the legacy air/liquid map is invalid.
+    attributes = {
+      "minecraft:visual/sky_color": hex_color(sky),
+      "minecraft:visual/fog_color": hex_color(fog),
+      "minecraft:visual/water_fog_color": hex_color(water),
+      "minecraft:visual/cloud_color": cloud
+    }
     return {
-      "has_precipitation": False, "temperature": 0.5, "downfall": 0.0,
+      "has_precipitation": False,
+      "temperature": 0.5,
+      "downfall": 0.0,
+      "attributes": attributes,
       "effects": effects,
       "carvers": [],
-      "features":[[] for _ in range(11)], "spawners":{}, "spawn_costs":{}
+      "features": [[] for _ in range(11)],
+      "spawners": {},
+      "spawn_costs": {}
     }
+
+def make_dimension_type(dim, min_y, height):
+    data = json.loads(urllib.request.urlopen(DIMENSION_TYPE_BASE, timeout=30).read())
+    sky, fog, cloud = DIMENSION_SKIES[dim]
+    data["min_y"] = min_y
+    data["height"] = height
+    data["logical_height"] = height
+    data["has_skylight"] = True
+    data["has_ceiling"] = False
+    data["skybox"] = "overworld"
+    data["cardinal_light"] = "default"
+    data["ambient_light"] = 0.08 if dim == "underend" else 0.0
+    data.setdefault("attributes", {})
+    data["attributes"].update({
+      "minecraft:visual/sky_color": sky,
+      "minecraft:visual/fog_color": fog,
+      "minecraft:visual/cloud_color": cloud
+    })
+    write_json(ROOT / "dimension_type" / f"{dim}_type.json", data)
 
 for dim, rows in SETS.items():
     preset, dimension_type, block, min_y, height = NOISE_PRESETS[dim]
+    make_dimension_type(dim, min_y, height)
     make_noise_settings(dim, preset, block, min_y, height, rows)
     entries = []
     for i, row in enumerate(rows):
@@ -133,4 +181,4 @@ for dim, rows in SETS.items():
     }
     write_json(ROOT / "dimension" / f"{dim}.json", dimension)
 
-print("Generated 30 distinct biomes and 3 different terrain generators: End islands, amplified terrain, and floating islands.")
+print("Generated 30 biome definitions with per-biome sky/fog attributes and three non-End terrain profiles.")
