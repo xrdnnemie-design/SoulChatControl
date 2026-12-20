@@ -76,17 +76,17 @@ public class SoulCore implements ModInitializer {
             for (ServerPlayerEntity player : world.getPlayers()) {
                 if (player.getY() < -20.0) {
                     player.teleport(underEnd, player.getX(), 80.0, player.getZ(),
-                            Set.of(), player.getYaw(), player.getPitch());
+                            Set.of(), player.getYaw(), player.getPitch(), false);
                 }
             }
         });
 
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             if (!"underend".equals(SETTINGS.spawnModes.get(newPlayer.getUuidAsString()))) return;
-            ServerWorld underEnd = newPlayer.getServerWorld().getServer().getWorld(UNDEREND_KEY);
+            ServerWorld underEnd = ((ServerWorld) newPlayer.getWorld()).getServer().getWorld(UNDEREND_KEY);
             if (underEnd != null) {
                 newPlayer.teleport(underEnd, 0.5, 80.0, 0.5,
-                        Set.of(), newPlayer.getYaw(), newPlayer.getPitch());
+                        Set.of(), newPlayer.getYaw(), newPlayer.getPitch(), false);
             }
         });
 
@@ -215,7 +215,10 @@ public class SoulCore implements ModInitializer {
         return 1;
     }
 
-    private static boolean isOperator(ServerCommandSource source) { return source.hasPermissionLevel(2); }
+    private static boolean isOperator(ServerCommandSource source) {
+        ServerPlayerEntity player = source.getPlayer();
+        return player == null || source.getServer().getPlayerManager().isOperator(player.getGameProfile());
+    }
 
     private static boolean isHost(ServerCommandSource source) {
         try {
