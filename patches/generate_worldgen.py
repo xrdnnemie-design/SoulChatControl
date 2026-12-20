@@ -8,12 +8,44 @@ BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecr
 
 NOISE_PRESETS = {
     # None of the new dimensions reuse End terrain or End's island generator.
-    "underend": ("caves", "soulcore:underend_type", "minecraft:deepslate", -64, 384),
+    "underend": ("overworld", "soulcore:underend_type", "minecraft:deepslate", -64, 384),
     "wormhole": ("amplified", "soulcore:wormhole_type", "minecraft:tuff", -64, 384),
     "iznanka": ("overworld", "soulcore:iznanka_type", "minecraft:calcite", -64, 384),
 }
 
 DIMENSION_TYPE_BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/dimension_type/overworld.json"
+
+BIOME_BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/worldgen/biome/{}.json"
+BIOME_SOURCES = {
+ "underend": {
+  "ashen_wastes":"soul_sand_valley", "violet_glass":"dripstone_caves",
+  "dead_stars":"deep_dark", "echo_fields":"lush_caves",
+  "obsidian_ridges":"basalt_deltas", "soul_mist":"soul_sand_valley",
+  "black_ice":"frozen_peaks", "shattered_crown":"stony_peaks",
+  "void_gardens":"lush_caves", "celestial_sky":"warped_forest"
+ },
+ "wormhole": {
+  "rusted_meadows":"windswept_savanna", "upside_down_forest":"dark_forest",
+  "glass_marsh":"mangrove_swamp", "hollow_highlands":"windswept_gravelly_hills",
+  "ashen_coast":"beach", "red_static":"badlands", "sunken_fields":"swamp",
+  "fractured_grove":"old_growth_birch_forest", "silent_dunes":"desert",
+  "inverted_sky":"windswept_forest"
+ },
+ "iznanka": {
+  "mirror_pines":"old_growth_pine_taiga", "pale_bloom":"cherry_grove",
+  "night_bog":"swamp", "hanging_vales":"windswept_forest",
+  "bonewood":"badlands", "blue_embers":"soul_sand_valley",
+  "muted_orchard":"old_growth_birch_forest", "withered_sea":"deep_ocean",
+  "far_echoes":"dark_forest", "floating_crown":"meadow"
+ }
+}
+_BIOME_CACHE = {}
+
+def get_biome_template(name):
+    if name not in _BIOME_CACHE:
+        with urllib.request.urlopen(BIOME_BASE.format(name), timeout=30) as response:
+            _BIOME_CACHE[name] = json.loads(response.read())
+    return _BIOME_CACHE[name]
 
 DIMENSION_SKIES = {
     "underend": ("#30263E", "#21182E", "#191323"),
@@ -81,6 +113,8 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     data["noise"]["height"] = height
     if dim == "underend":
         data["default_fluid"] = {"Name":"minecraft:air"}
+        data["aquifers_enabled"] = False
+        data["ore_veins_enabled"] = False
     surfaces = {
       "underend": ["minecraft:gray_concrete","minecraft:purple_concrete","minecraft:amethyst_block","minecraft:deepslate","minecraft:obsidian","minecraft:calcite","minecraft:packed_ice","minecraft:crying_obsidian","minecraft:moss_block","minecraft:quartz_block"],
       "wormhole": ["minecraft:coarse_dirt","minecraft:warped_nylium","minecraft:clay","minecraft:tuff","minecraft:red_sandstone","minecraft:red_nether_bricks","minecraft:moss_block","minecraft:rooted_dirt","minecraft:sand","minecraft:prismarine"],
@@ -107,9 +141,10 @@ def hex_color(value):
 
 def make_biome(dim, row):
     name, grass, water, sky, fog, particle = row
-    # In 1.21.11 sky/fog/particle visuals are Environment Attributes,
-    # not legacy fields inside effects. Biome attributes override the
-    # dimension defaults and blend smoothly near biome borders.
+    # Copy valid vanilla generation content from a biome with a similar
+    # ecological role. Visuals and surface palette remain SoulCore-specific.
+    source_name = BIOME_SOURCES[dim][name]
+    template = get_biome_template(source_name)
     cloud = "#00FFFFFF" if dim == "underend" else "#55" + f"{sky:06X}"
     effects = {
       "water_color": hex_color(water),
@@ -125,15 +160,15 @@ def make_biome(dim, row):
       "minecraft:visual/cloud_color": cloud
     }
     return {
-      "has_precipitation": False,
-      "temperature": 0.5,
-      "downfall": 0.0,
+      "has_precipitation": template.get("has_precipitation", False),
+      "temperature": template.get("temperature", 0.5),
+      "downfall": template.get("downfall", 0.0),
       "attributes": attributes,
       "effects": effects,
-      "carvers": [],
-      "features": [[] for _ in range(11)],
-      "spawners": {},
-      "spawn_costs": {}
+      "carvers": template.get("carvers", []),
+      "features": template.get("features", [[] for _ in range(11)]),
+      "spawners": template.get("spawners", {}),
+      "spawn_costs": template.get("spawn_costs", {})
     }
 
 def make_dimension_type(dim, min_y, height):
@@ -179,4 +214,4 @@ for dim, rows in SETS.items():
     }
     write_json(ROOT / "dimension" / f"{dim}.json", dimension)
 
-print("Generated 30 biome definitions with per-biome sky/fog attributes and three non-End terrain profiles.")
+print("Generated 30 SoulCore biomes with distinct terrain presets, biome-specific vanilla carvers/features/spawns, and custom environment attributes.")
