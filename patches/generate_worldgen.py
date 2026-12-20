@@ -333,6 +333,11 @@ def make_dimension_type(dim, min_y, height):
 make_vanilla_world_profiles()
 
 for dim, rows in SETS.items():
+    biome_names = {row[0] for row in rows}
+    if len(rows) != 10 or set(BIOME_SOURCES[dim]) != biome_names:
+        raise ValueError(f"{dim}: biome source mapping must cover exactly ten unique biomes")
+    if len(DEPTH_VALUES[dim]) != len(rows) or len(POINTS) != len(rows):
+        raise ValueError(f"{dim}: biome climate/depth point count mismatch")
     preset, dimension_type, block, min_y, height = NOISE_PRESETS[dim]
     make_dimension_type(dim, min_y, height)
     make_noise_settings(dim, preset, block, min_y, height, rows)
