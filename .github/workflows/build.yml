@@ -125,10 +125,25 @@ jobs:
           assert len(structure_sets) == 6, f"Expected 6 structure sets, got {len(structure_sets)}"
           assert len(structures) == 6, f"Expected 6 structures, got {len(structures)}"
 
+          biome_ids = {f"soulcore:{path.stem}" for path in biomes}
+          structure_ids = {f"soulcore:{path.stem}" for path in structures}
+          for path in structures:
+              structure = json.loads(path.read_text())
+              assert set(structure["biomes"]).issubset(biome_ids), f"Unknown biome in {path}"
+          for path in structure_sets:
+              structure_set = json.loads(path.read_text())
+              for entry in structure_set["structures"]:
+                  assert entry["structure"] in structure_ids, f"Unknown structure in {path}"
+
           for path in [root / "minecraft/worldgen/noise_settings/overworld.json",
                        root / "minecraft/worldgen/noise_settings/nether.json",
                        root / "minecraft/dimension_type/the_nether.json"]:
               assert path.exists(), f"Missing vanilla worldgen override: {path}"
+
+          nether_noise = json.loads((root / "minecraft/worldgen/noise_settings/nether.json").read_text())
+          nether_type = json.loads((root / "minecraft/dimension_type/the_nether.json").read_text())
+          assert nether_noise["noise"]["min_y"] == 0 and nether_noise["noise"]["height"] == 256
+          assert nether_type["height"] == 256 and nether_type["logical_height"] == 256
 
           print("Static datapack validation passed.")
           PY
