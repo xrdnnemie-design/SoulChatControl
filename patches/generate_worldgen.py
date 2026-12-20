@@ -116,7 +116,7 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     source = urllib.request.urlopen(BASE.format(preset), timeout=30).read()
     data = json.loads(source)
     data["default_block"] = {"Name": block}
-    data["sea_level"] = -64 if dim == "wormhole" else 0
+    data["sea_level"] = {"underend": 0, "wormhole": 48, "iznanka": 63}[dim]
     data["noise"]["min_y"] = min_y
     data["noise"]["height"] = height
     data["noise"]["size_horizontal"] = 2 if dim in ("underend", "wormhole") else 1
