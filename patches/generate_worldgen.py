@@ -165,6 +165,11 @@ def make_vanilla_world_profiles():
     # retaining vanilla biome surfaces, ores, caves, and climate selection.
     overworld = json.loads(urllib.request.urlopen(BASE.format("amplified"), timeout=30).read())
     overworld["noise"]["size_horizontal"] = 2
+    overworld["sea_level"] = 70
+    for climate_key in ("temperature", "vegetation"):
+        climate = overworld["noise_router"].get(climate_key)
+        if isinstance(climate, dict) and "xz_scale" in climate:
+            climate["xz_scale"] *= 0.75
     write_json(MINECRAFT_ROOT / "worldgen/noise_settings/overworld.json", overworld)
 
     # Extend the Nether's density field vertically so its terrain can occupy
