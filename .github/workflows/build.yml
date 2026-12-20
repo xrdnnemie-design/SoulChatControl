@@ -25,28 +25,45 @@ jobs:
         with:
           gradle-version: '9.2.0'
 
-      - name: Extract project
+      - name: Find and extract project
         run: |
-          unzip -o "SoulCore-cloud-build(1).zip" -d extracted
-          test -f extracted/SoulCore/build.gradle
+          find . -type f -iname "*.zip" -print
+
+          ZIP=$(find . -type f -iname "*.zip" | head -n 1)
+
+          if [ -z "$ZIP" ]; then
+            echo "ZIP archive not found!"
+            exit 1
+          fi
+
+          echo "Using archive: $ZIP"
+          unzip -o "$ZIP" -d extracted
+
+          PROJECT=$(find extracted -name build.gradle -type f | head -n 1)
+
+          if [ -z "$PROJECT" ]; then
+            echo "build.gradle not found!"
+            exit 1
+          fi
+
+          echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
 
       - name: Fix source code
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import os
 
-          root = Path("extracted/SoulCore/src/main/java")
+          root = Path(os.environ["PROJECT_DIR"]) / "src/main/java"
+
           core = root / "ru/soulsmp/soulcore/SoulCore.java"
           mixin = root / "ru/soulsmp/soulcore/mixin/PlayerListS2CPacketMixin.java"
 
+          if not core.exists() or not mixin.exists():
+              raise SystemExit("SoulCore source files not found")
+
           s = core.read_text()
           s = s.replace("host.getName()", "host.name()")
-          s = s.replace(
-              "Text prefix = Text.literal(SETTINGS.prefixText).styled(style -> style.withColor(TextColor.fromRgb(rgb)));",
-              "final int prefixRgb = rgb;\n        Text prefix = Text.literal(SETTINGS.prefixText).styled(style -> style.withColor(TextColor.fromRgb(prefixRgb)));"
-          )
-
-          # Убираем проверку isHost из регистрации требований команд.
           s = s.replace(".requires(SoulCore::isHost)", "")
           core.write_text(s)
 
@@ -55,17 +72,16 @@ jobs:
           mixin.write_text(s)
 
           print("Source fixes applied")
-
           PY
 
       - name: Build
         run: |
-          cd extracted/SoulCore
+          cd "$PROJECT_DIR"
           gradle build --no-daemon
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: SoulCore-JAR
-          path: extracted/SoulCore/build/libs/*.jar
+          path: extracted/**/build/libs/*.jar
           if-no-files-found: error
