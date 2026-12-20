@@ -107,7 +107,7 @@ public class SoulCore implements ModInitializer {
             if (target == null) return;
             for (ServerPlayerEntity player : world.getPlayers()) {
                 if (player.getY() < -20.0) {
-                    player.teleport(target, player.getX(), 80.0, player.getZ(),
+                    player.teleport(target, player.getX(), 300.0, player.getZ(),
                             Set.of(), player.getYaw(), player.getPitch(), false);
                 }
             }
@@ -119,7 +119,7 @@ public class SoulCore implements ModInitializer {
             if (server == null) return;
             ServerWorld underEnd = server.getWorld(UNDEREND_KEY);
             if (underEnd != null) {
-                newPlayer.teleport(underEnd, 0.5, 80.0, 0.5,
+                newPlayer.teleport(underEnd, 0.5, 300.0, 0.5,
                         Set.of(), newPlayer.getYaw(), newPlayer.getPitch(), false);
             }
         });
