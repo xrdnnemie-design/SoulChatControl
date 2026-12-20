@@ -114,7 +114,9 @@ public class SoulCore implements ModInitializer {
             for (ServerPlayerEntity player : List.copyOf(world.getPlayers())) {
                 if (player.getY() < -20.0) {
                     BlockPos origin = BlockPos.ofFloored(player.getX(), 0, player.getZ());
-                    BlockPos start = findFallStart(target, origin);
+                    BlockPos start = destination.equals(UNDEREND_KEY)
+                            ? findSafeCave(target, new BlockPos(origin.getX(), 32, origin.getZ()))
+                            : findFallStart(target, origin);
                     if (start == null) start = findSafeSurface(target, origin);
                     if (start != null) {
                         player.teleport(target, start.getX() + 0.5, start.getY(), start.getZ() + 0.5,
@@ -131,7 +133,7 @@ public class SoulCore implements ModInitializer {
             ServerWorld underEnd = server.getWorld(UNDEREND_KEY);
             if (underEnd != null) {
                 BlockPos origin = new BlockPos(0, 0, 0);
-                BlockPos start = findFallStart(underEnd, origin);
+                BlockPos start = findSafeCave(underEnd, new BlockPos(0, 32, 0));
                 if (start == null) start = findSafeSurface(underEnd, origin);
                 if (start != null) {
                     newPlayer.teleport(underEnd, start.getX() + 0.5, start.getY(), start.getZ() + 0.5,
@@ -295,7 +297,8 @@ public class SoulCore implements ModInitializer {
         }
 
         BlockPos biomePos = located.getFirst();
-        BlockPos safePos = findSafeSurface(target, biomePos);
+        BlockPos safePos = dimensionName.equals("underend")
+                ? findSafeCave(target, biomePos) : findSafeSurface(target, biomePos);
         if (safePos == null) {
             source.sendError(Text.literal("Биом найден, но рядом не удалось найти безопасное место."));
             return 0;
@@ -307,6 +310,33 @@ public class SoulCore implements ModInitializer {
                 + " / " + normalized + " (" + safePos.getX() + ", " + safePos.getY()
                 + ", " + safePos.getZ() + ")."), false);
         return 1;
+    }
+
+    private static BlockPos findSafeCave(ServerWorld world, BlockPos center) {
+        int[] verticalOffsets = {0, 8, -8, 16, -16, 24, -24, 32, -32, 40, -40, 48, -48, 56, -56, 64, -64};
+        for (int radius = 0; radius <= 64; radius += 8) {
+            for (int dx = -radius; dx <= radius; dx += 8) {
+                for (int dz = -radius; dz <= radius; dz += 8) {
+                    if (radius != 0 && Math.abs(dx) != radius && Math.abs(dz) != radius) continue;
+                    int x = center.getX() + dx;
+                    int z = center.getZ() + dz;
+                    for (int dy : verticalOffsets) {
+                        int y = center.getY() + dy;
+                        if (y <= world.getBottomY() || y >= world.getTopY() - 1) continue;
+                        BlockPos feet = new BlockPos(x, y, z);
+                        BlockPos head = feet.up();
+                        BlockPos floor = feet.down();
+                        if (!world.getBlockState(feet).isAir()
+                                || !world.getBlockState(head).isAir()
+                                || !world.getBlockState(feet).getFluidState().isEmpty()) continue;
+                        var floorState = world.getBlockState(floor);
+                        if (floorState.isAir() || !floorState.getFluidState().isEmpty()) continue;
+                        return feet;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     private static BlockPos findFallStart(ServerWorld world, BlockPos center) {
