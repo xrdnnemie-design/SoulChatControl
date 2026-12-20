@@ -97,7 +97,7 @@ jobs:
           cd "$PROJECT_DIR"
           python3 generate_worldgen.py
           cd - >/dev/null
-          sed -i "s/^mod_version=.*/mod_version=0.3.0/" "$PROJECT_DIR/gradle.properties"
+          sed -i "s/^mod_version=.*/mod_version=0.3.1/" "$PROJECT_DIR/gradle.properties"
 
       - name: Build
         run: |
@@ -107,6 +107,6 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SoulCore-JAR
+          name: SoulCore-0.3.1-JAR
           path: extracted/**/build/libs/*.jar
           if-no-files-found: error
