@@ -93,7 +93,7 @@ public class SoulCore implements ModInitializer {
 
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             if (world.getRegistryKey().equals(WORMHOLE_KEY)
-                    && !Boolean.TRUE.equals(world.getGameRules().get(GameRules.REDUCED_DEBUG_INFO))) {
+                    && !Boolean.TRUE.equals(world.getGameRules().getValue(GameRules.REDUCED_DEBUG_INFO))) {
                 world.getGameRules().setValue(GameRules.REDUCED_DEBUG_INFO, true, world.getServer());
             }
             RegistryKey<World> current = world.getRegistryKey();
