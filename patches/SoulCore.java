@@ -132,13 +132,11 @@ public class SoulCore implements ModInitializer {
 
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             if (!"underend".equals(SETTINGS.spawnModes.get(newPlayer.getUuidAsString()))) return;
-             MinecraftServer server = newPlayer.getCommandSource().getServer();
+            MinecraftServer server = newPlayer.getCommandSource().getServer();
             if (server == null) return;
             ServerWorld underEnd = server.getWorld(UNDEREND_KEY);
             if (underEnd != null) {
-                BlockPos origin = new BlockPos(0, 0, 0);
                 BlockPos start = findSafeCave(underEnd, new BlockPos(0, 32, 0));
-                if (start == null) start = findSafeCave(underEnd, new BlockPos(0, 32, 0));
                 if (start != null) {
                     newPlayer.teleport(underEnd, start.getX() + 0.5, start.getY(), start.getZ() + 0.5,
                             Set.of(), newPlayer.getYaw(), newPlayer.getPitch(), false);
