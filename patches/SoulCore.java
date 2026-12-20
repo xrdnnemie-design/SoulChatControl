@@ -41,6 +41,8 @@ public class SoulCore implements ModInitializer {
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("soulcore.json");
     private static final RegistryKey<World> UNDEREND_KEY = RegistryKey.of(
             RegistryKeys.WORLD, Identifier.of(MOD_ID, "underend"));
+    private static final RegistryKey<World> WORMHOLE_KEY = RegistryKey.of(
+            RegistryKeys.WORLD, Identifier.of(MOD_ID, "wormhole"));
     public static final Settings SETTINGS = loadSettings();
 
     public static class PrefixData {
@@ -71,12 +73,23 @@ public class SoulCore implements ModInitializer {
         });
 
         ServerTickEvents.END_WORLD_TICK.register(world -> {
-            if (!world.getRegistryKey().equals(World.END)) return;
-            ServerWorld underEnd = world.getServer().getWorld(UNDEREND_KEY);
-            if (underEnd == null) return;
+            RegistryKey<World> current = world.getRegistryKey();
+            RegistryKey<World> destination;
+            if (current.equals(World.END)) {
+                destination = UNDEREND_KEY;
+            } else if (current.equals(UNDEREND_KEY)) {
+                destination = WORMHOLE_KEY;
+            } else if (current.equals(WORMHOLE_KEY)) {
+                destination = UNDEREND_KEY;
+            } else {
+                return;
+            }
+
+            ServerWorld target = world.getServer().getWorld(destination);
+            if (target == null) return;
             for (ServerPlayerEntity player : world.getPlayers()) {
                 if (player.getY() < -20.0) {
-                    player.teleport(underEnd, player.getX(), 80.0, player.getZ(),
+                    player.teleport(target, player.getX(), 80.0, player.getZ(),
                             Set.of(), player.getYaw(), player.getPitch(), false);
                 }
             }
