@@ -339,7 +339,7 @@ public class SoulCore implements ModInitializer {
                                 || !world.getBlockState(head).isAir()
                                 || !world.getBlockState(feet).getFluidState().isEmpty()) continue;
                         var floorState = world.getBlockState(floor);
-                        if (!isSafeFloor(floorState)) continue;
+                        if (!isSafeFloor(world, floor, floorState)) continue;
                         return feet;
                     }
                 }
@@ -348,8 +348,8 @@ public class SoulCore implements ModInitializer {
         return null;
     }
 
-    private static boolean isSafeFloor(net.minecraft.block.BlockState state) {
-        return !state.isAir()
+    private static boolean isSafeFloor(ServerWorld world, BlockPos pos, net.minecraft.block.BlockState state) {
+        return (state.isSolidBlock(world, pos) || state.getFluidState().isIn(FluidTags.WATER))
                 && !state.getFluidState().isIn(FluidTags.LAVA)
                 && !state.isOf(Blocks.MAGMA_BLOCK)
                 && !state.isOf(Blocks.CAMPFIRE)
