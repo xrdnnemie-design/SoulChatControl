@@ -107,8 +107,13 @@ public class SoulCore implements ModInitializer {
             if (target == null) return;
             for (ServerPlayerEntity player : world.getPlayers()) {
                 if (player.getY() < -20.0) {
-                    player.teleport(target, player.getX(), 300.0, player.getZ(),
-                            Set.of(), player.getYaw(), player.getPitch(), false);
+                    BlockPos origin = BlockPos.ofFloored(player.getX(), 0, player.getZ());
+                    BlockPos start = findFallStart(target, origin);
+                    if (start == null) start = findSafeSurface(target, origin);
+                    if (start != null) {
+                        player.teleport(target, start.getX() + 0.5, start.getY(), start.getZ() + 0.5,
+                                Set.of(), player.getYaw(), player.getPitch(), false);
+                    }
                 }
             }
         });
@@ -119,8 +124,13 @@ public class SoulCore implements ModInitializer {
             if (server == null) return;
             ServerWorld underEnd = server.getWorld(UNDEREND_KEY);
             if (underEnd != null) {
-                newPlayer.teleport(underEnd, 0.5, 300.0, 0.5,
-                        Set.of(), newPlayer.getYaw(), newPlayer.getPitch(), false);
+                BlockPos origin = new BlockPos(0, 0, 0);
+                BlockPos start = findFallStart(underEnd, origin);
+                if (start == null) start = findSafeSurface(underEnd, origin);
+                if (start != null) {
+                    newPlayer.teleport(underEnd, start.getX() + 0.5, start.getY(), start.getZ() + 0.5,
+                            Set.of(), newPlayer.getYaw(), newPlayer.getPitch(), false);
+                }
             }
         });
 
@@ -291,6 +301,26 @@ public class SoulCore implements ModInitializer {
                 + " / " + normalized + " (" + safePos.getX() + ", " + safePos.getY()
                 + ", " + safePos.getZ() + ")."), false);
         return 1;
+    }
+
+    private static BlockPos findFallStart(ServerWorld world, BlockPos center) {
+        // Keep the player below the build ceiling but above tall amplified peaks.
+        for (int radius = 0; radius <= 96; radius += 16) {
+            for (int dx = -radius; dx <= radius; dx += 16) {
+                for (int dz = -radius; dz <= radius; dz += 16) {
+                    if (radius != 0 && Math.abs(dx) != radius && Math.abs(dz) != radius) continue;
+                    int x = center.getX() + dx;
+                    int z = center.getZ() + dz;
+                    int surfaceY = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    int y = Math.min(316, world.getTopY() - 4);
+                    if (surfaceY > y - 2) continue;
+                    BlockPos feet = new BlockPos(x, y, z);
+                    if (world.getBlockState(feet).isAir() && world.getBlockState(feet.up()).isAir()
+                            && world.getBlockState(feet).getFluidState().isEmpty()) return feet;
+                }
+            }
+        }
+        return null;
     }
 
     private static BlockPos findSafeSurface(ServerWorld world, BlockPos center) {
