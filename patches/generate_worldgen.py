@@ -6,10 +6,89 @@ from pathlib import Path
 ROOT = Path("src/main/resources/data/soulcore")
 BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/worldgen/noise_settings/{}.json"
 
+# Three deliberately different silhouettes: cavernous mountains, suspended fragments,
+# and a continuous distorted world. These are not recolored copies of End islands.
 NOISE_PRESETS = {
-    "underend": ("end", "minecraft:the_end", "minecraft:end_stone", 0, 256),
-    "wormhole": ("amplified", "minecraft:overworld", "minecraft:stone", -64, 384),
-    "iznanka": ("floating_islands", "minecraft:overworld", "minecraft:calcite", 0, 256),
+    "underend": ("amplified", "minecraft:the_end", "minecraft:deepslate", -64, 384),
+    "wormhole": ("floating_islands", "minecraft:overworld", "minecraft:tuff", -64, 384),
+    "iznanka": ("overworld", "minecraft:overworld", "minecraft:stone", -64, 384),
+}
+
+DIMENSION_TYPES = {
+    "underend": {"base": "the_end", "fog": "#171323", "sky": "#171323", "light": "#8f6ab5", "ambient": 0.12},
+    "wormhole": {"base": "overworld", "fog": "#53606b", "sky": "#7d8b91", "light": "#a9c5c2", "ambient": 0.18},
+    "iznanka": {"base": "overworld", "fog": "#777084", "sky": "#b6a9c4", "light": "#d2c2e0", "ambient": 0.22},
+}
+
+SURFACES = {
+ "underend": [
+  ("minecraft:gray_concrete_powder","minecraft:tuff"),("minecraft:amethyst_block","minecraft:budding_amethyst"),
+  ("minecraft:calcite","minecraft:deepslate"),("minecraft:sculk","minecraft:deepslate"),
+  ("minecraft:blackstone","minecraft:basalt"),("minecraft:crying_obsidian","minecraft:obsidian"),
+  ("minecraft:packed_ice","minecraft:blue_ice"),("minecraft:purpur_block","minecraft:end_stone"),
+  ("minecraft:moss_block","minecraft:rooted_dirt"),("minecraft:quartz_block","minecraft:smooth_quartz")
+ ],
+ "wormhole": [
+  ("minecraft:coarse_dirt","minecraft:gravel"),("minecraft:warped_nylium","minecraft:netherrack"),
+  ("minecraft:clay","minecraft:stone"),("minecraft:tuff","minecraft:calcite"),
+  ("minecraft:red_sand","minecraft:red_sandstone"),("minecraft:red_nether_bricks","minecraft:blackstone"),
+  ("minecraft:moss_block","minecraft:mud"),("minecraft:rooted_dirt","minecraft:clay"),
+  ("minecraft:sand","minecraft:sandstone"),("minecraft:prismarine","minecraft:dark_prismarine")
+ ],
+ "iznanka": [
+  ("minecraft:podzol","minecraft:rooted_dirt"),("minecraft:pink_terracotta","minecraft:terracotta"),
+  ("minecraft:mud","minecraft:clay"),("minecraft:deepslate","minecraft:tuff"),
+  ("minecraft:bone_block","minecraft:calcite"),("minecraft:blue_ice","minecraft:packed_ice"),
+  ("minecraft:moss_block","minecraft:rooted_dirt"),("minecraft:dark_prismarine","minecraft:prismarine"),
+  ("minecraft:purpur_block","minecraft:end_stone"),("minecraft:calcite","minecraft:diorite")
+ ]
+}
+
+# Placed features are intentionally different in every biome. They use vanilla
+# worldgen registries so the datapack does not depend on extra client mods.
+BIOME_FEATURES = {
+ "underend": {
+  "ashen_wastes":["minecraft:patch_dead_bush","minecraft:patch_fire","minecraft:glow_lichen","minecraft:basalt_pillar"],
+  "violet_glass":["minecraft:amethyst_geode","minecraft:chorus_plant","minecraft:glow_lichen"],
+  "dead_stars":["minecraft:ice_spike","minecraft:ice_patch","minecraft:blue_ice"],
+  "echo_fields":["minecraft:sculk_vein","minecraft:sculk_patch_deep_dark","minecraft:glow_lichen"],
+  "obsidian_ridges":["minecraft:small_basalt_columns","minecraft:large_basalt_columns","minecraft:patch_fire"],
+  "soul_mist":["minecraft:brown_mushroom_normal","minecraft:red_mushroom_normal","minecraft:spore_blossom"],
+  "black_ice":["minecraft:iceberg_blue","minecraft:ice_patch","minecraft:blue_ice"],
+  "shattered_crown":["minecraft:chorus_plant","minecraft:amethyst_geode","minecraft:end_island_decorated"],
+  "void_gardens":["minecraft:spore_blossom","minecraft:lush_caves_vegetation","minecraft:cave_vines","minecraft:pale_moss_patch"],
+  "celestial_sky":["minecraft:end_island_decorated","minecraft:chorus_plant","minecraft:glow_lichen"]
+ },
+ "wormhole": {
+  "rusted_meadows":["minecraft:trees_badlands","minecraft:patch_dry_grass_badlands","minecraft:patch_dead_bush"],
+  "upside_down_forest":["minecraft:trees_dark_forest","minecraft:vines","minecraft:cave_vines","minecraft:spore_blossom"],
+  "glass_marsh":["minecraft:trees_swamp","minecraft:seagrass_swamp","minecraft:patch_waterlily","minecraft:patch_sugar_cane_swamp"],
+  "hollow_highlands":["minecraft:trees_meadow","minecraft:patch_grass_meadow","minecraft:flower_meadow"],
+  "ashen_coast":["minecraft:trees_savanna","minecraft:patch_dry_grass_desert","minecraft:patch_dead_bush"],
+  "red_static":["minecraft:trees_cherry","minecraft:flower_cherry","minecraft:patch_crimson_roots"],
+  "sunken_fields":["minecraft:trees_mangrove","minecraft:seagrass_deep","minecraft:kelp_cold","minecraft:patch_waterlily"],
+  "fractured_grove":["minecraft:trees_birch_and_oak_leaf_litter","minecraft:patch_grass_forest","minecraft:flower_forest_flowers"],
+  "silent_dunes":["minecraft:patch_cactus","minecraft:patch_dead_bush","minecraft:patch_dry_grass_desert"],
+  "inverted_sky":["minecraft:trees_cherry","minecraft:flower_cherry","minecraft:glow_lichen"]
+ },
+ "iznanka": {
+  "mirror_pines":["minecraft:trees_taiga","minecraft:patch_grass_taiga","minecraft:patch_berry_bush"],
+  "pale_bloom":["minecraft:trees_cherry","minecraft:flower_cherry","minecraft:wildflowers_meadow"],
+  "night_bog":["minecraft:trees_swamp","minecraft:brown_mushroom_swamp","minecraft:spore_blossom","minecraft:glow_lichen"],
+  "hanging_vales":["minecraft:trees_grove","minecraft:patch_grass_meadow","minecraft:flower_meadow"],
+  "bonewood":["minecraft:pale_oak_checked","minecraft:pale_garden_vegetation","minecraft:pale_garden_flowers"],
+  "blue_embers":["minecraft:ice_spike","minecraft:blue_ice","minecraft:ice_patch"],
+  "muted_orchard":["minecraft:trees_plains","minecraft:flower_plain","minecraft:patch_berry_bush"],
+  "withered_sea":["minecraft:seagrass_deep","minecraft:kelp_cold","minecraft:iceberg_blue"],
+  "far_echoes":["minecraft:spore_blossom","minecraft:glow_lichen","minecraft:sculk_vein"],
+  "floating_crown":["minecraft:trees_snowy","minecraft:patch_grass_taiga","minecraft:flower_pale_garden"]
+ }
+}
+
+CAVE_FEATURES = {
+ "underend":["minecraft:glow_lichen","minecraft:pointed_dripstone","minecraft:dripstone_cluster","minecraft:sculk_vein"],
+ "wormhole":["minecraft:glow_lichen","minecraft:cave_vines","minecraft:large_dripstone"],
+ "iznanka":["minecraft:glow_lichen","minecraft:pointed_dripstone","minecraft:cave_vines"]
 }
 
 SETS = {
@@ -63,32 +142,45 @@ def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
+def make_dimension_type(dim):
+    spec = DIMENSION_TYPES[dim]
+    source = urllib.request.urlopen(
+        f"https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/dimension_type/{spec['base']}.json",
+        timeout=30
+    ).read()
+    data = json.loads(source)
+    data["min_y"] = -64
+    data["height"] = 384
+    data["logical_height"] = 384
+    data["ambient_light"] = spec["ambient"]
+    attrs = data.setdefault("attributes", {})
+    attrs["minecraft:visual/fog_color"] = spec["fog"]
+    attrs["minecraft:visual/sky_color"] = spec["sky"]
+    attrs["minecraft:visual/sky_light_color"] = spec["light"]
+    write_json(ROOT / "dimension_type" / f"{dim}.json", data)
+
 def make_noise_settings(dim, preset, block, min_y, height, rows):
     source = urllib.request.urlopen(BASE.format(preset), timeout=30).read()
     data = json.loads(source)
     data["default_block"] = {"Name": block}
-    data["sea_level"] = -64 if dim == "wormhole" else 0
+    data["sea_level"] = {"underend": -64, "wormhole": -64, "iznanka": 32}[dim]
     data["noise"]["min_y"] = min_y
     data["noise"]["height"] = height
-    if dim == "underend":
+    if dim in ("underend", "wormhole"):
         data["default_fluid"] = {"Name":"minecraft:air"}
-    surfaces = {
-      "underend": ["minecraft:gray_concrete","minecraft:purple_concrete","minecraft:amethyst_block","minecraft:deepslate","minecraft:obsidian","minecraft:calcite","minecraft:packed_ice","minecraft:crying_obsidian","minecraft:moss_block","minecraft:quartz_block"],
-      "wormhole": ["minecraft:coarse_dirt","minecraft:warped_nylium","minecraft:clay","minecraft:tuff","minecraft:red_sandstone","minecraft:red_nether_bricks","minecraft:moss_block","minecraft:rooted_dirt","minecraft:sand","minecraft:prismarine"],
-      "iznanka": ["minecraft:calcite","minecraft:pink_terracotta","minecraft:mud","minecraft:deepslate","minecraft:bone_block","minecraft:blue_ice","minecraft:moss_block","minecraft:prismarine","minecraft:purpur_block","minecraft:smooth_quartz"]
-    }[dim]
     rules = []
-    for row, surface in zip(rows, surfaces):
+    for row, (surface, subsurface) in zip(rows, SURFACES[dim]):
         biome_id = f"soulcore:{dim}_{row[0]}"
-        rules.append({
-          "type":"minecraft:condition",
-          "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
-          "then_run":{
-            "type":"minecraft:condition",
-            "if_true":{"type":"minecraft:stone_depth","add_surface_depth":False,"offset":0,"secondary_depth_range":0,"surface_type":"floor"},
-            "then_run":{"type":"minecraft:block","result_state":{"Name":surface}}
-          }
-        })
+        for offset, material in ((0, surface), (1, subsurface)):
+            rules.append({
+              "type":"minecraft:condition",
+              "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
+              "then_run":{
+                "type":"minecraft:condition",
+                "if_true":{"type":"minecraft:stone_depth","add_surface_depth":False,"offset":offset,"secondary_depth_range":0,"surface_type":"floor"},
+                "then_run":{"type":"minecraft:block","result_state":{"Name":material}}
+              }
+            })
     rules.append({"type":"minecraft:block","result_state":{"Name":block}})
     data["surface_rule"] = {"type":"minecraft:sequence","sequence":rules}
     write_json(ROOT / "worldgen/noise_settings" / f"{dim}.json", data)
@@ -106,12 +198,14 @@ def make_biome(dim, row):
     return {
       "has_precipitation": False, "temperature": 0.5, "downfall": 0.0,
       "effects": effects,
-      "carvers": [],
-      "features":[[] for _ in range(11)], "spawners":{}, "spawn_costs":{}
+      "carvers": ["minecraft:cave","minecraft:canyon"],
+      "features":[[],[],[],[],[],[],CAVE_FEATURES[dim],[],BIOME_FEATURES[dim][name],[],[]],
+      "spawners":{}, "spawn_costs":{}
     }
 
 for dim, rows in SETS.items():
-    preset, dimension_type, block, min_y, height = NOISE_PRESETS[dim]
+    preset, dimension_type_base, block, min_y, height = NOISE_PRESETS[dim]
+    make_dimension_type(dim)
     make_noise_settings(dim, preset, block, min_y, height, rows)
     entries = []
     for i, row in enumerate(rows):
@@ -125,7 +219,7 @@ for dim, rows in SETS.items():
         entries.append({"parameters":params,"biome":f"soulcore:{dim}_{name}"})
         write_json(ROOT / "worldgen/biome" / f"{dim}_{name}.json", make_biome(dim,row))
     dimension = {
-      "type": dimension_type,
+      "type": f"soulcore:{dim}",
       "generator": {
         "type":"minecraft:noise", "settings":f"soulcore:{dim}",
         "biome_source":{"type":"minecraft:multi_noise","biomes":entries}
@@ -133,4 +227,4 @@ for dim, rows in SETS.items():
     }
     write_json(ROOT / "dimension" / f"{dim}.json", dimension)
 
-print("Generated 30 distinct biomes and 3 different terrain generators: End islands, amplified terrain, and floating islands.")
+print("Generated 30 biome-specific ecosystems, 3 custom dimension types, and 3 distinct terrain profiles.")
