@@ -106,6 +106,7 @@ def make_biome(dim, row):
     return {
       "has_precipitation": False, "temperature": 0.5, "downfall": 0.0,
       "effects": effects,
+      "carvers": [],
       "features":[[] for _ in range(11)], "spawners":{}, "spawn_costs":{}
     }
 
