@@ -110,11 +110,7 @@ def make_biome(dim, row):
     # In 1.21.11 sky/fog/particle visuals are Environment Attributes,
     # not legacy fields inside effects. Biome attributes override the
     # dimension defaults and blend smoothly near biome borders.
-    cloud = {
-      "underend": "#00FFFFFF",
-      "wormhole": "#667B8CA8",
-      "iznanka": "#558DA8A0"
-    }[dim]
+    cloud = "#00FFFFFF" if dim == "underend" else "#55" + f"{sky:06X}"
     effects = {
       "water_color": hex_color(water),
       "grass_color": hex_color(grass),
@@ -124,6 +120,8 @@ def make_biome(dim, row):
       "minecraft:visual/sky_color": hex_color(sky),
       "minecraft:visual/fog_color": hex_color(fog),
       "minecraft:visual/water_fog_color": hex_color(water),
+      "minecraft:visual/sky_light_color": hex_color(fog),
+      "minecraft:visual/sky_light_factor": 0.65 if dim == "underend" else 1.0,
       "minecraft:visual/cloud_color": cloud
     }
     return {
