@@ -27,7 +27,6 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -92,7 +91,7 @@ public class SoulCore implements ModInitializer {
 
             ServerWorld target = world.getServer().getWorld(destination);
             if (target == null) return;
-            for (ServerPlayerEntity player : new ArrayList<>(world.getPlayers())) {
+            for (ServerPlayerEntity player : world.getPlayers()) {
                 if (player.getY() < -20.0) {
                     player.teleport(target, player.getX(), 80.0, player.getZ(),
                             Set.of(), player.getYaw(), player.getPitch(), false);
