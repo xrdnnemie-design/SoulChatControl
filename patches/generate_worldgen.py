@@ -6,7 +6,6 @@ from pathlib import Path
 ROOT = Path("src/main/resources/data/soulcore")
 BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/worldgen/noise_settings/{}.json"
 
-# Every dimension gets a different terrain algorithm, not just a different biome palette.
 NOISE_PRESETS = {
     "underend": ("end", "minecraft:the_end", "minecraft:end_stone", 0, 256),
     "wormhole": ("amplified", "minecraft:overworld", "minecraft:stone", -64, 384),
@@ -52,7 +51,6 @@ SETS = {
  ]
 }
 
-# Separated climate points make each named biome independently selectable by multi-noise.
 POINTS = [
  (-0.8,-0.8,-0.8,-0.8,-0.8),(-0.4,-0.3,-0.4,-0.2,-0.4),
  (0.0,0.2,0.0,0.3,0.0),(0.4,0.7,0.4,0.8,0.4),
@@ -74,7 +72,6 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     data["noise"]["height"] = height
     if dim == "underend":
         data["default_fluid"] = {"Name":"minecraft:air"}
-    # Every biome gets its own surface material, so regions differ in terrain as well as color and atmosphere.
     surfaces = {
       "underend": ["minecraft:gray_concrete","minecraft:purple_concrete","minecraft:amethyst_block","minecraft:deepslate","minecraft:obsidian","minecraft:calcite","minecraft:packed_ice","minecraft:crying_obsidian","minecraft:moss_block","minecraft:quartz_block"],
       "wormhole": ["minecraft:coarse_dirt","minecraft:warped_nylium","minecraft:clay","minecraft:tuff","minecraft:red_sandstone","minecraft:red_nether_bricks","minecraft:moss_block","minecraft:rooted_dirt","minecraft:sand","minecraft:prismarine"],
@@ -104,9 +101,11 @@ def make_biome(dim, row):
       "mood_sound": {"sound":"minecraft:ambient.cave","tick_delay":5000,"block_search_extent":8,"offset":2.0},
       "particle": {"options":{"type":particle},"probability":0.012}
     }
+    # In 1.21.11 biome carvers are a flat list of configured-carver IDs.
+    # Omit the field to use the codec's empty default; the legacy air/liquid map is invalid.
     return {
       "has_precipitation": False, "temperature": 0.5, "downfall": 0.0,
-      "effects": effects, "carvers":{"air":[],"liquid":[]},
+      "effects": effects,
       "features":[[] for _ in range(11)], "spawners":{}, "spawn_costs":{}
     }
 
