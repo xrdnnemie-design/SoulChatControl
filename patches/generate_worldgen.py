@@ -161,6 +161,7 @@ def make_vanilla_world_profiles():
     nether["noise"]["min_y"] = 0
     nether["noise"]["height"] = 256
     nether["noise"]["size_horizontal"] = 2
+    nether["sea_level"] = 64
 
     def scale_vertical_gradients(value):
         if isinstance(value, dict):
@@ -174,6 +175,19 @@ def make_vanilla_world_profiles():
                 scale_vertical_gradients(child)
 
     scale_vertical_gradients(nether.get("noise_router", {}))
+
+    def scale_surface_anchors(value):
+        if isinstance(value, dict):
+            anchor = value.get("anchor")
+            if isinstance(anchor, dict) and "absolute" in anchor:
+                anchor["absolute"] = int(anchor["absolute"] * 2)
+            for child in value.values():
+                scale_surface_anchors(child)
+        elif isinstance(value, list):
+            for child in value:
+                scale_surface_anchors(child)
+
+    scale_surface_anchors(nether.get("surface_rule", {}))
     write_json(MINECRAFT_ROOT / "worldgen/noise_settings/nether.json", nether)
 
     nether_type = json.loads(urllib.request.urlopen(NETHER_TYPE_BASE, timeout=30).read())
