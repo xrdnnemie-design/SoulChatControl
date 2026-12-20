@@ -43,6 +43,8 @@ public class SoulCore implements ModInitializer {
             RegistryKeys.WORLD, Identifier.of(MOD_ID, "underend"));
     private static final RegistryKey<World> WORMHOLE_KEY = RegistryKey.of(
             RegistryKeys.WORLD, Identifier.of(MOD_ID, "wormhole"));
+    private static final RegistryKey<World> IZNANKA_KEY = RegistryKey.of(
+            RegistryKeys.WORLD, Identifier.of(MOD_ID, "iznanka"));
     public static final Settings SETTINGS = loadSettings();
 
     public static class PrefixData {
@@ -80,6 +82,8 @@ public class SoulCore implements ModInitializer {
             } else if (current.equals(UNDEREND_KEY)) {
                 destination = WORMHOLE_KEY;
             } else if (current.equals(WORMHOLE_KEY)) {
+                destination = IZNANKA_KEY;
+            } else if (current.equals(IZNANKA_KEY)) {
                 destination = UNDEREND_KEY;
             } else {
                 return;

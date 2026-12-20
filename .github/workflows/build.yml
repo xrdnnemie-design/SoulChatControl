@@ -92,6 +92,11 @@ jobs:
           mkdir -p "$PROJECT_DIR/src/main/resources/data/soulcore/dimension"
           cp patches/underend.json "$PROJECT_DIR/src/main/resources/data/soulcore/dimension/underend.json"
           cp patches/wormhole.json "$PROJECT_DIR/src/main/resources/data/soulcore/dimension/wormhole.json"
+          cp patches/SoulCore.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/SoulCore.java"
+          cp patches/generate_worldgen.py "$PROJECT_DIR/generate_worldgen.py"
+          cd "$PROJECT_DIR"
+          python3 generate_worldgen.py
+          cd - >/dev/null
           sed -i "s/^mod_version=.*/mod_version=0.3.0/" "$PROJECT_DIR/gradle.properties"
 
       - name: Build
