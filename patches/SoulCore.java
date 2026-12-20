@@ -1,3 +1,4 @@
+// SoulCore 0.2.0
 package ru.soulsmp.soulcore;
 
 import com.google.gson.Gson;
