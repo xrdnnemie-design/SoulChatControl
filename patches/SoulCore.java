@@ -194,7 +194,7 @@ public class SoulCore implements ModInitializer {
                         refreshTab(ctx.getSource().getServer());
                         ctx.getSource().sendFeedback(() -> Text.literal("[SoulCore] Все префиксы удалены."), false);
                         return 1;
-                    }))));
+                    })));
 
             dispatcher.register(literal("soulspawn")
                     .then(literal("underend").executes(ctx -> setSpawnMode(ctx.getSource(), "underend")))
