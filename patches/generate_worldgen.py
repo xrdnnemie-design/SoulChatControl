@@ -112,7 +112,7 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     data["noise"]["min_y"] = min_y
     data["noise"]["height"] = height
     if dim == "underend":
-        data["default_fluid"] = {"Name":"minecraft:air"}
+        # Disable aquifers instead of assigning the invalid fluid id minecraft:air.
         data["aquifers_enabled"] = False
         data["ore_veins_enabled"] = False
     surfaces = {
@@ -132,6 +132,16 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
             "then_run":{"type":"minecraft:block","result_state":{"Name":surface}}
           }
         })
+        if dim in ("underend", "wormhole"):
+            rules.append({
+              "type":"minecraft:condition",
+              "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
+              "then_run":{
+                "type":"minecraft:condition",
+                "if_true":{"type":"minecraft:stone_depth","add_surface_depth":False,"offset":0,"secondary_depth_range":0,"surface_type":"ceiling"},
+                "then_run":{"type":"minecraft:block","result_state":{"Name":surface}}
+              }
+            })
     rules.append({"type":"minecraft:block","result_state":{"Name":block}})
     data["surface_rule"] = {"type":"minecraft:sequence","sequence":rules}
     write_json(ROOT / "worldgen/noise_settings" / f"{dim}.json", data)
@@ -171,6 +181,68 @@ def make_biome(dim, row):
       "spawn_costs": template.get("spawn_costs", {})
     }
 
+def make_structures(dim, rows):
+    biome_ids = [f"soulcore:{dim}_{row[0]}" for row in rows]
+    structure_dir = ROOT / "worldgen/structure"
+    set_dir = ROOT / "worldgen/structure_set"
+
+    # Rare ruined portals reuse Minecraft's randomized ruined-portal loot.
+    portal_id = f"{dim}_rift_ruin"
+    write_json(structure_dir / f"{portal_id}.json", {
+      "type":"minecraft:ruined_portal",
+      "biomes":biome_ids,
+      "setups":[
+        {"air_pocket_probability":0.65,"can_be_cold":True,"mossiness":0.35,
+         "overgrown":True,"placement":"on_land_surface","replace_with_blackstone":False,
+         "vines":True,"weight":1.0},
+        {"air_pocket_probability":0.4,"can_be_cold":True,"mossiness":0.15,
+         "overgrown":False,"placement":"underground","replace_with_blackstone":False,
+         "vines":False,"weight":0.45}
+      ],
+      "spawn_overrides":{},
+      "step":"surface_structures"
+    })
+    write_json(set_dir / f"{dim}_rift_ruins.json", {
+      "placement":{"type":"minecraft:random_spread","salt":734291 + list(SETS).index(dim)*7919,
+                   "separation":13,"spacing":39},
+      "structures":[{"structure":f"soulcore:{portal_id}","weight":1}]
+    })
+
+    # One additional landmark per dimension, each with a distinct vanilla loot table.
+    if dim == "underend":
+        key = f"{dim}_buried_city"
+        structure = {
+          "type":"minecraft:jigsaw","biomes":biome_ids,"max_distance_from_center":116,
+          "size":7,"spawn_overrides":{},"start_height":{"absolute":-27},
+          "start_jigsaw_name":"minecraft:city_anchor",
+          "start_pool":"minecraft:ancient_city/city_center",
+          "step":"underground_decoration","terrain_adaptation":"beard_box",
+          "use_expansion_hack":False
+        }
+        spacing, separation, salt = 52, 24, 918273
+    elif dim == "wormhole":
+        key = f"{dim}_stranded_vessels"
+        structure = {
+          "type":"minecraft:shipwreck","biomes":biome_ids,"is_beached":True,
+          "spawn_overrides":{},"step":"surface_structures"
+        }
+        spacing, separation, salt = 37, 12, 918274
+    else:
+        key = f"{dim}_forgotten_shelters"
+        structure = {
+          "type":"minecraft:igloo","biomes":biome_ids,
+          "spawn_overrides":{},"step":"surface_structures"
+        }
+        spacing, separation, salt = 49, 20, 918275
+
+    write_json(structure_dir / f"{key}.json", structure)
+    write_json(set_dir / f"{key}.json", {
+      "placement":{"type":"minecraft:random_spread","salt":salt,
+                   "separation":separation,"spacing":spacing},
+      "structures":[{"structure":f"soulcore:{key}","weight":1}]
+    })
+
+
 def make_dimension_type(dim, min_y, height):
     data = json.loads(urllib.request.urlopen(DIMENSION_TYPE_BASE, timeout=30).read())
     sky, fog, cloud = DIMENSION_SKIES[dim]
@@ -194,6 +266,7 @@ for dim, rows in SETS.items():
     preset, dimension_type, block, min_y, height = NOISE_PRESETS[dim]
     make_dimension_type(dim, min_y, height)
     make_noise_settings(dim, preset, block, min_y, height, rows)
+    make_structures(dim, rows)
     entries = []
     for i, row in enumerate(rows):
         name = row[0]
@@ -214,4 +287,4 @@ for dim, rows in SETS.items():
     }
     write_json(ROOT / "dimension" / f"{dim}.json", dimension)
 
-print("Generated 30 SoulCore biomes with distinct terrain presets, biome-specific vanilla carvers/features/spawns, and custom environment attributes.")
+print("Generated 30 SoulCore biomes, biome-specific vanilla vegetation/carvers/spawns, custom surface palettes, and six rare structure sets with randomized vanilla structure loot.")
