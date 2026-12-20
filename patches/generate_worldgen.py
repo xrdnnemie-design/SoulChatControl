@@ -8,7 +8,7 @@ BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecr
 
 NOISE_PRESETS = {
     # None of the new dimensions reuse End terrain or End's island generator.
-    "underend": ("overworld", "soulcore:underend_type", "minecraft:deepslate", -64, 384),
+    "underend": ("caves", "soulcore:underend_type", "minecraft:deepslate", -64, 192),
     "wormhole": ("amplified", "soulcore:wormhole_type", "minecraft:tuff", -64, 384),
     "iznanka": ("overworld", "soulcore:iznanka_type", "minecraft:calcite", -64, 384),
 }
@@ -113,6 +113,7 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     data["sea_level"] = -64 if dim == "wormhole" else 0
     data["noise"]["min_y"] = min_y
     data["noise"]["height"] = height
+    data["noise"]["size_horizontal"] = 2 if dim in ("underend", "wormhole") else 1
     if dim == "underend":
         # Disable aquifers instead of assigning the invalid fluid id minecraft:air.
         data["aquifers_enabled"] = False
@@ -144,7 +145,8 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
                 "then_run":{"type":"minecraft:block","result_state":{"Name":surface}}
               }
             })
-    rules.append({"type":"minecraft:block","result_state":{"Name":block}})
+    # Keep vanilla boundary rules (including bedrock floor/roof) as the final fallback.
+    rules.append(data["surface_rule"])
     data["surface_rule"] = {"type":"minecraft:sequence","sequence":rules}
     write_json(ROOT / "worldgen/noise_settings" / f"{dim}.json", data)
 
