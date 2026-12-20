@@ -50,9 +50,9 @@ def get_biome_template(name):
     return _BIOME_CACHE[name]
 
 DIMENSION_SKIES = {
-    "underend": ("#30263E", "#21182E", "#191323"),
-    "wormhole": ("#455A7A", "#2C3B55", "#242D40"),
-    "iznanka": ("#315B60", "#142C32", "#1B3438"),
+    "underend": ("#30263E", "#21182E", "#00191323"),
+    "wormhole": ("#455A7A", "#2C3B55", "#AA242D40"),
+    "iznanka": ("#315B60", "#142C32", "#881B3438"),
 }
 
 SETS = {
