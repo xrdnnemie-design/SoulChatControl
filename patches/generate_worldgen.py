@@ -14,6 +14,8 @@ NOISE_PRESETS = {
 }
 
 DIMENSION_TYPE_BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/dimension_type/overworld.json"
+NETHER_TYPE_BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/dimension_type/the_nether.json"
+MINECRAFT_ROOT = Path("src/main/resources/data/minecraft")
 
 BIOME_BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/worldgen/biome/{}.json"
 BIOME_SOURCES = {
@@ -146,6 +148,40 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     data["surface_rule"] = {"type":"minecraft:sequence","sequence":rules}
     write_json(ROOT / "worldgen/noise_settings" / f"{dim}.json", data)
 
+def make_vanilla_world_profiles():
+    # Amplified terrain gives the Overworld much larger mountain systems while
+    # retaining vanilla biome surfaces, ores, caves, and climate selection.
+    overworld = json.loads(urllib.request.urlopen(BASE.format("amplified"), timeout=30).read())
+    overworld["noise"]["size_horizontal"] = 2
+    write_json(MINECRAFT_ROOT / "worldgen/noise_settings/overworld.json", overworld)
+
+    # Extend the Nether's density field vertically so its terrain can occupy
+    # the full 0..255 build range instead of clustering around the old 0..127 band.
+    nether = json.loads(urllib.request.urlopen(BASE.format("nether"), timeout=30).read())
+    nether["noise"]["min_y"] = 0
+    nether["noise"]["height"] = 256
+    nether["noise"]["size_horizontal"] = 2
+
+    def scale_vertical_gradients(value):
+        if isinstance(value, dict):
+            if value.get("type") == "minecraft:y_clamped_gradient":
+                value["from_y"] = int(value["from_y"] * 2)
+                value["to_y"] = int(value["to_y"] * 2)
+            for child in value.values():
+                scale_vertical_gradients(child)
+        elif isinstance(value, list):
+            for child in value:
+                scale_vertical_gradients(child)
+
+    scale_vertical_gradients(nether.get("noise_router", {}))
+    write_json(MINECRAFT_ROOT / "worldgen/noise_settings/nether.json", nether)
+
+    nether_type = json.loads(urllib.request.urlopen(NETHER_TYPE_BASE, timeout=30).read())
+    nether_type["height"] = 256
+    nether_type["logical_height"] = 256
+    write_json(MINECRAFT_ROOT / "dimension_type/the_nether.json", nether_type)
+
+
 def hex_color(value):
     return f"#{value:06X}"
 
@@ -262,6 +298,8 @@ def make_dimension_type(dim, min_y, height):
     })
     write_json(ROOT / "dimension_type" / f"{dim}_type.json", data)
 
+make_vanilla_world_profiles()
+
 for dim, rows in SETS.items():
     preset, dimension_type, block, min_y, height = NOISE_PRESETS[dim]
     make_dimension_type(dim, min_y, height)
@@ -287,4 +325,4 @@ for dim, rows in SETS.items():
     }
     write_json(ROOT / "dimension" / f"{dim}.json", dimension)
 
-print("Generated 30 SoulCore biomes, biome-specific vanilla vegetation/carvers/spawns, custom surface palettes, and six rare structure sets with randomized vanilla structure loot.")
+print("Generated 30 SoulCore biomes, biome-specific vegetation/carvers/spawns, six rare structure sets, amplified Overworld terrain, and a vertically expanded Nether profile.")
