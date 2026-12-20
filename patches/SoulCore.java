@@ -84,7 +84,7 @@ public class SoulCore implements ModInitializer {
 
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             if (!"underend".equals(SETTINGS.spawnModes.get(newPlayer.getUuidAsString()))) return;
-             MinecraftServer server = newPlayer.getServer();
+             MinecraftServer server = newPlayer.getCommandSource().getServer();
             if (server == null) return;
             ServerWorld underEnd = server.getWorld(UNDEREND_KEY);
             if (underEnd != null) {
