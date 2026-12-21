@@ -397,11 +397,11 @@ jobs:
               ("soulcore:iznanka", "soulcore:iznanka_far_echoes"),
               ("soulcore:iznanka", "soulcore:iznanka_floating_crown"),
           ]
-          coordinate_pattern = re.compile(r"\\[(-?\\d+),\\s*[^,]+,\\s*(-?\\d+)\\]")
+          coordinate_pattern = re.compile(r"\[(-?\d+),\s*[^,]+,\s*(-?\d+)\]")
           for dimension, biome in biome_targets:
               marker = len(output)
               process.stdin.write(
-                  f"execute in {dimension} run locate biome {biome}\\n"
+                  f"execute in {dimension} run locate biome {biome}\n"
               )
               process.stdin.flush()
               found = None
@@ -420,7 +420,7 @@ jobs:
                   raise SystemExit(f"Timed out locating {biome} in {dimension}. Output: {recent[-2000:]}")
               x, z = found
               process.stdin.write(
-                  f"execute in {dimension} run forceload add {x} {z}\\n"
+                  f"execute in {dimension} run forceload add {x} {z}\n"
               )
               process.stdin.flush()
               print(f"Generated test target {biome} in {dimension} at {x}, {z}", flush=True)
