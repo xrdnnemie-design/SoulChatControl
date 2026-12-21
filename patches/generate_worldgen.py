@@ -468,7 +468,7 @@ DETAIL_FEATURES = {
  "nether": {
   "crystal_caverns": {2:["soulcore:nether_prism"],9:["soulcore:crystal_spire_emerald_nether","soulcore:crystal_spire_turquoise_nether","soulcore:crystal_spire_blue_nether","soulcore:crystal_spire_violet_nether","soulcore:crystal_spire_rose_nether","soulcore:crystal_spire_gold_nether"]},
   "crimson_thickets": {9:["minecraft:weeping_vines","minecraft:crimson_fungi"]},
-  "obsidian_mountains": {2:["minecraft:basalt_pillar"],4:["minecraft:small_basalt_columns"]},
+  "obsidian_mountains": {4:["minecraft:small_basalt_columns"]},
   "ashen_sea": {7:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
   "soul_forests": {9:["minecraft:twisting_vines","minecraft:warped_fungi"]},
   "forgotten_lands": {9:["minecraft:patch_dead_bush","minecraft:patch_cactus_desert"]}
