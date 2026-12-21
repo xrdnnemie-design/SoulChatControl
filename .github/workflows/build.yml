@@ -591,7 +591,12 @@ jobs:
                       raise SystemExit(f"Could not force-load {biome} at {x}, {z}: {load_response}")
                   print(f"Generated test target {biome} in {dimension} at {x}, {z}", flush=True)
                   time.sleep(2)
-              time.sleep(15)
+                  unload_response = command(
+                      f"execute in {dimension} run forceload remove {x} {z}"
+                  )
+                  if "error" in unload_response.lower() or "unknown" in unload_response.lower():
+                      raise SystemExit(f"Could not release generated test chunk {biome}: {unload_response}")
+              time.sleep(5)
               if missing_biomes:
                   details = "; ".join(f"{biome} ({dimension}): {response}" for dimension, biome, response in missing_biomes)
                   raise SystemExit(f"Unreachable custom biomes: {details}")
