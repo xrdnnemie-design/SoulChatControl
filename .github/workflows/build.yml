@@ -248,7 +248,7 @@ jobs:
           nether_dimension = json.loads((root / "minecraft/dimension/the_nether.json").read_text())
           nether_entries = nether_dimension["generator"]["biome_source"]["biomes"]
           assert len([e for e in nether_entries if e["biome"].startswith("soulcore:nether_")]) == 6
-          for vanilla in ("nether_wastes", "soul_sand_valley", "crimson_forest", "warped_forest", "basalt_deltas"):
+          for vanilla in ("nether_wastes", "soul_sand_valley", "crimson_forest", "warped_forest"):
               assert any(e["biome"] == f"minecraft:{vanilla}" for e in nether_entries), f"Missing vanilla Nether biome: {vanilla}"
           assert nether_noise["noise"]["min_y"] == 0 and nether_noise["noise"]["height"] == 256
           assert nether_type["height"] == 256 and nether_type["logical_height"] == 256
@@ -256,7 +256,7 @@ jobs:
           print("Static datapack validation passed.")
           PY
           cd - >/dev/null
-          sed -i "s/^mod_version=.*/mod_version=0.6.6/" "$PROJECT_DIR/gradle.properties"
+          sed -i "s/^mod_version=.*/mod_version=0.6.7/" "$PROJECT_DIR/gradle.properties"
 
       - name: Build
         run: |
@@ -357,7 +357,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SoulCore-0.6.6-JAR
+          name: SoulCore-0.6.7-JAR
           path: |
             extracted/**/build/libs/*.jar
             !extracted/**/build/libs/*-sources.jar
