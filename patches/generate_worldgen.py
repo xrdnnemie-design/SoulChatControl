@@ -466,20 +466,24 @@ def make_nether_biomes():
     with urllib.request.urlopen(dimension_url, timeout=30) as response:
         dimension = json.loads(response.read())
 
+    # Nether biome selection uses temperature, humidity and offset points;
+    # the other four climate axes are fixed at zero in the Nether sampler.
     vanilla_entries = [
-      {"biome":"minecraft:nether_wastes","parameters":{"temperature":[-0.2,0.2],"humidity":[-0.2,0.2],"continentalness":[-0.2,0.2],"erosion":[-0.2,0.2],"depth":0.0,"weirdness":[-0.2,0.2],"offset":0.0}},
-      {"biome":"minecraft:soul_sand_valley","parameters":{"temperature":[-0.5,0.4],"humidity":[-0.5,0.2],"continentalness":[-0.6,0.2],"erosion":[-0.5,0.2],"depth":0.0,"weirdness":[-0.7,-0.1],"offset":0.0}},
-      {"biome":"minecraft:crimson_forest","parameters":{"temperature":[0.4,1.0],"humidity":[0.0,1.0],"continentalness":[-0.2,0.5],"erosion":[-0.3,0.2],"depth":0.0,"weirdness":[-0.4,0.4],"offset":0.0}},
-      {"biome":"minecraft:warped_forest","parameters":{"temperature":[-1.0,-0.4],"humidity":[0.0,1.0],"continentalness":[-0.2,0.5],"erosion":[-0.3,0.2],"depth":0.0,"weirdness":[0.4,1.0],"offset":0.0}},
-      {"biome":"minecraft:basalt_deltas","parameters":{"temperature":[-0.5,0.5],"humidity":[-1.0,-0.3],"continentalness":[0.2,1.0],"erosion":[0.2,1.0],"depth":0.0,"weirdness":[-1.0,-0.4],"offset":0.0}},
+      {"biome":"minecraft:nether_wastes","parameters":{"temperature":0.0,"humidity":0.0,"continentalness":0.0,"erosion":0.0,"depth":0.0,"weirdness":0.0,"offset":0.0}},
+      {"biome":"minecraft:soul_sand_valley","parameters":{"temperature":0.0,"humidity":-0.5,"continentalness":0.0,"erosion":0.0,"depth":0.0,"weirdness":0.0,"offset":0.0}},
+      {"biome":"minecraft:crimson_forest","parameters":{"temperature":0.4,"humidity":0.0,"continentalness":0.0,"erosion":0.0,"depth":0.0,"weirdness":0.0,"offset":0.0}},
+      {"biome":"minecraft:warped_forest","parameters":{"temperature":0.0,"humidity":0.5,"continentalness":0.0,"erosion":0.0,"depth":0.0,"weirdness":0.0,"offset":0.375}},
+      {"biome":"minecraft:basalt_deltas","parameters":{"temperature":-0.5,"humidity":0.0,"continentalness":0.0,"erosion":0.0,"depth":0.0,"weirdness":0.0,"offset":0.175}},
     ]
+    # Spread the six custom biomes around the temperature/humidity plane.
+    # This prevents all custom regions from competing for the same climate area.
     custom_points = [
-      (0.75,0.65,-0.55,-0.55,-0.75),
-      (-0.05,-0.65,0.85,0.8,-0.75),
-      (0.1,-0.8,-0.75,-0.75,0.75),
-      (-0.75,0.75,0.65,-0.7,0.75),
-      (-0.15,-0.15,0.75,-0.8,0.75),
-      (0.15,-0.65,-0.05,0.85,0.75),
+      (0.85, 0.75, 0.0),   # Crimson Thickets
+      (-0.85, -0.85, 0.05),# Obsidian Mountains
+      (0.15, -0.9, 0.0),   # Ashen Sea
+      (-0.15, 0.9, 0.0),   # Soul Forests
+      (-0.9, 0.1, 0.0),    # Crystal Caverns
+      (0.85, -0.7, 0.0),   # Forgotten Lands
     ]
     entries = list(vanilla_entries)
     for row, point in zip(NETHER_BIOMES, custom_points):
@@ -504,11 +508,10 @@ def make_nether_biomes():
                     if not any(token in json.dumps(f) for token in ("crimson_", "warped_", "fungus", "roots"))
                 ]
         write_json(ROOT / "worldgen/biome" / f"nether_{name}.json", template)
-        t,h,c,e,w = point
+        t,h,offset = point
         entries.append({"biome":f"soulcore:nether_{name}","parameters":{
-          "temperature":[t-0.12,t+0.12],"humidity":[h-0.12,h+0.12],
-          "continentalness":[c-0.12,c+0.12],"erosion":[e-0.12,e+0.12],
-          "depth":[-0.1,0.1],"weirdness":[w-0.12,w+0.12],"offset":0.0
+          "temperature":t,"humidity":h,"continentalness":0.0,
+          "erosion":0.0,"depth":0.0,"weirdness":0.0,"offset":offset
         }})
     dimension["generator"]["biome_source"] = {"type":"minecraft:multi_noise","biomes":entries}
     write_json(MINECRAFT_ROOT / "dimension" / "the_nether.json", dimension)
