@@ -812,17 +812,23 @@ def make_structures(dim, rows):
 
     # Rare ruined portals reuse Minecraft's randomized ruined-portal loot.
     portal_id = f"{dim}_rift_ruin"
+    # UnderEnd terrain reaches its build ceiling in places. Keep its rift ruins
+    # underground so portal template block entities are not clipped at the top.
+    portal_setups = [
+      {"air_pocket_probability":0.4,"can_be_cold":True,"mossiness":0.15,
+       "overgrown":False,"placement":"underground","replace_with_blackstone":False,
+       "vines":False,"weight":0.45}
+    ]
+    if dim != "underend":
+        portal_setups.insert(0, {
+          "air_pocket_probability":0.65,"can_be_cold":True,"mossiness":0.35,
+          "overgrown":True,"placement":"on_land_surface","replace_with_blackstone":False,
+          "vines":True,"weight":1.0
+        })
     write_json(structure_dir / f"{portal_id}.json", {
       "type":"minecraft:ruined_portal",
       "biomes":biome_ids,
-      "setups":[
-        {"air_pocket_probability":0.65,"can_be_cold":True,"mossiness":0.35,
-         "overgrown":True,"placement":"on_land_surface","replace_with_blackstone":False,
-         "vines":True,"weight":1.0},
-        {"air_pocket_probability":0.4,"can_be_cold":True,"mossiness":0.15,
-         "overgrown":False,"placement":"underground","replace_with_blackstone":False,
-         "vines":False,"weight":0.45}
-      ],
+      "setups":portal_setups,
       "spawn_overrides":{},
       "step":"surface_structures"
     })
