@@ -170,3 +170,5 @@ jobs:
           name: SoulCore-0.4.0-JAR
           path: extracted/**/build/libs/*.jar
           if-no-files-found: error
+
+# Rebuild with the expanded Nether biome datapack.
