@@ -391,7 +391,7 @@ BIOME_FEATURES = {
   "glass_marsh": {1:["soulcore:acid_pools"],9:["minecraft:trees_mangrove","minecraft:seagrass_swamp","minecraft:glow_lichen"]},
   "hollow_highlands": {2:["minecraft:large_dripstone"],9:["minecraft:pointed_dripstone","minecraft:glow_lichen"]},
   "ashen_coast": {4:["minecraft:iceberg_packed"],9:["minecraft:patch_dead_bush","minecraft:seagrass_normal"]},
-  "red_static": {1:["soulcore:acid_pools"],9:["minecraft:trees_badlands","minecraft:patch_cactus_desert","minecraft:patch_dead_bush_badlands"]},
+  "red_static": {1:["soulcore:acid_pools"],9:["minecraft:patch_cactus_desert","minecraft:trees_badlands","minecraft:patch_dead_bush_badlands"]},
   "sunken_fields": {1:["soulcore:acid_pools"],9:["minecraft:seagrass_swamp","minecraft:kelp_warm","minecraft:seagrass_deep"]},
   "fractured_grove": {9:["minecraft:fallen_birch_tree","minecraft:trees_birch","minecraft:glow_lichen"]},
   "silent_dunes": {9:["minecraft:patch_cactus_desert","minecraft:patch_dead_bush_2","minecraft:trees_badlands"]},
@@ -546,13 +546,13 @@ def make_soulcore_features():
         cfg["layers"] = {"filling":1.8,"inner_layer":2.5*scale,
                          "middle_layer":3.8*scale,"outer_layer":5.2*scale}
         cfg["outer_wall_distance"] = {"type":"minecraft:uniform",
-                                      "min_inclusive":5,"max_inclusive":8}
+                                      "min_inclusive":4,"max_inclusive":6}
         cfg["distribution_points"] = {"type":"minecraft:uniform",
-                                      "min_inclusive":3,"max_inclusive":5}
-        cfg["max_gen_offset"] = 20
-        cfg["min_gen_offset"] = -20
-        cfg["noise_multiplier"] = 0.075
-        cfg["crack"]["base_crack_size"] = 2.8
+                                      "min_inclusive":3,"max_inclusive":4}
+        cfg["max_gen_offset"] = 16
+        cfg["min_gen_offset"] = -16
+        cfg["noise_multiplier"] = 0.05
+        cfg["crack"]["base_crack_size"] = 2.0
         write_json(ROOT / "worldgen/configured_feature" / f"{name}.json", geode)
         write_json(ROOT / "worldgen/placed_feature" / f"{name}.json", {
           "feature":f"soulcore:{name}",
