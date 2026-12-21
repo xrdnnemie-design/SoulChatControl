@@ -13,6 +13,8 @@ import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -115,6 +117,7 @@ public class SoulCore implements ModInitializer {
                 if (start != null) {
                     newPlayer.teleport(underEnd, start.getX() + 0.5, start.getY(), start.getZ() + 0.5,
                             Set.of(), newPlayer.getYaw(), newPlayer.getPitch(), false);
+                    applyTeleportDarkness(newPlayer);
                 }
             }
         });
@@ -272,6 +275,11 @@ public class SoulCore implements ModInitializer {
         });
     }
 
+    private static void applyTeleportDarkness(ServerPlayerEntity player) {
+        // Ambient, particle-free, and hidden from the inventory effect list.
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 100, 0, true, false, false));
+    }
+
     private static void handleVoidTransitions(ServerWorld world) {
         RegistryKey<World> current = world.getRegistryKey();
         RegistryKey<World> destination;
@@ -308,6 +316,7 @@ public class SoulCore implements ModInitializer {
             player.setVelocity(velocity);
             player.fallDistance = fallDistance;
             player.setOnGround(false);
+            applyTeleportDarkness(player);
         }
     }
 
@@ -350,6 +359,7 @@ public class SoulCore implements ModInitializer {
 
         player.teleport(target, safePos.getX() + 0.5, safePos.getY(), safePos.getZ() + 0.5,
                 Set.of(), player.getYaw(), player.getPitch(), false);
+        applyTeleportDarkness(player);
         source.sendFeedback(() -> Text.literal("[SoulCore] Перемещение в " + dimensionName
                 + " / " + normalized + " (" + safePos.getX() + ", " + safePos.getY()
                 + ", " + safePos.getZ() + ")."), false);
