@@ -102,9 +102,12 @@ SETS = {
 
 # Biome regions are selected primarily by temperature and humidity.
 # Other climate axes remain broad so rare combinations cannot make a biome unreachable.
+# UnderEnd uses a compact climate grid. Its cave-oriented noise sampler
+# does not reach the extreme surface-climate values reliably; keeping these
+# points near the sampler's central range makes every afterlife biome locatable.
 POINTS = [
- (-0.8,-0.8),(-0.4,-0.3),(0.0,0.2),(0.4,0.7),(0.8,-0.3),
- (-0.8,0.7),(-0.4,-0.8),(0.0,0.7),(0.4,-0.3),(0.8,0.7)
+ (-0.4,-0.2),(-0.2,-0.2),(0.0,-0.2),(0.2,-0.2),(0.4,-0.2),
+ (-0.4,0.2),(-0.2,0.2),(0.0,0.2),(0.2,0.2),(0.4,0.2)
 ]
 # Amplified terrain has a narrower useful temperature/humidity region.
 # Keep Wormhole's ten biomes in a compact, reachable climate grid.
