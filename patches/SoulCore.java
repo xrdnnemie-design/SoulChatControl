@@ -9,6 +9,8 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.Blocks;
 import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
@@ -83,6 +85,14 @@ public class SoulCore implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        FabricLoader.getInstance().getModContainer(MOD_ID).ifPresent(container -> {
+            boolean registered = ResourceLoader.registerBuiltinPack(
+                    Identifier.of(MOD_ID, "soulcore"), container, PackActivationType.ALWAYS_ENABLED);
+            if (!registered) {
+                throw new IllegalStateException("Failed to register SoulCore world-generation datapack.");
+            }
+        });
+
         normalizeSettings();
 
         ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> {
