@@ -93,6 +93,7 @@ jobs:
         run: |
           cp patches/SoulCore.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/SoulCore.java"
           cp patches/PlayerListS2CPacketMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/PlayerListS2CPacketMixin.java"
+          cp patches/EntityFlagAccessor.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/EntityFlagAccessor.java"
           python3 - <<'PY'
           import json
           import os
@@ -110,7 +111,7 @@ jobs:
               "minVersion": "0.8",
               "package": "ru.soulsmp.soulcore.mixin",
               "compatibilityLevel": "JAVA_21",
-              "mixins": ["PlayerListS2CPacketMixin"],
+              "mixins": ["PlayerListS2CPacketMixin", "EntityFlagAccessor"],
               "injectors": {"defaultRequire": 1}
           }
           (resources / config_name).write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
