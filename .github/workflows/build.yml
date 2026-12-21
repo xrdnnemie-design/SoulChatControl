@@ -226,11 +226,11 @@ jobs:
               "execute in soulcore:iznanka run forceload add 0 0",
           ]
           for command in commands:
-              process.stdin.write(command + "\\n")
+              process.stdin.write(command + "\n")
               process.stdin.flush()
 
           time.sleep(20)
-          process.stdin.write("stop\\n")
+          process.stdin.write("stop\n")
           process.stdin.flush()
           try:
               process.wait(timeout=30)
