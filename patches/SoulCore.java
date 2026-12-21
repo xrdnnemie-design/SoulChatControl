@@ -13,7 +13,6 @@ import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.Blocks;
-import ru.soulsmp.soulcore.mixin.EntityFlagAccessor;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
@@ -107,7 +106,6 @@ public class SoulCore implements ModInitializer {
 
         // Run before entity ticks so the player is transferred before vanilla void damage.
         ServerTickEvents.START_WORLD_TICK.register(SoulCore::handleVoidTransitions);
-        ServerTickEvents.START_WORLD_TICK.register(SoulCore::enforceWormholeRestrictions);
 
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             if (!"underend".equals(SETTINGS.spawnModes.get(newPlayer.getUuidAsString()))) return;
@@ -281,17 +279,6 @@ public class SoulCore implements ModInitializer {
     private static void applyTeleportDarkness(ServerPlayerEntity player) {
         // Ambient, particle-free, and hidden from the inventory effect list.
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 100, 0, true, false, false));
-    }
-
-    private static void enforceWormholeRestrictions(ServerWorld world) {
-        if (!world.getRegistryKey().equals(WORMHOLE_KEY)) return;
-        // The network mixin rejects START_FALL_FLYING in this dimension.
-        // This tick guard also clears any glide state carried across a portal.
-        for (ServerPlayerEntity player : world.getPlayers()) {
-            if (player.isGliding()) {
-                ((EntityFlagAccessor) player).soulcore$setFlag(7, false);
-            }
-        }
     }
 
     private static void handleVoidTransitions(ServerWorld world) {
