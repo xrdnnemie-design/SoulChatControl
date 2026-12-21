@@ -109,14 +109,14 @@ jobs:
               "mixins": ["PlayerListS2CPacketMixin"],
               "injectors": {"defaultRequire": 1}
           }
-          (resources / config_name).write_text(json.dumps(config, indent=2) + "\\n", encoding="utf-8")
+          (resources / config_name).write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
           mixins = mod.setdefault("mixins", [])
           if isinstance(mixins, list):
               if config_name not in mixins:
                   mixins.append(config_name)
           else:
               raise SystemExit("Unsupported fabric.mod.json mixins declaration")
-          mod_file.write_text(json.dumps(mod, indent=2) + "\\n", encoding="utf-8")
+          mod_file.write_text(json.dumps(mod, indent=2) + "\n", encoding="utf-8")
           print("Registered SoulCore TAB packet mixin in fabric.mod.json.")
           PY
           cp patches/SoulCore.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/SoulCore.java"
