@@ -163,7 +163,7 @@ jobs:
           # Keep Java biome-teleport command names synchronized with generated biomes.
           core_source = Path("src/main/java/ru/soulsmp/soulcore/SoulCore.java").read_text()
           for dimension in expected_dimensions:
-              match = re.search(rf'"{dimension}",\\s*Set\\.of\\((.*?)\\)', core_source, re.S)
+              match = re.search(rf'"{dimension}",\s*Set\.of\((.*?)\)', core_source, re.S)
               assert match, f"Missing {dimension} biome command registry"
               command_names = set(re.findall(r'"([a-z0-9_]+)"', match.group(1)))
               generated_names = {
@@ -353,6 +353,7 @@ jobs:
           import socket
           import struct
           import subprocess
+          from pathlib import Path
           import sys
           import threading
           import time
