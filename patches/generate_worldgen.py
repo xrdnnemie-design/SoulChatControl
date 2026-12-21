@@ -962,10 +962,10 @@ make_nether_biomes()
 def get_underend_climate_profiles():
     # UnderEnd reuses the Overworld climate samplers. Use actual vanilla
     # multi-noise points so every custom biome occupies a reachable climate region.
-    url = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/dimension/overworld.json"
+    url = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/worldgen/multi_noise_biome_source_parameter_list/overworld.json"
     with urllib.request.urlopen(url, timeout=30) as response:
-        dimension = json.loads(response.read())
-    source_entries = dimension["generator"]["biome_source"]["biomes"]
+        parameter_list = json.loads(response.read())
+    source_entries = parameter_list["biomes"]
     by_biome = {}
     for entry in source_entries:
         name = entry["biome"].split(":", 1)[-1]
