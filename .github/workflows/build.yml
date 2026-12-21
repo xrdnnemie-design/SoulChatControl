@@ -168,6 +168,10 @@ jobs:
           from pathlib import Path
 
           root = Path("src/main/resources/data")
+          fabric_mod = json.loads((Path("src/main/resources") / "fabric.mod.json").read_text(encoding="utf-8"))
+          assert "soulcore-tab.mixins.json" in fabric_mod.get("mixins", []), "TAB prefix mixin is not registered"
+          tab_mixin = json.loads((Path("src/main/resources") / "soulcore-tab.mixins.json").read_text(encoding="utf-8"))
+          assert "PlayerListS2CPacketMixin" in tab_mixin.get("mixins", []), "TAB prefix mixin class missing"
           for path in root.rglob("*.json"):
               try:
                   json.loads(path.read_text(encoding="utf-8"))
@@ -367,7 +371,7 @@ jobs:
           print("Static datapack validation passed.")
           PY
           cd - >/dev/null
-          sed -i "s/^mod_version=.*/mod_version=0.6.11/" "$PROJECT_DIR/gradle.properties"
+          sed -i "s/^mod_version=.*/mod_version=0.6.12/" "$PROJECT_DIR/gradle.properties"
 
       - name: Build
         run: |
@@ -397,6 +401,10 @@ jobs:
                   builtin = json.loads(archive.read(builtin_relative))
                   if builtin != expected:
                       raise SystemExit(f"Built-in datapack differs from generated source: {builtin_relative}")
+              mod_meta = json.loads(archive.read("fabric.mod.json"))
+              if "soulcore-tab.mixins.json" not in mod_meta.get("mixins", []):
+                  raise SystemExit("Packaged JAR does not register the TAB prefix mixin")
+              json.loads(archive.read("soulcore-tab.mixins.json"))
               underend_type = json.loads(archive.read("data/soulcore/dimension_type/underend_type.json"))
               underend_noise = json.loads(archive.read("data/soulcore/worldgen/noise_settings/underend.json"))
               if underend_type["height"] != 384 or underend_noise["noise"]["height"] != 384:
@@ -590,7 +598,9 @@ jobs:
               r"Errors in currently selected datapacks|Failed to load registries|"
               r"Exception generating new chunk|Exception ticking world|"
               r"Failed to decode value|Missing data pack soulcore|Unknown dimension|"
-              r"Tried to load a DUMMY block entity"
+              r"Tried to load a DUMMY block entity",
+              r"Mixin apply failed",
+              r"Critical injection failure"
           )
           if re.search(failures, log, re.IGNORECASE):
               raise SystemExit("Minecraft reported a datapack or worldgen error.")
