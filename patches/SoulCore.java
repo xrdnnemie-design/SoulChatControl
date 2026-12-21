@@ -496,7 +496,7 @@ public class SoulCore implements ModInitializer {
         if (data == null) return null;
         int rgb = parseColor(data.color);
         Text prefix = Text.literal(data.text).styled(style -> style.withColor(TextColor.fromRgb(rgb)));
-        return prefix.copy().append(Text.literal(player.getName().getString()));
+        return Text.empty().append(prefix).append(Text.literal(player.getName().getString()));
     }
 
     private static int parseColor(String hex) {
