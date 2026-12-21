@@ -68,10 +68,9 @@ jobs:
           root = Path(os.environ["PROJECT_DIR"]) / "src/main/java"
 
           core = root / "ru/soulsmp/soulcore/SoulCore.java"
-          mixin = root / "ru/soulsmp/soulcore/mixin/PlayerListS2CPacketMixin.java"
 
-          if not core.exists() or not mixin.exists():
-              raise SystemExit("SoulCore source files not found")
+          if not core.exists():
+              raise SystemExit("SoulCore source file not found")
 
           s = core.read_text()
           s = s.replace("host.getName()", "host.name()")
@@ -82,19 +81,15 @@ jobs:
           )
           core.write_text(s)
 
-          s = mixin.read_text()
-          s = s.replace("entry.profile().getName()", "entry.profile().name()")
-          mixin.write_text(s)
-
           print("Source fixes applied")
           PY
 
       - name: Apply SoulCore implementation
         run: |
           cp patches/SoulCore.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/SoulCore.java"
-          cp patches/PlayerListS2CPacketMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/PlayerListS2CPacketMixin.java"
-          cp patches/EntityFlagAccessor.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/EntityFlagAccessor.java"
-          cp patches/FlightRestrictionMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/FlightRestrictionMixin.java"
+          cp patches/PlayerListEntryMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/PlayerListEntryMixin.java"
+          cp patches/FireworkBoostRestrictionMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/FireworkBoostRestrictionMixin.java"
+          cp patches/WormholeDebugHudMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/WormholeDebugHudMixin.java"
           python3 - <<'PY'
           import json
           import os
@@ -112,7 +107,8 @@ jobs:
               "minVersion": "0.8",
               "package": "ru.soulsmp.soulcore.mixin",
               "compatibilityLevel": "JAVA_21",
-              "mixins": ["PlayerListS2CPacketMixin", "EntityFlagAccessor", "FlightRestrictionMixin"],
+              "mixins": ["PlayerListEntryMixin", "FireworkBoostRestrictionMixin"],
+              "client": ["WormholeDebugHudMixin"],
               "injectors": {"defaultRequire": 1}
           }
           (resources / config_name).write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
@@ -177,9 +173,9 @@ jobs:
           fabric_mod = json.loads((Path("src/main/resources") / "fabric.mod.json").read_text(encoding="utf-8"))
           assert "soulcore-tab.mixins.json" in fabric_mod.get("mixins", []), "TAB prefix mixin is not registered"
           tab_mixin = json.loads((Path("src/main/resources") / "soulcore-tab.mixins.json").read_text(encoding="utf-8"))
-          assert "PlayerListS2CPacketMixin" in tab_mixin.get("mixins", []), "TAB prefix mixin class missing"
-          assert "EntityFlagAccessor" in tab_mixin.get("mixins", []), "Wormhole gliding accessor mixin missing"
-          assert "FlightRestrictionMixin" in tab_mixin.get("mixins", []), "Wormhole flight packet guard mixin missing"
+          assert "PlayerListEntryMixin" in tab_mixin.get("mixins", []), "TAB prefix entry mixin class missing"
+          assert "FireworkBoostRestrictionMixin" in tab_mixin.get("mixins", []), "Wormhole firework boost restriction missing"
+          assert "WormholeDebugHudMixin" in tab_mixin.get("client", []), "Wormhole coordinate distortion client mixin missing"
           for path in root.rglob("*.json"):
               try:
                   json.loads(path.read_text(encoding="utf-8"))
