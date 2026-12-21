@@ -56,7 +56,7 @@ public class SoulCore implements ModInitializer {
             RegistryKeys.WORLD, Identifier.of(MOD_ID, "iznanka"));
     public static final Settings SETTINGS = loadSettings();
     private static final Map<String, Set<String>> BIOME_NAMES = Map.of(
-            "underend", Set.of("ashen_wastes", "violet_glass", "dead_stars", "echo_fields",
+            "underend", Set.of("ashen_wastes", "crystal_mire", "dead_stars", "echo_fields",
                     "obsidian_ridges", "soul_mist", "black_ice", "shattered_crown",
                     "void_gardens", "celestial_sky"),
             "wormhole", Set.of("rusted_meadows", "upside_down_forest", "glass_marsh",
@@ -121,7 +121,7 @@ public class SoulCore implements ModInitializer {
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             dispatcher.register(literal("chatmute").executes(ctx -> {
-                if (!isHost(ctx.getSource())) return 0;
+                if (!isOperator(ctx.getSource())) return 0;
                 SETTINGS.chatMuted = !SETTINGS.chatMuted;
                 saveSettings();
                 String state = SETTINGS.chatMuted ? "включён" : "выключен";
@@ -129,7 +129,7 @@ public class SoulCore implements ModInitializer {
                 return 1;
             }).then(literal("allow")
                     .then(literal("add").then(argument("player", StringArgumentType.word()).executes(ctx -> {
-                        if (!isHost(ctx.getSource())) return 0;
+                        if (!isOperator(ctx.getSource())) return 0;
                         String name = StringArgumentType.getString(ctx, "player");
                         SETTINGS.chatAllowlist.add(name);
                         saveSettings();
@@ -137,7 +137,7 @@ public class SoulCore implements ModInitializer {
                         return 1;
                     })))
                     .then(literal("remove").then(argument("player", StringArgumentType.word()).executes(ctx -> {
-                        if (!isHost(ctx.getSource())) return 0;
+                        if (!isOperator(ctx.getSource())) return 0;
                         String name = StringArgumentType.getString(ctx, "player");
                         SETTINGS.chatAllowlist.removeIf(value -> value.equalsIgnoreCase(name));
                         saveSettings();
@@ -145,13 +145,13 @@ public class SoulCore implements ModInitializer {
                         return 1;
                     })))
                     .then(literal("list").executes(ctx -> {
-                        if (!isHost(ctx.getSource())) return 0;
+                        if (!isOperator(ctx.getSource())) return 0;
                         ctx.getSource().sendFeedback(() -> Text.literal("[SoulCore] Исключения: " + String.join(", ", SETTINGS.chatAllowlist)), false);
                         return 1;
                     }))));
 
             dispatcher.register(literal("chatunmute").executes(ctx -> {
-                if (!isHost(ctx.getSource())) return 0;
+                if (!isOperator(ctx.getSource())) return 0;
                 SETTINGS.chatMuted = false;
                 saveSettings();
                 ctx.getSource().sendFeedback(() -> Text.literal("[SoulCore] Мут чата выключен."), false);
@@ -478,15 +478,6 @@ public class SoulCore implements ModInitializer {
         ServerPlayerEntity player = source.getPlayer();
         return player == null || source.getServer().getPlayerManager().isOperator(
                 PlayerConfigEntry.fromNickname(player.getName().getString()));
-    }
-
-    private static boolean isHost(ServerCommandSource source) {
-        try {
-            MinecraftServer server = source.getServer();
-            if (server == null || !server.isSingleplayer()) return false;
-            var host = server.getHostProfile();
-            return host != null && source.getName().equalsIgnoreCase(host.name());
-        } catch (Exception ignored) { return false; }
     }
 
     private static String key(String name) { return name.toLowerCase(java.util.Locale.ROOT); }
