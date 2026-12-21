@@ -386,7 +386,7 @@ BIOME_FEATURES = {
   "dead_stars": {7:["minecraft:sculk_patch_deep_dark","minecraft:sculk_vein"],9:["soulcore:grave_markers_cracked"]},
   "echo_fields": {9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen","soulcore:grave_lights"]},
   "obsidian_ridges": {2:["minecraft:basalt_pillar"],4:["minecraft:large_basalt_columns"],9:["soulcore:grave_markers"]},
-  "soul_mist": {9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen","soulcore:grave_lights"]},
+  "soul_mist": {9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen","soulcore:grave_lights","soulcore:grave_markers_cracked"]},
   "black_ice": {4:["minecraft:ice_spike","minecraft:ice_patch","minecraft:blue_ice"]},
   "shattered_crown": {2:["minecraft:amethyst_geode","minecraft:large_dripstone"],7:["minecraft:pointed_dripstone"],9:["soulcore:grave_markers_cracked"]},
   "void_gardens": {9:["minecraft:rooted_azalea_tree","minecraft:spore_blossom","minecraft:cave_vines"]},
