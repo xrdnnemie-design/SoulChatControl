@@ -859,7 +859,8 @@ def make_nether_biomes():
     with urllib.request.urlopen(dimension_url, timeout=30) as response:
         dimension = json.loads(response.read())
 
-    # Nether biome selection uses temperature, humidity and offset points;
+    # Custom Nether biomes share the canonical Nether Wastes feature graph to prevent global order cycles.
+# Nether biome selection uses temperature, humidity and offset points;
     # the other four climate axes are fixed at zero in the Nether sampler.
     vanilla_entries = [
       {"biome":"minecraft:nether_wastes","parameters":{"temperature":0.0,"humidity":0.0,"continentalness":0.0,"erosion":0.0,"depth":0.0,"weirdness":0.0,"offset":0.0}},
