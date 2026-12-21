@@ -90,21 +90,8 @@ jobs:
           cp patches/SoulCore.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/SoulCore.java"
           cp patches/PlayerListS2CPacketMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/PlayerListS2CPacketMixin.java"
           cp patches/SoulCore.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/SoulCore.java"
-          cp patches/UnderEndDebugHudMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/UnderEndDebugHudMixin.java"
-          python3 - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-
-          resources = Path(os.environ["PROJECT_DIR"]) / "src/main/resources"
-          mixins = resources / "soulcore.mixins.json"
-          data = json.loads(mixins.read_text(encoding="utf-8"))
-          client = data.setdefault("client", [])
-          if "UnderEndDebugHudMixin" not in client:
-              client.append("UnderEndDebugHudMixin")
-          mixins.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-          print("UnderEnd client HUD mixin registered.")
-          PY
+          # UnderEndDebugHudMixin is intentionally not installed:
+          # its getLeftText injection does not exist in Minecraft 1.21.11.
           cp patches/generate_worldgen.py "$PROJECT_DIR/generate_worldgen.py"
           cd "$PROJECT_DIR"
           python3 - <<'PY'
@@ -265,7 +252,7 @@ jobs:
           print("Static datapack validation passed.")
           PY
           cd - >/dev/null
-          sed -i "s/^mod_version=.*/mod_version=0.6.4/" "$PROJECT_DIR/gradle.properties"
+          sed -i "s/^mod_version=.*/mod_version=0.6.5/" "$PROJECT_DIR/gradle.properties"
 
       - name: Build
         run: |
@@ -366,7 +353,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SoulCore-0.6.4-JAR
+          name: SoulCore-0.6.5-JAR
           path: |
             extracted/**/build/libs/*.jar
             !extracted/**/build/libs/*-sources.jar
