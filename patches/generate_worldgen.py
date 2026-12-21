@@ -479,12 +479,63 @@ DETAIL_FEATURES = {
  }
 }
 
+# Additional per-biome accents. Every one of the 36 custom biomes gets
+# a second visual layer chosen to reinforce its own environment.
+BIOME_ACCENTS = {
+ "underend": {
+  "ashen_wastes": {9:["soulcore:grave_markers","minecraft:glow_lichen"]},
+  "crystal_mire": {2:["soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode"],7:["minecraft:large_dripstone","minecraft:pointed_dripstone"]},
+  "dead_stars": {7:["minecraft:sculk_vein"],9:["soulcore:grave_markers_cracked"]},
+  "echo_fields": {9:["soulcore:grave_lights","minecraft:spore_blossom"]},
+  "obsidian_ridges": {2:["minecraft:basalt_pillar"],9:["soulcore:grave_markers_cracked"]},
+  "soul_mist": {9:["minecraft:spore_blossom","minecraft:cave_vines"]},
+  "black_ice": {4:["minecraft:ice_spike","minecraft:ice_patch"]},
+  "shattered_crown": {2:["minecraft:amethyst_geode"],7:["minecraft:large_dripstone"]},
+  "void_gardens": {9:["minecraft:rooted_azalea_tree","minecraft:cave_vines"]},
+  "celestial_sky": {2:["minecraft:amethyst_geode"],9:["minecraft:glow_lichen"]}
+ },
+ "wormhole": {
+  "rusted_meadows": {9:["minecraft:patch_tall_grass","minecraft:patch_dead_bush_badlands"]},
+  "upside_down_forest": {9:["minecraft:weeping_vines","minecraft:twisting_vines","minecraft:dark_forest_vegetation"]},
+  "glass_marsh": {1:["soulcore:acid_pools"],9:["minecraft:seagrass_swamp","minecraft:glow_lichen"]},
+  "hollow_highlands": {2:["minecraft:large_dripstone"],9:["minecraft:pointed_dripstone"]},
+  "ashen_coast": {4:["minecraft:iceberg_packed"],9:["minecraft:patch_dead_bush"]},
+  "red_static": {1:["soulcore:acid_pools"],9:["minecraft:trees_badlands","minecraft:patch_cactus_desert"]},
+  "sunken_fields": {1:["soulcore:acid_pools"],9:["minecraft:kelp_warm","minecraft:seagrass_deep"]},
+  "fractured_grove": {9:["minecraft:fallen_birch_tree","minecraft:trees_birch"]},
+  "silent_dunes": {9:["minecraft:patch_cactus_desert","minecraft:patch_dead_bush_2"]},
+  "inverted_sky": {2:["soulcore:fractured_geode"],9:["minecraft:chorus_plant","minecraft:twisting_vines"]}
+ },
+ "iznanka": {
+  "mirror_pines": {9:["minecraft:trees_old_growth_pine_taiga","minecraft:fallen_spruce_tree"]},
+  "pale_bloom": {9:["minecraft:trees_cherry","minecraft:flower_cherry"]},
+  "night_bog": {9:["minecraft:trees_swamp","minecraft:patch_firefly_bush_swamp"]},
+  "hanging_vales": {9:["minecraft:trees_windswept_forest","minecraft:glow_lichen"]},
+  "bonewood": {9:["minecraft:trees_badlands","minecraft:fallen_birch_tree"]},
+  "blue_embers": {7:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
+  "muted_orchard": {9:["minecraft:trees_birch","minecraft:wildflowers_birch_forest"]},
+  "withered_sea": {4:["minecraft:iceberg_blue"],9:["minecraft:kelp_cold","minecraft:seagrass_deep"]},
+  "far_echoes": {9:["minecraft:dark_forest_vegetation","minecraft:spore_blossom"]},
+  "floating_crown": {9:["minecraft:trees_meadow","minecraft:forest_rock"]}
+ },
+ "nether": {
+  "crimson_thickets": {9:["minecraft:crimson_forest_vegetation","minecraft:weeping_vines"]},
+  "obsidian_mountains": {2:["minecraft:basalt_pillar"],4:["minecraft:large_basalt_columns","minecraft:small_basalt_columns"]},
+  "ashen_sea": {7:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
+  "soul_forests": {9:["minecraft:warped_forest_vegetation","minecraft:twisting_vines"]},
+  "crystal_caverns": {2:["soulcore:nether_prism","minecraft:amethyst_geode"],9:["minecraft:glow_lichen"]},
+  "forgotten_lands": {7:["minecraft:glowstone"],9:["minecraft:patch_dead_bush_badlands"]}
+ }
+}
+
 def add_biome_signature(dim, name, features):
     signature = BIOME_FEATURES.get(dim, {}).get(name, {})
     detail = DETAIL_FEATURES.get(dim, {}).get(name, {})
+    accents = BIOME_ACCENTS.get(dim, {}).get(name, {})
     signature = {step: list(values) for step, values in signature.items()}
-    for step, values in detail.items():
-        signature.setdefault(step, []).extend(values)
+    for additions in (detail, accents):
+        for step, values in additions.items():
+            signature.setdefault(step, []).extend(values)
     for step, additions in signature.items():
         if step >= len(features):
             raise ValueError(f"{dim}_{name}: feature step {step} is out of range")
