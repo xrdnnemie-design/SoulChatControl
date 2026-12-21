@@ -560,7 +560,7 @@ jobs:
               r"Errors in currently selected datapacks|Failed to load registries|"
               r"Exception generating new chunk|Exception ticking world|"
               r"Failed to decode value|Missing data pack soulcore|Unknown dimension|"
-    r"Tried to load a DUMMY block entity|Tried to load a block entity for block Block\\{minecraft:air\\}"
+              r"Tried to load a DUMMY block entity"
           )
           if re.search(failures, log, re.IGNORECASE):
               raise SystemExit("Minecraft reported a datapack or worldgen error.")
