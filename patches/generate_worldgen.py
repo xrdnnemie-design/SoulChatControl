@@ -437,22 +437,11 @@ def make_nether_biomes():
         name = row[0]
         template = make_biome("nether", row)
         primary, secondary = NETHER_DETAIL_SOURCES[name]
-        a, b = get_biome_template(primary), get_biome_template(secondary)
-        merged = []
-        for step in range(11):
-            seen, values = set(), []
-            for source in (template, a, b):
-                source_features = source.get("features", [])
-                if step < len(source_features):
-                    for feature in source_features[step]:
-                        marker = json.dumps(feature, sort_keys=True)
-                        if marker not in seen:
-                            seen.add(marker)
-                            values.append(feature)
-            merged.append(values)
-        template["features"] = merged
-        # Nether flora should remain dense only in forest regions; barren
-        # regions retain rocks, basalt formations and ash/soul-sand detailing.
+        # Do not concatenate feature lists from unrelated vanilla biomes:
+        # their cross-step dependencies can form a Feature order cycle at datapack load.
+        # Keep the primary biome's complete, internally ordered feature graph.
+        template["features"] = list(template.get("features", []))
+        template["features"] += [[] for _ in range(11 - len(template["features"]))]
         if name in ("obsidian_mountains", "ashen_sea"):
             for step in range(6, 11):
                 template["features"][step] = [
