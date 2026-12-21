@@ -220,6 +220,12 @@ jobs:
                   configured = configured_dir / f"{target.split(':', 1)[1]}.json"
                   assert configured.exists(), f"{path.name} references missing configured feature {target}"
 
+          for path in configured_dir.glob("*.json"):
+              configured = json.loads(path.read_text())
+              if configured.get("type") == "minecraft:geode":
+                  placements = configured.get("config", {}).get("blocks", {}).get("inner_placements", [])
+                  assert placements, f"Geode configured feature has no inner placements: {path.name}"
+
           feature_signatures = {}
           for path in biomes:
               biome = json.loads(path.read_text())
