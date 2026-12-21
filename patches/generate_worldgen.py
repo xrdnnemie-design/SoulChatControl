@@ -420,7 +420,6 @@ BIOME_FEATURES = {
   # Keep vanilla Nether placed-feature graphs untouched. Custom decoration is
   # supplied only by SoulCore-owned placed features to avoid global order cycles.
  }
- }
 }
 
 # Extra biome-specific detail layers. Kept intentionally sparse to avoid
@@ -465,7 +464,6 @@ DETAIL_FEATURES = {
  "nether": {
   "crystal_caverns": {2:["soulcore:nether_prism"],9:["soulcore:crystal_spire_emerald_nether","soulcore:crystal_spire_turquoise_nether","soulcore:crystal_spire_blue_nether","soulcore:crystal_spire_violet_nether","soulcore:crystal_spire_rose_nether","soulcore:crystal_spire_gold_nether"]}
  }
- }
 }
 
 # Additional per-biome accents. Every one of the 36 custom biomes gets
@@ -509,7 +507,6 @@ BIOME_ACCENTS = {
  },
  "nether": {
   "crystal_caverns": {2:["soulcore:nether_prism"]}
- }
  }
 }
 
