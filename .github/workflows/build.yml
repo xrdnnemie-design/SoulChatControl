@@ -197,6 +197,15 @@ jobs:
               particles = biome.get("attributes", {}).get("minecraft:visual/ambient_particles", [])
               assert particles and all(0 <= p["probability"] <= 1 for p in particles), f"Invalid ambient particles: {path}"
 
+              seen_steps = {}
+              for step_index, step in enumerate(biome["features"]):
+                  for feature in step:
+                      previous_step = seen_steps.setdefault(feature, step_index)
+                      assert previous_step == step_index, (
+                          f"{path.stem} places {feature} in multiple feature steps: "
+                          f"{previous_step} and {step_index}"
+                      )
+
           # Custom Nether biomes may reuse only placed features already present
           # in the canonical nether_wastes graph. Other vanilla biome feature
           # lists can introduce global placed-feature dependency cycles.
