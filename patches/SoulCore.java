@@ -106,6 +106,7 @@ public class SoulCore implements ModInitializer {
 
         // Run before entity ticks so the player is transferred before vanilla void damage.
         ServerTickEvents.START_WORLD_TICK.register(SoulCore::handleVoidTransitions);
+        ServerTickEvents.START_WORLD_TICK.register(SoulCore::enforceWormholeRestrictions);
 
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             if (!"underend".equals(SETTINGS.spawnModes.get(newPlayer.getUuidAsString()))) return;
@@ -279,6 +280,16 @@ public class SoulCore implements ModInitializer {
     private static void applyTeleportDarkness(ServerPlayerEntity player) {
         // Ambient, particle-free, and hidden from the inventory effect list.
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 100, 0, true, false, false));
+    }
+
+    private static void enforceWormholeRestrictions(ServerWorld world) {
+        if (!world.getRegistryKey().equals(WORMHOLE_KEY)) return;
+        // Elytra flight is stopped before player/firework entity ticks. Vanilla
+        // firework rockets only accelerate a player while fall-flying, so this
+        // also prevents rocket boosts without changing rockets elsewhere.
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            if (player.isFallFlying()) player.stopFallFlying();
+        }
     }
 
     private static void handleVoidTransitions(ServerWorld world) {
