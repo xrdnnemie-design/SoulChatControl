@@ -757,12 +757,14 @@ def make_soulcore_features():
 def make_biome(dim, row):
     name, grass, water, sky, fog, particle = row
     # Copy valid vanilla generation content from a biome with a similar
-    # ecological role. Visuals and surface palette remain SoulCore-specific.
+    # ecological role. UnderEnd deliberately uses the dry End Highlands
+    # baseline: the Lush Caves graph contains fluid springs/lakes that caused
+    # cascading neighbor updates during real chunk ticking.
     # All SoulCore biomes within a dimension must share one canonical vanilla
     # feature baseline. Mixing unrelated vanilla biome feature orders can create
     # a global placed-feature dependency cycle (e.g. soul_sand_valley vs lush_caves).
     canonical_sources = {
-      "underend": "lush_caves",
+      "underend": "end_highlands",
       "wormhole": "plains",
       "iznanka": "plains",
       "nether": "nether_wastes"
@@ -795,10 +797,7 @@ def make_biome(dim, row):
     features = list(features) + [[] for _ in range(11 - len(features))]
     features = add_biome_signature(dim, name, features)
     # UnderEnd is a void-island dimension, not a flooded cave network.
-    # Lush-cave baseline springs/lakes create thousands of scheduled fluid
-    # updates across the generated test region and can stall the server.
-    # Aquifers are already disabled in its noise settings; also remove every
-    # inherited fluid-source placed feature so the dimension stays dry.
+    # Keep any fluid-source feature out even if a future baseline changes.
     if dim == "underend":
       fluid_sources = ("spring", "lake_water", "lake_lava", "water_spring", "lava_spring")
       features = [
