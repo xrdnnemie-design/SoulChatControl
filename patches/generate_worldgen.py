@@ -388,7 +388,7 @@ def make_nether_biomes():
         dimension = json.loads(response.read())
 
     vanilla_entries = [
-      {"biome":"minecraft:nether_wastes","parameters":{"temperature":[-1.0,1.0],"humidity":[-0.2,0.2],"continentalness":[-1.0,1.0],"erosion":[-1.0,1.0],"depth":0.0,"weirdness":[-1.0,1.0],"offset":0.0}},
+      {"biome":"minecraft:nether_wastes","parameters":{"temperature":[-0.2,0.2],"humidity":[-0.2,0.2],"continentalness":[-0.2,0.2],"erosion":[-0.2,0.2],"depth":0.0,"weirdness":[-0.2,0.2],"offset":0.0}},
       {"biome":"minecraft:soul_sand_valley","parameters":{"temperature":[-0.5,0.4],"humidity":[-0.5,0.2],"continentalness":[-0.6,0.2],"erosion":[-0.5,0.2],"depth":0.0,"weirdness":[-0.7,-0.1],"offset":0.0}},
       {"biome":"minecraft:crimson_forest","parameters":{"temperature":[0.4,1.0],"humidity":[0.0,1.0],"continentalness":[-0.2,0.5],"erosion":[-0.3,0.2],"depth":0.0,"weirdness":[-0.4,0.4],"offset":0.0}},
       {"biome":"minecraft:warped_forest","parameters":{"temperature":[-1.0,-0.4],"humidity":[0.0,1.0],"continentalness":[-0.2,0.5],"erosion":[-0.3,0.2],"depth":0.0,"weirdness":[0.4,1.0],"offset":0.0}},
