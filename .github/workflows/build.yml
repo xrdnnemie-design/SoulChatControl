@@ -177,6 +177,7 @@ jobs:
           assert "soulcore-tab.mixins.json" in fabric_mod.get("mixins", []), "TAB prefix mixin is not registered"
           tab_mixin = json.loads((Path("src/main/resources") / "soulcore-tab.mixins.json").read_text(encoding="utf-8"))
           assert "PlayerListS2CPacketMixin" in tab_mixin.get("mixins", []), "TAB prefix mixin class missing"
+          assert "EntityFlagAccessor" in tab_mixin.get("mixins", []), "Wormhole gliding accessor mixin missing"
           for path in root.rglob("*.json"):
               try:
                   json.loads(path.read_text(encoding="utf-8"))
