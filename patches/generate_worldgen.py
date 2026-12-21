@@ -115,7 +115,7 @@ WORMHOLE_POINTS = [
 BIOME_POINTS = {
  "underend": POINTS,
  "wormhole": WORMHOLE_POINTS,
- "iznanka": POINTS
+ "iznanka": WORMHOLE_POINTS
 }
 
 def write_json(path, data):
