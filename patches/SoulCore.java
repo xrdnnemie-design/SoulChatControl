@@ -97,7 +97,7 @@ public class SoulCore implements ModInitializer {
         // as everyone has left it (including the transition into the Wormhole).
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             boolean hideCoordinates = server.getPlayerManager().getPlayerList().stream()
-                    .anyMatch(player -> player.getWorld().getRegistryKey().equals(UNDEREND_KEY));
+                    .anyMatch(player -> player.getServerWorld().getRegistryKey().equals(UNDEREND_KEY));
             ServerWorld overworld = server.getOverworld();
             if (overworld != null
                     && !Boolean.valueOf(hideCoordinates).equals(
