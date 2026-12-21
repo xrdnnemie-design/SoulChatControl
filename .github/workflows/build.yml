@@ -357,21 +357,51 @@ jobs:
               reader.join(timeout=5)
               raise SystemExit("Minecraft server failed to load the world.")
 
-          # Force-load the nearest generated location for every custom Nether
-          # biome. A plain 0,0 chunk does not prove that custom biome terrain works.
-          nether_biomes = [
-              "soulcore:nether_crimson_thickets",
-              "soulcore:nether_obsidian_mountains",
-              "soulcore:nether_ashen_sea",
-              "soulcore:nether_soul_forests",
-              "soulcore:nether_crystal_caverns",
-              "soulcore:nether_forgotten_lands",
+          # Locate and force-load a chunk containing every custom biome.
+          # This exercises actual biome selection and chunk generation, not just 0,0.
+          biome_targets = [
+              ("minecraft:the_nether", "soulcore:nether_crimson_thickets"),
+              ("minecraft:the_nether", "soulcore:nether_obsidian_mountains"),
+              ("minecraft:the_nether", "soulcore:nether_ashen_sea"),
+              ("minecraft:the_nether", "soulcore:nether_soul_forests"),
+              ("minecraft:the_nether", "soulcore:nether_crystal_caverns"),
+              ("minecraft:the_nether", "soulcore:nether_forgotten_lands"),
+              ("soulcore:underend", "soulcore:underend_ashen_wastes"),
+              ("soulcore:underend", "soulcore:underend_crystal_mire"),
+              ("soulcore:underend", "soulcore:underend_dead_stars"),
+              ("soulcore:underend", "soulcore:underend_echo_fields"),
+              ("soulcore:underend", "soulcore:underend_obsidian_ridges"),
+              ("soulcore:underend", "soulcore:underend_soul_mist"),
+              ("soulcore:underend", "soulcore:underend_black_ice"),
+              ("soulcore:underend", "soulcore:underend_shattered_crown"),
+              ("soulcore:underend", "soulcore:underend_void_gardens"),
+              ("soulcore:underend", "soulcore:underend_celestial_sky"),
+              ("soulcore:wormhole", "soulcore:wormhole_rusted_meadows"),
+              ("soulcore:wormhole", "soulcore:wormhole_upside_down_forest"),
+              ("soulcore:wormhole", "soulcore:wormhole_glass_marsh"),
+              ("soulcore:wormhole", "soulcore:wormhole_hollow_highlands"),
+              ("soulcore:wormhole", "soulcore:wormhole_ashen_coast"),
+              ("soulcore:wormhole", "soulcore:wormhole_red_static"),
+              ("soulcore:wormhole", "soulcore:wormhole_sunken_fields"),
+              ("soulcore:wormhole", "soulcore:wormhole_fractured_grove"),
+              ("soulcore:wormhole", "soulcore:wormhole_silent_dunes"),
+              ("soulcore:wormhole", "soulcore:wormhole_inverted_sky"),
+              ("soulcore:iznanka", "soulcore:iznanka_mirror_pines"),
+              ("soulcore:iznanka", "soulcore:iznanka_pale_bloom"),
+              ("soulcore:iznanka", "soulcore:iznanka_night_bog"),
+              ("soulcore:iznanka", "soulcore:iznanka_hanging_vales"),
+              ("soulcore:iznanka", "soulcore:iznanka_bonewood"),
+              ("soulcore:iznanka", "soulcore:iznanka_blue_embers"),
+              ("soulcore:iznanka", "soulcore:iznanka_muted_orchard"),
+              ("soulcore:iznanka", "soulcore:iznanka_withered_sea"),
+              ("soulcore:iznanka", "soulcore:iznanka_far_echoes"),
+              ("soulcore:iznanka", "soulcore:iznanka_floating_crown"),
           ]
-          coordinate_pattern = re.compile(r"\[(-?\d+),\s*[^,]+,\s*(-?\d+)\]")
-          for biome in nether_biomes:
+          coordinate_pattern = re.compile(r"\\[(-?\\d+),\\s*[^,]+,\\s*(-?\\d+)\\]")
+          for dimension, biome in biome_targets:
               marker = len(output)
               process.stdin.write(
-                  f"execute in minecraft:the_nether run locate biome {biome}\n"
+                  f"execute in {dimension} run locate biome {biome}\\n"
               )
               process.stdin.flush()
               found = None
@@ -387,18 +417,15 @@ jobs:
                   time.sleep(0.25)
               if found is None:
                   recent = "".join(output[marker:])
-                  raise SystemExit(f"Timed out locating {biome}. Server output: {recent[-2000:]}")
+                  raise SystemExit(f"Timed out locating {biome} in {dimension}. Output: {recent[-2000:]}")
               x, z = found
               process.stdin.write(
-                  f"execute in minecraft:the_nether run forceload add {x} {z}\n"
+                  f"execute in {dimension} run forceload add {x} {z}\\n"
               )
               process.stdin.flush()
-              time.sleep(3)
+              print(f"Generated test target {biome} in {dimension} at {x}, {z}", flush=True)
+              time.sleep(2)
 
-          # Also exercise chunk generation in all custom dimensions.
-          for dimension in ("soulcore:underend", "soulcore:wormhole", "soulcore:iznanka"):
-              process.stdin.write(f"execute in {dimension} run forceload add 0 0\n")
-              process.stdin.flush()
           time.sleep(15)
           process.stdin.write("stop\n")
           process.stdin.flush()
