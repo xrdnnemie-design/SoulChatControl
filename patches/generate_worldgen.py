@@ -41,7 +41,7 @@ BIOME_SOURCES = {
   "far_echoes":"dark_forest", "floating_crown":"meadow"
  },
  "nether": {
-  "crimson_thickets":"crimson_forest", "obsidian_mountains":"basalt_deltas",
+  "crimson_thickets":"crimson_forest", "obsidian_mountains":"nether_wastes",
   "ashen_sea":"soul_sand_valley", "soul_forests":"warped_forest",
   "crystal_caverns":"nether_wastes", "forgotten_lands":"nether_wastes"
  }
@@ -418,7 +418,7 @@ BIOME_FEATURES = {
  },
  "nether": {
   "crimson_thickets": {9:["minecraft:crimson_forest_vegetation","minecraft:weeping_vines","minecraft:crimson_fungi"]},
-  "obsidian_mountains": {2:["minecraft:basalt_pillar"],4:["minecraft:large_basalt_columns","minecraft:small_basalt_columns"]},
+  "obsidian_mountains": {4:["minecraft:large_basalt_columns","minecraft:small_basalt_columns"]},
   "ashen_sea": {7:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
   "soul_forests": {9:["minecraft:warped_forest_vegetation","minecraft:twisting_vines","minecraft:warped_fungi"]},
   "crystal_caverns": {2:["minecraft:amethyst_geode","minecraft:basalt_pillar"],7:["minecraft:glowstone_extra"],9:["minecraft:weeping_vines","minecraft:twisting_vines"]},
