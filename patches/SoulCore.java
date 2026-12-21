@@ -303,14 +303,19 @@ public class SoulCore implements ModInitializer {
 
             double x = player.getX();
             double z = player.getZ();
-            // Keep the transition spawn INSIDE the destination dimension.
-            // Spawning above buildTop can be clamped by vanilla and place players
-            // on an unrelated dimension roof. Start above the local terrain instead.
-            int buildTop = target.getBottomY() + target.getHeight();
-            int surfaceY = target.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
-                    BlockPos.ofFloored(x, 0, z).getX(), BlockPos.ofFloored(x, 0, z).getZ());
-            double y = Math.min(buildTop - 4, Math.max(target.getBottomY() + 32, surfaceY + 96));
-            if (y <= surfaceY + 2) y = Math.min(buildTop - 2, surfaceY + 4);
+            // Start inside the destination build limits, above its actual terrain.
+            // Searching nearby avoids spawning inside tall peaks or at the dimension ceiling.
+            BlockPos origin = BlockPos.ofFloored(x, 0, z);
+            BlockPos start = findFallStart(target, origin);
+            if (start == null) {
+                start = destination.equals(UNDEREND_KEY)
+                        ? findSafeCave(target, new BlockPos(origin.getX(), 32, origin.getZ()))
+                        : findSafeSurface(target, origin);
+            }
+            if (start == null) continue;
+            x = start.getX() + 0.5;
+            z = start.getZ() + 0.5;
+            double y = start.getY();
 
             var velocity = player.getVelocity();
             double fallDistance = player.fallDistance;
