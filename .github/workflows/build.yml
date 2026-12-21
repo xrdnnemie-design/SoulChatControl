@@ -126,6 +126,25 @@ jobs:
           python3 generate_worldgen.py
           python3 - <<'PY'
           import json
+          import shutil
+          from pathlib import Path
+
+          resources = Path("src/main/resources")
+          data_root = resources / "data"
+          pack_root = resources / "resourcepacks" / "soulcore"
+          pack_root.mkdir(parents=True, exist_ok=True)
+          shutil.copytree(data_root, pack_root / "data", dirs_exist_ok=True)
+          (pack_root / "pack.mcmeta").write_text(json.dumps({
+              "pack": {
+                  "description": "SoulCore world generation",
+                  "min_format": [94, 1],
+                  "max_format": [94, 1]
+              }
+          }, indent=2) + "\\n", encoding="utf-8")
+          print("Registered-pack resources prepared for Minecraft 1.21.11.")
+          PY
+          python3 - <<'PY'
+          import json
           import urllib.request
           from pathlib import Path
 
@@ -137,6 +156,13 @@ jobs:
                   raise SystemExit(f"Invalid JSON: {path}: {exc}")
 
           soul = root / "soulcore"
+          builtin_pack = Path(os.environ["PROJECT_DIR"]) / "src/main/resources/resourcepacks/soulcore"
+          metadata = json.loads((builtin_pack / "pack.mcmeta").read_text(encoding="utf-8"))
+          assert metadata["pack"]["min_format"] == [94, 1]
+          assert metadata["pack"]["max_format"] == [94, 1]
+          for required in ("dimension", "dimension_type", "worldgen"):
+              assert (builtin_pack / "data" / "soulcore" / required).is_dir(), required
+          assert (builtin_pack / "data/minecraft/dimension/the_nether.json").exists()
           expected_dimensions = {"underend", "wormhole", "iznanka"}
           for name in expected_dimensions:
               dimension = json.loads((soul / "dimension" / f"{name}.json").read_text())
@@ -328,7 +354,8 @@ jobs:
           failures = (
               r"Feature order cycle|Failed to parse|Couldn.t parse|"
               r"Errors in currently selected datapacks|Failed to load registries|"
-              r"Exception generating new chunk|Exception ticking world"
+              r"Exception generating new chunk|Exception ticking world|"
+              r"Failed to decode value|Missing data pack soulcore|Unknown dimension"
           )
           if re.search(failures, log, re.IGNORECASE):
               raise SystemExit("Minecraft reported a datapack or worldgen error.")
