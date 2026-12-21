@@ -375,6 +375,126 @@ def make_vanilla_world_profiles():
 def hex_color(value):
     return f"#{value:06X}"
 
+
+# Every custom biome receives its own additional feature signature. Feature-step
+# indices follow the 1.21.11 worldgen order:
+# 1 lakes, 2 local modifications, 7 underground decoration, 9 vegetation.
+BIOME_FEATURES = {
+ "underend": {
+  "ashen_wastes": {9:["minecraft:patch_dead_bush","minecraft:brown_mushroom_old_growth","soulcore:grave_markers"]},
+  "violet_glass": {2:["minecraft:amethyst_geode"],9:["minecraft:glow_lichen","minecraft:spore_blossom"]},
+  "dead_stars": {7:["minecraft:sculk_patch_deep_dark","minecraft:sculk_vein"],9:["soulcore:grave_markers_cracked"]},
+  "echo_fields": {9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen","soulcore:grave_lights"]},
+  "obsidian_ridges": {2:["minecraft:basalt_pillar","minecraft:large_basalt_columns"],9:["soulcore:grave_markers"]},
+  "soul_mist": {9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen"]},
+  "black_ice": {2:["minecraft:ice_spike","minecraft:blue_ice"],9:["minecraft:ice_patch"]},
+  "shattered_crown": {2:["minecraft:amethyst_geode"],9:["minecraft:large_dripstone","minecraft:pointed_dripstone","soulcore:grave_markers_cracked"]},
+  "void_gardens": {9:["minecraft:rooted_azalea_tree","minecraft:spore_blossom","minecraft:cave_vines"]},
+  "celestial_sky": {2:["minecraft:amethyst_geode"],9:["minecraft:glowstone_extra","minecraft:glow_lichen"]}
+ },
+ "wormhole": {
+  "rusted_meadows": {9:["minecraft:trees_windswept_savanna","minecraft:patch_dead_bush_badlands"]},
+  "upside_down_forest": {9:["minecraft:weeping_vines","minecraft:twisting_vines","minecraft:dark_forest_vegetation"]},
+  "glass_marsh": {1:["soulcore:acid_pools"],9:["minecraft:trees_mangrove","minecraft:seagrass_swamp","minecraft:glow_lichen"]},
+  "hollow_highlands": {2:["minecraft:large_dripstone"],9:["minecraft:pointed_dripstone","minecraft:glow_lichen"]},
+  "ashen_coast": {2:["minecraft:iceberg_packed"],9:["minecraft:patch_dead_bush","minecraft:seagrass_normal"]},
+  "red_static": {1:["soulcore:acid_pools"],9:["minecraft:trees_badlands","minecraft:patch_cactus_badlands","minecraft:patch_dead_bush_badlands"]},
+  "sunken_fields": {1:["soulcore:acid_pools"],9:["minecraft:seagrass_swamp","minecraft:kelp_warm","minecraft:seagrass_deep"]},
+  "fractured_grove": {9:["minecraft:fallen_birch_tree","minecraft:trees_birch","minecraft:glow_lichen"]},
+  "silent_dunes": {9:["minecraft:patch_cactus_desert","minecraft:patch_dead_bush_2","minecraft:trees_badlands"]},
+  "inverted_sky": {2:["minecraft:amethyst_geode"],9:["minecraft:chorus_plant","minecraft:twisting_vines"]}
+ },
+ "iznanka": {
+  "mirror_pines": {9:["minecraft:trees_old_growth_pine_taiga","minecraft:fallen_spruce_tree","minecraft:brown_mushroom_old_growth"]},
+  "pale_bloom": {9:["minecraft:trees_cherry","minecraft:flower_cherry","minecraft:spore_blossom"]},
+  "night_bog": {9:["minecraft:trees_swamp","minecraft:patch_firefly_bush_swamp","minecraft:seagrass_swamp"]},
+  "hanging_vales": {9:["minecraft:trees_windswept_forest","minecraft:glow_lichen","minecraft:spore_blossom"]},
+  "bonewood": {9:["minecraft:trees_badlands","minecraft:patch_dead_bush_badlands","minecraft:fallen_birch_tree"]},
+  "blue_embers": {9:["minecraft:patch_soul_fire","minecraft:glowstone_extra","minecraft:blue_ice"]},
+  "muted_orchard": {9:["minecraft:trees_birch","minecraft:wildflowers_birch_forest","minecraft:fallen_birch_tree"]},
+  "withered_sea": {9:["minecraft:kelp_cold","minecraft:seagrass_deep","minecraft:iceberg_blue"]},
+  "far_echoes": {9:["minecraft:dark_forest_vegetation","minecraft:spore_blossom","minecraft:cave_vines"]},
+  "floating_crown": {9:["minecraft:trees_meadow","minecraft:flower_meadow","minecraft:forest_rock"]}
+ },
+ "nether": {
+  "crimson_thickets": {9:["minecraft:crimson_forest_vegetation","minecraft:weeping_vines","minecraft:crimson_fungi"]},
+  "obsidian_mountains": {2:["minecraft:basalt_pillar","minecraft:large_basalt_columns","minecraft:small_basalt_columns"]},
+  "ashen_sea": {9:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
+  "soul_forests": {9:["minecraft:warped_forest_vegetation","minecraft:twisting_vines","minecraft:warped_fungi"]},
+  "crystal_caverns": {2:["minecraft:amethyst_geode","minecraft:basalt_pillar"],9:["minecraft:weeping_vines","minecraft:twisting_vines","minecraft:glowstone_extra"]},
+  "forgotten_lands": {9:["minecraft:patch_dead_bush_badlands","minecraft:patch_cactus_badlands","minecraft:glowstone"]}
+ }
+}
+
+def add_biome_signature(dim, name, features):
+    signature = BIOME_FEATURES.get(dim, {}).get(name, {})
+    for step, additions in signature.items():
+        if step >= len(features):
+            raise ValueError(f"{dim}_{name}: feature step {step} is out of range")
+        features[step] = list(dict.fromkeys(features[step] + additions))
+    return features
+
+def make_soulcore_features():
+    # Surface grave markers are intentionally sparse and only place on solid
+    # ground. They provide a recognizable cemetery trace without a copied build.
+    supports = ["minecraft:stone", "minecraft:deepslate", "minecraft:tuff",
+                "minecraft:polished_deepslate", "minecraft:gray_concrete",
+                "minecraft:calcite", "minecraft:obsidian"]
+    for name, block, tries in (
+        ("grave_markers", "minecraft:chiseled_deepslate", 72),
+        ("grave_markers_cracked", "minecraft:cracked_deepslate_bricks", 54),
+        ("grave_lights", "minecraft:soul_lantern", 8)
+    ):
+        write_json(ROOT / "worldgen/configured_feature" / f"{name}.json", {
+          "type":"minecraft:random_patch",
+          "config":{
+            "tries":tries,"xz_spread":8,"y_spread":2,
+            "feature":{
+              "feature":{
+                "type":"minecraft:simple_block",
+                "config":{"to_place":{"type":"minecraft:simple_state_provider","state":{"Name":block}}}
+              },
+              "placement":[
+                {"type":"minecraft:block_predicate_filter","predicate":{
+                  "type":"minecraft:all_of","predicates":[
+                    {"type":"minecraft:matching_blocks","blocks":"minecraft:air"},
+                    {"type":"minecraft:matching_blocks","blocks":supports,"offset":[0,-1,0]}
+                  ]
+                }}
+              ]
+            }
+          }
+        })
+        write_json(ROOT / "worldgen/placed_feature" / f"{name}.json", {
+          "feature":f"soulcore:{name}",
+          "placement":[
+            {"type":"minecraft:rarity_filter","chance":2 if name == "grave_lights" else 1},
+            {"type":"minecraft:in_square"},
+            {"type":"minecraft:heightmap","heightmap":"MOTION_BLOCKING"},
+            {"type":"minecraft:biome"}
+          ]
+        })
+
+    # Solid lime-glass basins create the visual impression of corrosive pools
+    # without introducing a fake fluid registry or unsafe custom fluid behavior.
+    write_json(ROOT / "worldgen/configured_feature" / "acid_pool.json", {
+      "type":"minecraft:lake",
+      "config":{
+        "barrier":{"type":"minecraft:simple_state_provider","state":{"Name":"minecraft:tuff"}},
+        "fluid":{"type":"minecraft:simple_state_provider","state":{"Name":"minecraft:lime_stained_glass"}}
+      }
+    })
+    write_json(ROOT / "worldgen/placed_feature" / "acid_pools.json", {
+      "feature":"soulcore:acid_pool",
+      "placement":[
+        {"type":"minecraft:rarity_filter","chance":8},
+        {"type":"minecraft:in_square"},
+        {"type":"minecraft:heightmap","heightmap":"WORLD_SURFACE_WG"},
+        {"type":"minecraft:biome"}
+      ]
+    })
+
+
 def make_biome(dim, row):
     name, grass, water, sky, fog, particle = row
     # Copy valid vanilla generation content from a biome with a similar
@@ -405,6 +525,7 @@ def make_biome(dim, row):
     if len(features) > 11:
         raise ValueError(f"{dim}: vanilla biome {source_name} has {len(features)} feature steps (expected at most 11)")
     features = list(features) + [[] for _ in range(11 - len(features))]
+    features = add_biome_signature(dim, name, features)
     return {
       "has_precipitation": template.get("has_precipitation", False),
       "temperature": template.get("temperature", 0.5),
@@ -496,6 +617,7 @@ NETHER_BIOMES = [
 ]
 
 def make_nether_biomes():
+    make_soulcore_features()
     # Keep all five vanilla Nether biomes and add six custom regions using
     # multi-noise climate selection. The new biomes use only vanilla blocks,
     # vegetation, particles and configured features.
@@ -531,6 +653,7 @@ def make_nether_biomes():
         # Keep the primary biome's complete, internally ordered feature graph.
         template["features"] = list(template.get("features", []))
         template["features"] += [[] for _ in range(11 - len(template["features"]))]
+        template["features"] = add_biome_signature("nether", name, template["features"])
         # Crystal Caverns combine the Nether Wastes' stable ore/rock generation
         # with the vanilla basalt-pillar feature, giving them a distinct ceiling
         # and pillar silhouette without merging incompatible feature graphs.
@@ -606,6 +729,6 @@ for dim, rows in SETS.items():
     }
     write_json(ROOT / "dimension" / f"{dim}.json", dimension)
 
-print("Generated 36 SoulCore biomes including six new Nether biomes, blended vanilla vegetation/features, six rare structure sets, amplified Overworld terrain, and a vertically expanded Nether profile.")
+print("Generated 36 distinct SoulCore biomes with biome-specific feature signatures, UnderEnd grave markers, Wormhole acid basins, Nether hanging-vine caverns, six rare structure sets, and expanded terrain profiles.")
 
 # Nether biome climate ranges tuned to leave distinct selection regions.
