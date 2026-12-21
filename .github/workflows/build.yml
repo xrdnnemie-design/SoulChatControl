@@ -156,21 +156,28 @@ jobs:
               particles = biome.get("attributes", {}).get("minecraft:visual/ambient_particles", [])
               assert particles and all(0 <= p["probability"] <= 1 for p in particles), f"Invalid ambient particles: {path}"
 
-          # Validate every referenced vanilla placed feature against the actual
-          # 1.21.11 registry data instead of trusting guessed resource IDs.
-          registry_url = "https://api.github.com/repos/misode/mcmeta/contents/data/minecraft/worldgen/placed_feature?ref=1.21.11-data"
-          request = urllib.request.Request(registry_url, headers={"User-Agent":"SoulCore-worldgen-validator"})
-          registry = json.loads(urllib.request.urlopen(request, timeout=30).read())
-          vanilla_placed = {f"minecraft:{Path(item['name']).stem}" for item in registry}
+          # Validate vanilla placed-feature references against the 1.21.11
+          # data repository through raw file URLs (no GitHub API rate-limit dependency).
+          vanilla_refs = set()
           for path in biomes:
               biome = json.loads(path.read_text())
               for step in biome.get("features", []):
                   for feature in step:
                       if feature.startswith("minecraft:"):
-                          assert feature in vanilla_placed, f"Unknown 1.21.11 placed feature {feature} in {path}"
+                          vanilla_refs.add(feature.split(":", 1)[1])
                       elif feature.startswith("soulcore:"):
                           custom = feature.split(":",1)[1]
                           assert (soul / "worldgen" / "placed_feature" / f"{custom}.json").exists(), f"Missing custom placed feature {feature} in {path}"
+
+          for feature in sorted(vanilla_refs):
+              url = f"https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/worldgen/placed_feature/{feature}.json"
+              request = urllib.request.Request(url, headers={"User-Agent":"SoulCore-worldgen-validator"})
+              try:
+                  with urllib.request.urlopen(request, timeout=20) as response:
+                      assert response.status == 200, f"Invalid placed feature minecraft:{feature}"
+              except Exception as exc:
+                  raise SystemExit(f"Unknown 1.21.11 placed feature minecraft:{feature}: {exc}")
+
           feature_signatures = set()
           for path in biomes:
               biome = json.loads(path.read_text())
