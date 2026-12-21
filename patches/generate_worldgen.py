@@ -8,7 +8,7 @@ BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecr
 
 NOISE_PRESETS = {
     # None of the new dimensions reuse End terrain or End's island generator.
-    "underend": ("caves", "soulcore:underend_type", "minecraft:deepslate", -64, 384),
+    "underend": ("amplified", "soulcore:underend_type", "minecraft:deepslate", -64, 384),
     "wormhole": ("amplified", "soulcore:wormhole_type", "minecraft:tuff", -64, 384),
     "iznanka": ("overworld", "soulcore:iznanka_type", "minecraft:calcite", -64, 384),
 }
@@ -961,6 +961,9 @@ def make_dimension_type(dim, min_y, height):
     data["min_y"] = min_y
     data["height"] = height
     data["logical_height"] = height
+    # Wormhole uses ordinary, unscaled block coordinates like the Overworld.
+    if dim == "wormhole":
+        data["coordinate_scale"] = 1.0
     data["has_skylight"] = True
     data["has_ceiling"] = False
     data["skybox"] = "overworld"
