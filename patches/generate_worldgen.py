@@ -398,7 +398,7 @@ BIOME_FEATURES = {
   "glass_marsh": {1:["soulcore:acid_pools"],9:["minecraft:trees_mangrove","minecraft:seagrass_swamp","minecraft:glow_lichen"]},
   "hollow_highlands": {2:["minecraft:large_dripstone"],9:["minecraft:pointed_dripstone","minecraft:glow_lichen"]},
   "ashen_coast": {4:["minecraft:iceberg_packed"],9:["minecraft:patch_dead_bush","minecraft:seagrass_normal"]},
-  "red_static": {1:["soulcore:acid_pools"],9:["minecraft:trees_badlands","minecraft:patch_cactus_badlands","minecraft:patch_dead_bush_badlands"]},
+  "red_static": {1:["soulcore:acid_pools"],9:["minecraft:trees_badlands","minecraft:patch_cactus_desert","minecraft:patch_dead_bush_badlands"]},
   "sunken_fields": {1:["soulcore:acid_pools"],9:["minecraft:seagrass_swamp","minecraft:kelp_warm","minecraft:seagrass_deep"]},
   "fractured_grove": {9:["minecraft:fallen_birch_tree","minecraft:trees_birch","minecraft:glow_lichen"]},
   "silent_dunes": {9:["minecraft:patch_cactus_desert","minecraft:patch_dead_bush_2","minecraft:trees_badlands"]},
@@ -422,7 +422,7 @@ BIOME_FEATURES = {
   "ashen_sea": {7:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
   "soul_forests": {9:["minecraft:warped_forest_vegetation","minecraft:twisting_vines","minecraft:warped_fungi"]},
   "crystal_caverns": {2:["minecraft:amethyst_geode","minecraft:basalt_pillar"],7:["minecraft:glowstone_extra"],9:["minecraft:weeping_vines","minecraft:twisting_vines"]},
-  "forgotten_lands": {7:["minecraft:glowstone"],9:["minecraft:patch_dead_bush_badlands","minecraft:patch_cactus_badlands"]}
+  "forgotten_lands": {7:["minecraft:glowstone"],9:["minecraft:patch_dead_bush_badlands","minecraft:patch_cactus_desert"]}
  }
 }
 
