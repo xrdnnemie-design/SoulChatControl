@@ -121,18 +121,38 @@ public class SoulCore implements ModInitializer {
                         double z = player.getZ();
                         double y = findUnderEndFallHeight(target, origin.getX(), origin.getZ());
                         var velocity = player.getVelocity();
-                        float fallDistance = player.fallDistance;
+                        double fallDistance = player.fallDistance;
                         player.teleport(target, x, y, z, Set.of(),
                                 player.getYaw(), player.getPitch(), false);
                         player.setVelocity(velocity);
                         player.fallDistance = fallDistance;
                         player.setOnGround(false);
                     } else {
-                        BlockPos start = findFallStart(target, origin);
-                        if (start == null) start = findSafeSurface(target, origin);
-                        if (start != null) {
-                            player.teleport(target, start.getX() + 0.5, start.getY(), start.getZ() + 0.5,
-                                    Set.of(), player.getYaw(), player.getPitch(), false);
+                        // Enter the Wormhole at the same horizontal coordinates,
+                        // with a long uninterrupted fall from near the upper build limit.
+                        int maxY = target.getBottomY() + target.getHeight() - 4;
+                        int surfaceY = target.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
+                                origin.getX(), origin.getZ());
+                        int y = Math.min(maxY, Math.max(surfaceY + 96, maxY - 8));
+                        BlockPos start = new BlockPos(origin.getX(), y, origin.getZ());
+                        if (target.getBlockState(start).isAir()
+                                && target.getBlockState(start.up()).isAir()
+                                && target.getBlockState(start).getFluidState().isEmpty()) {
+                            var velocity = player.getVelocity();
+                            double fallDistance = player.fallDistance;
+                            player.teleport(target, player.getX(), y, player.getZ(), Set.of(),
+                                    player.getYaw(), player.getPitch(), false);
+                            player.setVelocity(velocity);
+                            player.fallDistance = fallDistance;
+                            player.setOnGround(false);
+                        } else {
+                            BlockPos fallback = findFallStart(target, origin);
+                            if (fallback == null) fallback = findSafeSurface(target, origin);
+                            if (fallback != null) {
+                                player.teleport(target, fallback.getX() + 0.5, fallback.getY(),
+                                        fallback.getZ() + 0.5, Set.of(),
+                                        player.getYaw(), player.getPitch(), false);
+                            }
                         }
                     }
                 }
