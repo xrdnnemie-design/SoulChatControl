@@ -993,11 +993,18 @@ make_nether_biomes()
 
 # Separate End-like destination for the Soul SMP story route.
 # The build command places the single cinematic island at fixed coordinates.
+far_end_noise = json.loads(urllib.request.urlopen(BASE.format("end"), timeout=30).read())
+far_end_noise["noise_router"]["final_density"] = {
+  "type": "minecraft:constant", "argument": -1.0
+}
+far_end_noise["aquifers_enabled"] = False
+far_end_noise["ore_veins_enabled"] = False
+write_json(ROOT / "worldgen/noise_settings" / "far_end.json", far_end_noise)
 write_json(ROOT / "dimension" / "far_end.json", {
   "type": "minecraft:the_end",
   "generator": {
     "type": "minecraft:noise",
-    "settings": "minecraft:end",
+    "settings": "soulcore:far_end",
     "biome_source": {"type": "minecraft:fixed", "biome": "minecraft:the_end"}
   }
 })
