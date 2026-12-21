@@ -799,10 +799,14 @@ def make_biome(dim, row):
     # UnderEnd is a void-island dimension, not a flooded cave network.
     # Keep any fluid-source feature out even if a future baseline changes.
     if dim == "underend":
-      fluid_sources = ("spring", "lake_water", "lake_lava", "water_spring", "lava_spring")
+      # End Highlands has a tiny feature baseline, but the biome-specific
+      # vanilla placed features added below can still create global ordering
+      # cycles between biome feature lists (Minecraft indexes placed features
+      # across every biome in a dimension). Keep UnderEnd's decoration graph
+      # fully SoulCore-owned and deterministic; its custom features do not
+      # depend on vanilla placed-feature ordering.
       features = [
-        [feature for feature in step
-         if not (feature.startswith("minecraft:") and any(token in feature for token in fluid_sources))]
+        [feature for feature in step if feature.startswith("soulcore:")]
         for step in features
       ]
     return {
