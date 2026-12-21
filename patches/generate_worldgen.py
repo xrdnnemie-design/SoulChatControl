@@ -880,7 +880,8 @@ def make_nether_biomes():
       {"biome":"minecraft:soul_sand_valley","parameters":{"temperature":0.0,"humidity":-0.5,"continentalness":0.0,"erosion":0.0,"depth":0.0,"weirdness":0.0,"offset":0.0}},
       {"biome":"minecraft:crimson_forest","parameters":{"temperature":0.4,"humidity":0.0,"continentalness":0.0,"erosion":0.0,"depth":0.0,"weirdness":0.0,"offset":0.0}},
       {"biome":"minecraft:warped_forest","parameters":{"temperature":0.0,"humidity":0.5,"continentalness":0.0,"erosion":0.0,"depth":0.0,"weirdness":0.0,"offset":0.375}},
-      {"biome":"minecraft:basalt_deltas","parameters":{"temperature":-0.5,"humidity":0.0,"continentalness":0.0,"erosion":0.0,"depth":0.0,"weirdness":0.0,"offset":0.175}},
+      # Obsidian Mountains replace basalt_deltas; keeping both biome feature graphs
+      # creates a placed-feature ordering cycle with the custom Nether profile.
     ]
     # Spread the six custom biomes around the temperature/humidity plane.
     # This prevents all custom regions from competing for the same climate area.
