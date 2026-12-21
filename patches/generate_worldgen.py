@@ -598,26 +598,52 @@ def make_soulcore_features():
     # colored core and translucent-looking crown. Six palettes share a shape
     # language but never collapse into a single vanilla amethyst geode.
     def crystal_spire(name, core, crown, base_height, height_rand_a, foliage_height,
-                      radius, chance, min_y, max_y, count):
+                      radius, chance, min_y, max_y, count, shape):
+        if shape == "forked":
+            trunk_placer = {"type":"minecraft:forking_trunk_placer",
+                            "base_height":base_height,"height_rand_a":height_rand_a,
+                            "height_rand_b":0}
+            foliage_placer = {"type":"minecraft:blob_foliage_placer",
+                              "height":foliage_height,"offset":0,"radius":radius}
+        elif shape == "bent":
+            trunk_placer = {"type":"minecraft:bending_trunk_placer",
+                            "base_height":base_height,
+                            "bend_length":{"type":"minecraft:uniform","min_inclusive":2,
+                                           "max_inclusive":4},
+                            "height_rand_a":height_rand_a,"height_rand_b":0,
+                            "min_height_for_leaves":max(3,base_height-2)}
+            foliage_placer = {"type":"minecraft:pine_foliage_placer",
+                              "height":{"type":"minecraft:uniform",
+                                        "min_inclusive":foliage_height,
+                                        "max_inclusive":foliage_height+1},
+                              "offset":1,"radius":radius}
+        elif shape == "cluster":
+            trunk_placer = {"type":"minecraft:straight_trunk_placer",
+                            "base_height":base_height,"height_rand_a":height_rand_a,
+                            "height_rand_b":0}
+            foliage_placer = {"type":"minecraft:blob_foliage_placer",
+                              "height":foliage_height+1,"offset":0,"radius":radius+1}
+        else:
+            trunk_placer = {"type":"minecraft:straight_trunk_placer",
+                            "base_height":base_height,"height_rand_a":height_rand_a,
+                            "height_rand_b":0}
+            foliage_placer = {"type":"minecraft:pine_foliage_placer",
+                              "height":{"type":"minecraft:uniform",
+                                        "min_inclusive":foliage_height,
+                                        "max_inclusive":foliage_height+1},
+                              "offset":1,"radius":radius}
         configured = {
           "type":"minecraft:tree",
           "config":{
             "decorators":[],
             "dirt_provider":{"type":"minecraft:simple_state_provider","state":{"Name":"minecraft:mud"}},
-            "foliage_placer":{
-              "type":"minecraft:pine_foliage_placer",
-              "height":{"type":"minecraft:uniform","min_inclusive":foliage_height,
-                        "max_inclusive":foliage_height+1},
-              "offset":1,"radius":radius
-            },
+            "foliage_placer":foliage_placer,
             "foliage_provider":{"type":"minecraft:simple_state_provider","state":{"Name":crown}},
             "force_dirt":True,
             "ignore_vines":True,
             "minimum_size":{"type":"minecraft:two_layers_feature_size","limit":2,
                             "lower_size":0,"upper_size":2},
-            "trunk_placer":{"type":"minecraft:straight_trunk_placer",
-                            "base_height":base_height,"height_rand_a":height_rand_a,
-                            "height_rand_b":0},
+            "trunk_placer":trunk_placer,
             "trunk_provider":{"type":"minecraft:simple_state_provider","state":{"Name":core}}
           }
         }
@@ -637,16 +663,16 @@ def make_soulcore_features():
             })
 
     spire_palettes = [
-      ("emerald","minecraft:emerald_block","minecraft:lime_stained_glass",13,8,3,1,3,-56,24,2),
-      ("turquoise","minecraft:prismarine","minecraft:cyan_stained_glass",15,9,3,1,3,-56,24,2),
-      ("blue","minecraft:lapis_block","minecraft:light_blue_stained_glass",17,10,3,1,4,-56,24,2),
-      ("violet","minecraft:amethyst_block","minecraft:purple_stained_glass",19,10,4,1,4,-56,24,2),
-      ("rose","minecraft:pink_concrete","minecraft:pink_stained_glass",12,8,3,1,4,-56,24,2),
-      ("gold","minecraft:ochre_froglight","minecraft:yellow_stained_glass",16,9,3,1,5,-56,24,2)
+      ("emerald","minecraft:emerald_block","minecraft:lime_stained_glass",13,8,3,1,3,-56,24,2,"spire"),
+      ("turquoise","minecraft:prismarine","minecraft:cyan_stained_glass",15,9,3,1,3,-56,24,2,"bent"),
+      ("blue","minecraft:lapis_block","minecraft:light_blue_stained_glass",17,10,3,1,4,-56,24,2,"forked"),
+      ("violet","minecraft:amethyst_block","minecraft:purple_stained_glass",19,10,4,1,4,-56,24,2,"spire"),
+      ("rose","minecraft:pink_concrete","minecraft:pink_stained_glass",12,8,3,1,4,-56,24,2,"cluster"),
+      ("gold","minecraft:ochre_froglight","minecraft:yellow_stained_glass",16,9,3,1,5,-56,24,2,"forked")
     ]
-    for color, core, crown, base_height, height_rand, foliage_height, radius, chance, min_y, max_y, count in spire_palettes:
+    for color, core, crown, base_height, height_rand, foliage_height, radius, chance, min_y, max_y, count, shape in spire_palettes:
         crystal_spire(f"crystal_spire_{color}", core, crown, base_height,
-                      height_rand, foliage_height, radius, chance, min_y, max_y, count)
+                      height_rand, foliage_height, radius, chance, min_y, max_y, count, shape)
 
     # Surface grave markers are intentionally sparse and only place on solid
     # ground. They provide a recognizable cemetery trace without a copied build.
