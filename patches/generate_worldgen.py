@@ -106,6 +106,17 @@ POINTS = [
  (-0.8,-0.8),(-0.4,-0.3),(0.0,0.2),(0.4,0.7),(0.8,-0.3),
  (-0.8,0.7),(-0.4,-0.8),(0.0,0.7),(0.4,-0.3),(0.8,0.7)
 ]
+# Amplified terrain has a narrower useful temperature/humidity region.
+# Keep Wormhole's ten biomes in a compact, reachable climate grid.
+WORMHOLE_POINTS = [
+ (-0.4,-0.2),(-0.2,-0.2),(0.0,-0.2),(0.2,-0.2),(0.4,-0.2),
+ (-0.4,0.2),(-0.2,0.2),(0.0,0.2),(0.2,0.2),(0.4,0.2)
+]
+BIOME_POINTS = {
+ "underend": POINTS,
+ "wormhole": WORMHOLE_POINTS,
+ "iznanka": POINTS
+}
 
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -965,7 +976,7 @@ for dim, rows in SETS.items():
     entries = []
     for i, row in enumerate(rows):
         name = row[0]
-        t, h = POINTS[i]
+        t, h = BIOME_POINTS[dim][i]
         params = {
           "temperature":[t-0.16,t+0.16], "humidity":[h-0.16,h+0.16],
           "continentalness":[-1.0,1.0], "erosion":[-1.0,1.0],
