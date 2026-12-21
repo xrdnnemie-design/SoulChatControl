@@ -574,12 +574,15 @@ jobs:
           if len(biome_targets) != 36:
               raise SystemExit(f"Expected 36 custom biome runtime targets, got {len(biome_targets)}")
           coordinate_pattern = re.compile(r"\[(-?\d+),\s*[^,]+,\s*(-?\d+)\]")
+          missing_biomes = []
           try:
               for dimension, biome in biome_targets:
                   response = command(f"execute in {dimension} run locate biome {biome}")
                   match = coordinate_pattern.search(response)
                   if not match:
-                      raise SystemExit(f"Could not locate {biome} in {dimension}: {response}")
+                      missing_biomes.append((dimension, biome, response))
+                      print(f"UNREACHABLE BIOME {biome} in {dimension}: {response}", flush=True)
+                      continue
                   x, z = int(match.group(1)), int(match.group(2))
                   load_response = command(
                       f"execute in {dimension} run forceload add {x} {z}"
@@ -589,6 +592,9 @@ jobs:
                   print(f"Generated test target {biome} in {dimension} at {x}, {z}", flush=True)
                   time.sleep(2)
               time.sleep(15)
+              if missing_biomes:
+                  details = "; ".join(f"{biome} ({dimension}): {response}" for dimension, biome, response in missing_biomes)
+                  raise SystemExit(f"Unreachable custom biomes: {details}")
           except BaseException:
               try:
                   command("stop")
