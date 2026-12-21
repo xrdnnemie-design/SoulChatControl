@@ -157,7 +157,7 @@ jobs:
                   raise SystemExit(f"Invalid JSON: {path}: {exc}")
 
           soul = root / "soulcore"
-          builtin_pack = Path(os.environ["PROJECT_DIR"]) / "src/main/resources/resourcepacks/soulcore"
+          builtin_pack = Path("src/main/resources/resourcepacks/soulcore")
           metadata = json.loads((builtin_pack / "pack.mcmeta").read_text(encoding="utf-8"))
           assert metadata["pack"]["min_format"] == [94, 1]
           assert metadata["pack"]["max_format"] == [94, 1]
