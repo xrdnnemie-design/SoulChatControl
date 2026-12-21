@@ -20,7 +20,7 @@ MINECRAFT_ROOT = Path("src/main/resources/data/minecraft")
 BIOME_BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/worldgen/biome/{}.json"
 BIOME_SOURCES = {
  "underend": {
-  "ashen_wastes":"soul_sand_valley", "violet_glass":"dripstone_caves",
+  "ashen_wastes":"soul_sand_valley", "crystal_mire":"dripstone_caves",
   "dead_stars":"deep_dark", "echo_fields":"lush_caves",
   "obsidian_ridges":"basalt_deltas", "soul_mist":"soul_sand_valley",
   "black_ice":"frozen_peaks", "shattered_crown":"stony_peaks",
@@ -64,7 +64,7 @@ DIMENSION_SKIES = {
 SETS = {
  "underend": [
   ("ashen_wastes",0x554C62,0x21182E,0x30263E,0x20172A,"minecraft:ash"),
-  ("violet_glass",0x8B55B8,0x30184A,0x512A70,0x332044,"minecraft:reverse_portal"),
+  ("crystal_mire",0x8B9A9A,0x304B52,0x526B78,0x26343D,"minecraft:reverse_portal"),
   ("dead_stars",0xC2B8D8,0x17152C,0x24213E,0x111020,"minecraft:white_ash"),
   ("echo_fields",0x6B7E9A,0x202B45,0x354A67,0x182338,"minecraft:reverse_portal"),
   ("obsidian_ridges",0x37334B,0x101018,0x24202D,0x0B0A12,"minecraft:ash"),
@@ -139,7 +139,7 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     surfaces = {
       "underend": [
         ["minecraft:gray_concrete", "minecraft:polished_deepslate", "minecraft:deepslate"],
-        ["minecraft:purple_terracotta", "minecraft:amethyst_block", "minecraft:calcite"],
+        ["minecraft:mud", "minecraft:rooted_dirt", "minecraft:clay"],
         ["minecraft:sculk", "minecraft:deepslate", "minecraft:reinforced_deepslate"],
         ["minecraft:calcite", "minecraft:tuff", "minecraft:stone"],
         ["minecraft:obsidian", "minecraft:polished_basalt", "minecraft:blackstone"],
@@ -382,7 +382,7 @@ def hex_color(value):
 BIOME_FEATURES = {
  "underend": {
   "ashen_wastes": {9:["minecraft:patch_dead_bush","minecraft:brown_mushroom_old_growth","soulcore:grave_markers"]},
-  "violet_glass": {2:["minecraft:amethyst_geode"],9:["minecraft:glow_lichen","minecraft:spore_blossom"]},
+  "crystal_mire": {2:["minecraft:amethyst_geode","soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode"],7:["minecraft:pointed_dripstone","minecraft:large_dripstone"],9:["minecraft:glow_lichen","minecraft:spore_blossom","minecraft:cave_vines"]},
   "dead_stars": {7:["minecraft:sculk_patch_deep_dark","minecraft:sculk_vein"],9:["soulcore:grave_markers_cracked"]},
   "echo_fields": {9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen","soulcore:grave_lights"]},
   "obsidian_ridges": {2:["minecraft:basalt_pillar"],4:["minecraft:large_basalt_columns"],9:["soulcore:grave_markers"]},
@@ -431,9 +431,8 @@ BIOME_FEATURES = {
 DETAIL_FEATURES = {
  "underend": {
   "ashen_wastes": {9:["minecraft:patch_dead_bush","minecraft:glow_lichen"]},
-  "violet_glass": {2:["soulcore:violet_cathedral"]},
+  "crystal_mire": {2:["soulcore:violet_cathedral","soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode"],7:["minecraft:large_dripstone","minecraft:pointed_dripstone"],9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen"]},
   "celestial_sky": {2:["soulcore:violet_cathedral"]},
-  "violet_glass": {9:["minecraft:spore_blossom","minecraft:cave_vines"]},
   "dead_stars": {7:["minecraft:sculk_vein"],9:["minecraft:glow_lichen"]},
   "echo_fields": {9:["minecraft:cave_vines","minecraft:spore_blossom"]},
   "obsidian_ridges": {2:["minecraft:basalt_pillar"],9:["minecraft:glow_lichen"]},
@@ -539,6 +538,14 @@ def make_soulcore_features():
                   "minecraft:crying_obsidian", "minecraft:amethyst_block", 36, -32, 96, 1.0)
     crystal_geode("nether_prism", "minecraft:blackstone",
                   "minecraft:quartz_block", "minecraft:amethyst_block", 42, 8, 210, 1.2)
+    # Crystal Mire: muddy cavern floors with several mineral families embedded
+    # in broad, irregular geode chambers. These are deliberately rare landmarks.
+    crystal_geode("mire_crystal_geode", "minecraft:mud",
+                  "minecraft:clay", "minecraft:amethyst_block", 18, -58, 20, 1.25)
+    crystal_geode("emerald_crystal_geode", "minecraft:deepslate",
+                  "minecraft:tuff", "minecraft:emerald_block", 28, -54, 12, 0.9)
+    crystal_geode("quartz_crystal_geode", "minecraft:calcite",
+                  "minecraft:dripstone_block", "minecraft:quartz_block", 24, -42, 32, 1.0)
 
     # Surface grave markers are intentionally sparse and only place on solid
     # ground. They provide a recognizable cemetery trace without a copied build.
