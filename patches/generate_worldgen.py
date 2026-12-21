@@ -889,13 +889,9 @@ def make_nether_biomes():
         template["features"] = list(template.get("features", []))
         template["features"] += [[] for _ in range(11 - len(template["features"]))]
         template["features"] = add_biome_signature("nether", name, template["features"])
-        # Crystal Caverns combine the Nether Wastes' stable ore/rock generation
-        # with the vanilla basalt-pillar feature, giving them a distinct ceiling
-        # and pillar silhouette without merging incompatible feature graphs.
-        if name == "crystal_caverns":
-            template["features"][2] = list(dict.fromkeys(
-                ["minecraft:basalt_pillar"] + template["features"][2]
-            ))
+        # Nether custom biomes retain only the canonical Nether Wastes
+        # vanilla feature graph; visual identity comes from SoulCore-owned
+        # configured/placed features and the per-biome surface palettes.
         if name in ("obsidian_mountains", "ashen_sea"):
             for step in range(6, 11):
                 template["features"][step] = [
