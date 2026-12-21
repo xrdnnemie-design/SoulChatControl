@@ -548,7 +548,7 @@ def make_soulcore_features():
             # Non-crystal Nether landmarks must not retain budding amethyst
             # or amethyst-cluster decorations from the copied vanilla template.
             blocks["alternate_inner_layer_provider"]["state"]["Name"] = inner
-            blocks["inner_placements"] = []
+            blocks["inner_placements"] = [{"Name": inner}]
         cfg = geode["config"]
         cfg["layers"] = {"filling":1.8,"inner_layer":2.5*scale,
                          "middle_layer":3.8*scale,"outer_layer":5.2*scale}
