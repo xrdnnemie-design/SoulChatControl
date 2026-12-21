@@ -8,7 +8,7 @@ BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecr
 
 NOISE_PRESETS = {
     # None of the new dimensions reuse End terrain or End's island generator.
-    "underend": ("amplified", "soulcore:underend_type", "minecraft:deepslate", -64, 384),
+    "underend": ("caves", "soulcore:underend_type", "minecraft:deepslate", -64, 384),
     "wormhole": ("amplified", "soulcore:wormhole_type", "minecraft:tuff", -64, 384),
     "iznanka": ("overworld", "soulcore:iznanka_type", "minecraft:calcite", -64, 384),
 }
@@ -194,19 +194,12 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
         ["minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:mud"],
         ["minecraft:calcite", "minecraft:quartz_block", "minecraft:diorite"]
       ],
-      "wormhole": [
-        ["minecraft:tuff", "minecraft:andesite", "minecraft:granite"],
-        ["minecraft:warped_nylium", "minecraft:netherrack", "minecraft:warped_wart_block"],
-        ["minecraft:clay", "minecraft:stone", "minecraft:moss_block"],
-        ["minecraft:tuff", "minecraft:andesite", "minecraft:stone"],
-        ["minecraft:sandstone", "minecraft:stone", "minecraft:tuff"],
-        ["minecraft:red_terracotta", "minecraft:red_sandstone", "minecraft:red_concrete"],
-        ["minecraft:clay", "minecraft:stone", "minecraft:mud"],
-        ["minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:stone"],
-        ["minecraft:sandstone", "minecraft:red_sandstone", "minecraft:stone"],
-        ["minecraft:calcite", "minecraft:prismarine", "minecraft:light_blue_concrete"]
-      ]
+      "wormhole": []
     }[dim] if dim in ("underend", "wormhole") else []
+    # Wormhole must not form repeated horizontal bands: use a single exposed
+    # surface material per biome and no artificial ceiling strata.
+    if dim == "wormhole":
+        surfaces[dim] = [[palette[0]] for palette in surfaces[dim]]
     rules = []
     for row, palette, ceiling in zip(rows, surfaces[dim], ceilings or [None] * len(rows)):
         biome_id = f"soulcore:{dim}_{row[0]}"
