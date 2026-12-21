@@ -167,6 +167,15 @@ jobs:
           for feature in ("violet_cathedral", "fractured_geode", "nether_prism"):
               assert (soul / "worldgen/configured_feature" / f"{feature}.json").exists(), feature
               assert (soul / "worldgen/placed_feature" / f"{feature}.json").exists(), feature
+
+          # Crystal spires must have configured features plus dimension-specific
+          # placed variants so the Nether formations do not stay trapped near Y=0.
+          for color in ("emerald", "turquoise", "blue", "violet", "rose", "gold"):
+              feature = f"crystal_spire_{color}"
+              assert (soul / "worldgen/configured_feature" / f"{feature}.json").exists(), feature
+              for dimension in ("underend", "nether"):
+                  placed = f"{feature}_{dimension}"
+                  assert (soul / "worldgen/placed_feature" / f"{placed}.json").exists(), placed
           for path in biomes:
               biome = json.loads(path.read_text())
               encoded = json.dumps(biome.get("features", []))
