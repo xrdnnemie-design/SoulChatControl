@@ -380,7 +380,7 @@ jobs:
               return request_id, packet_type, payload
 
           def send_rcon(sock, request_id, packet_type, payload):
-              body = struct.pack("<ii", request_id, packet_type) + payload.encode("utf-8") + b"\\x00\\x00"
+              body = struct.pack("<ii", request_id, packet_type) + payload.encode("utf-8") + b"\x00\x00"
               sock.sendall(struct.pack("<i", len(body)) + body)
 
           rcon = None
@@ -454,7 +454,7 @@ jobs:
               ("soulcore:iznanka", "soulcore:iznanka_far_echoes"),
               ("soulcore:iznanka", "soulcore:iznanka_floating_crown"),
           ]
-          coordinate_pattern = re.compile(r"\\[(-?\\d+),\\s*[^,]+,\\s*(-?\\d+)\\]")
+          coordinate_pattern = re.compile(r"\[(-?\d+),\s*[^,]+,\s*(-?\d+)\]")
           try:
               for dimension, biome in biome_targets:
                   response = command(f"execute in {dimension} run locate biome {biome}")
