@@ -43,7 +43,7 @@ BIOME_SOURCES = {
  "nether": {
   "crimson_thickets":"crimson_forest", "obsidian_mountains":"basalt_deltas",
   "ashen_sea":"soul_sand_valley", "soul_forests":"warped_forest",
-  "crystal_caverns":"basalt_deltas", "forgotten_lands":"nether_wastes"
+  "crystal_caverns":"nether_wastes", "forgotten_lands":"nether_wastes"
  }
 }
 _BIOME_CACHE = {}
@@ -137,32 +137,80 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
         for climate_key in ("temperature", "vegetation"):
             data["noise_router"][climate_key]["xz_scale"] *= 0.5
     surfaces = {
-      "underend": ["minecraft:gray_concrete","minecraft:purple_concrete","minecraft:amethyst_block","minecraft:deepslate","minecraft:obsidian","minecraft:calcite","minecraft:packed_ice","minecraft:crying_obsidian","minecraft:moss_block","minecraft:quartz_block"],
-      "wormhole": ["minecraft:coarse_dirt","minecraft:warped_nylium","minecraft:clay","minecraft:tuff","minecraft:red_sandstone","minecraft:red_nether_bricks","minecraft:moss_block","minecraft:rooted_dirt","minecraft:sand","minecraft:prismarine"],
-      "iznanka": ["minecraft:calcite","minecraft:pink_terracotta","minecraft:mud","minecraft:deepslate","minecraft:bone_block","minecraft:blue_ice","minecraft:moss_block","minecraft:prismarine","minecraft:purpur_block","minecraft:smooth_quartz"]
-    }[dim]
+      "underend": [
+        ["minecraft:gray_concrete", "minecraft:tuff", "minecraft:deepslate"],
+        ["minecraft:purple_concrete", "minecraft:amethyst_block", "minecraft:calcite"],
+        ["minecraft:sculk", "minecraft:deepslate", "minecraft:obsidian"],
+        ["minecraft:calcite", "minecraft:deepslate", "minecraft:stone"],
+        ["minecraft:obsidian", "minecraft:basalt", "minecraft:blackstone"],
+        ["minecraft:soul_soil", "minecraft:gray_concrete", "minecraft:tuff"],
+        ["minecraft:packed_ice", "minecraft:blue_ice", "minecraft:stone"],
+        ["minecraft:purple_terracotta", "minecraft:calcite", "minecraft:stone"],
+        ["minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:clay"],
+        ["minecraft:quartz_block", "minecraft:calcite", "minecraft:white_concrete"]
+      ],
+      "wormhole": [
+        ["minecraft:coarse_dirt", "minecraft:rooted_dirt", "minecraft:granite"],
+        ["minecraft:warped_nylium", "minecraft:warped_wart_block", "minecraft:netherrack"],
+        ["minecraft:clay", "minecraft:mud", "minecraft:moss_block"],
+        ["minecraft:tuff", "minecraft:andesite", "minecraft:gravel"],
+        ["minecraft:sand", "minecraft:sandstone", "minecraft:gravel"],
+        ["minecraft:red_sand", "minecraft:red_terracotta", "minecraft:red_concrete"],
+        ["minecraft:mud", "minecraft:clay", "minecraft:gravel"],
+        ["minecraft:podzol", "minecraft:rooted_dirt", "minecraft:moss_block"],
+        ["minecraft:sand", "minecraft:sandstone", "minecraft:red_sandstone"],
+        ["minecraft:calcite", "minecraft:light_blue_concrete", "minecraft:prismarine"]
+      ],
+      "iznanka": [
+        ["minecraft:podzol", "minecraft:coarse_dirt", "minecraft:moss_block"],
+        ["minecraft:pink_terracotta", "minecraft:calcite", "minecraft:white_concrete"],
+        ["minecraft:mud", "minecraft:moss_block", "minecraft:rooted_dirt"],
+        ["minecraft:purple_terracotta", "minecraft:calcite", "minecraft:tuff"],
+        ["minecraft:bone_block", "minecraft:white_terracotta", "minecraft:calcite"],
+        ["minecraft:blue_ice", "minecraft:packed_ice", "minecraft:basalt"],
+        ["minecraft:rooted_dirt", "minecraft:podzol", "minecraft:moss_block"],
+        ["minecraft:prismarine", "minecraft:clay", "minecraft:gravel"],
+        ["minecraft:deepslate", "minecraft:calcite", "minecraft:tuff"],
+        ["minecraft:quartz_block", "minecraft:calcite", "minecraft:white_concrete"]
+      ]
+    }
+    ceilings = {
+      "underend": [
+        "minecraft:gray_concrete", "minecraft:purple_concrete", "minecraft:sculk",
+        "minecraft:calcite", "minecraft:obsidian", "minecraft:soul_soil",
+        "minecraft:packed_ice", "minecraft:purple_terracotta", "minecraft:moss_block",
+        "minecraft:quartz_block"
+      ],
+      "wormhole": [
+        "minecraft:tuff", "minecraft:warped_nylium", "minecraft:clay",
+        "minecraft:tuff", "minecraft:sandstone", "minecraft:red_terracotta",
+        "minecraft:clay", "minecraft:moss_block", "minecraft:sandstone",
+        "minecraft:calcite"
+      ]
+    }[dim] if dim in ("underend", "wormhole") else []
     rules = []
-    for row, surface in zip(rows, surfaces):
+    for row, palette, ceiling in zip(rows, surfaces[dim], ceilings or [None] * len(rows)):
         biome_id = f"soulcore:{dim}_{row[0]}"
-        rules.append({
-          "type":"minecraft:condition",
-          "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
-          "then_run":{
-            "type":"minecraft:condition",
-            "if_true":{"type":"minecraft:stone_depth","add_surface_depth":False,"offset":0,"secondary_depth_range":0,"surface_type":"floor"},
-            "then_run":{"type":"minecraft:block","result_state":{"Name":surface}}
-          }
-        })
-        if dim in ("underend", "wormhole"):
+        for layer, surface in enumerate(palette):
             rules.append({
               "type":"minecraft:condition",
               "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
               "then_run":{
                 "type":"minecraft:condition",
-                "if_true":{"type":"minecraft:stone_depth","add_surface_depth":False,"offset":0,"secondary_depth_range":0,"surface_type":"ceiling"},
+                "if_true":{"type":"minecraft:stone_depth","add_surface_depth":False,"offset":layer,"secondary_depth_range":0,"surface_type":"floor"},
                 "then_run":{"type":"minecraft:block","result_state":{"Name":surface}}
               }
             })
+            if ceiling is not None:
+                rules.append({
+                  "type":"minecraft:condition",
+                  "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
+                  "then_run":{
+                    "type":"minecraft:condition",
+                    "if_true":{"type":"minecraft:stone_depth","add_surface_depth":False,"offset":layer,"secondary_depth_range":0,"surface_type":"ceiling"},
+                    "then_run":{"type":"minecraft:block","result_state":{"Name":ceiling if layer == 0 else palette[layer]}}
+                  }
+                })
     # Preserve bedrock boundaries before biome surface overrides, otherwise
     # a custom floor/ceiling rule could replace the bedrock roof or floor.
     base_rule = data["surface_rule"]
@@ -398,17 +446,6 @@ NETHER_BIOMES = [
  ("forgotten_lands",0x9B6550,0x51332E,0x774838,0x30201F,"minecraft:ash"),
 ]
 
-# Each custom Nether biome borrows a compatible vanilla decoration palette, then
-# blends in a second ecological layer. Feature IDs are deduplicated per step.
-NETHER_DETAIL_SOURCES = {
- "crimson_thickets": ("crimson_forest", "warped_forest"),
- "obsidian_mountains": ("basalt_deltas", "nether_wastes"),
- "ashen_sea": ("soul_sand_valley", "basalt_deltas"),
- "soul_forests": ("warped_forest", "crimson_forest"),
- "crystal_caverns": ("basalt_deltas", "soul_sand_valley"),
- "forgotten_lands": ("nether_wastes", "soul_sand_valley"),
-}
-
 def make_nether_biomes():
     # Keep all five vanilla Nether biomes and add six custom regions using
     # multi-noise climate selection. The new biomes use only vanilla blocks,
@@ -436,12 +473,18 @@ def make_nether_biomes():
     for row, point in zip(NETHER_BIOMES, custom_points):
         name = row[0]
         template = make_biome("nether", row)
-        primary, secondary = NETHER_DETAIL_SOURCES[name]
         # Do not concatenate feature lists from unrelated vanilla biomes:
         # their cross-step dependencies can form a Feature order cycle at datapack load.
         # Keep the primary biome's complete, internally ordered feature graph.
         template["features"] = list(template.get("features", []))
         template["features"] += [[] for _ in range(11 - len(template["features"]))]
+        # Crystal Caverns combine the Nether Wastes' stable ore/rock generation
+        # with the vanilla basalt-pillar feature, giving them a distinct ceiling
+        # and pillar silhouette without merging incompatible feature graphs.
+        if name == "crystal_caverns":
+            template["features"][2] = list(dict.fromkeys(
+                ["minecraft:basalt_pillar"] + template["features"][2]
+            ))
         if name in ("obsidian_mountains", "ashen_sea"):
             for step in range(6, 11):
                 template["features"][step] = [
