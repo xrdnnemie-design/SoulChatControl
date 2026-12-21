@@ -169,11 +169,12 @@ public class SoulCore implements ModInitializer {
                                         String nick = StringArgumentType.getString(ctx, "nick");
                                         String prefix = StringArgumentType.getString(ctx, "prefix");
                                         String color = StringArgumentType.getString(ctx, "color");
-                                        if (!validColor(color)) {
-                                            ctx.getSource().sendError(Text.literal("Цвет должен быть в формате #B56BFF"));
+                                        String resolvedColor = normalizeColor(color);
+                                        if (resolvedColor == null) {
+                                            ctx.getSource().sendError(Text.literal("Цвет: red, yellow, green, blue, white, purple, orange или #RRGGBB."));
                                             return 0;
                                         }
-                                        SETTINGS.prefixes.put(key(nick), new PrefixData(prefix, color.toUpperCase()));
+                                        SETTINGS.prefixes.put(key(nick), new PrefixData(prefix, resolvedColor));
                                         saveSettings();
                                         refreshTab(ctx.getSource().getServer());
                                         ctx.getSource().sendFeedback(() -> Text.literal("[SoulCore] Префикс установлен: " + nick), false);
@@ -200,11 +201,12 @@ public class SoulCore implements ModInitializer {
                     .then(literal("color").then(argument("color", StringArgumentType.word()).executes(ctx -> {
                         if (!isOperator(ctx.getSource())) return 0;
                         String color = StringArgumentType.getString(ctx, "color");
-                        if (!validColor(color)) {
-                            ctx.getSource().sendError(Text.literal("Цвет должен быть в формате #B56BFF"));
+                        String resolvedColor = normalizeColor(color);
+                        if (resolvedColor == null) {
+                            ctx.getSource().sendError(Text.literal("Цвет: red, yellow, green, blue, white, purple, orange или #RRGGBB."));
                             return 0;
                         }
-                        SETTINGS.prefixColor = color.toUpperCase();
+                        SETTINGS.prefixColor = resolvedColor;
                         saveSettings();
                         refreshTab(ctx.getSource().getServer());
                         ctx.getSource().sendFeedback(() -> Text.literal("[SoulCore] Стандартный цвет обновлён."), false);
@@ -499,7 +501,27 @@ public class SoulCore implements ModInitializer {
     }
 
     private static String key(String name) { return name.toLowerCase(java.util.Locale.ROOT); }
-    private static boolean validColor(String color) { return color != null && color.matches("#[0-9a-fA-F]{6}"); }
+
+    private static String normalizeColor(String value) {
+        if (value == null) return null;
+        String color = value.toLowerCase(java.util.Locale.ROOT);
+        Map<String, String> named = Map.ofEntries(
+                Map.entry("red", "#FF5555"), Map.entry("yellow", "#FFFF55"),
+                Map.entry("green", "#55FF55"), Map.entry("dark_green", "#00AA00"),
+                Map.entry("blue", "#5555FF"), Map.entry("dark_blue", "#0000AA"),
+                Map.entry("aqua", "#55FFFF"), Map.entry("cyan", "#55FFFF"),
+                Map.entry("dark_aqua", "#00AAAA"), Map.entry("purple", "#AA00AA"),
+                Map.entry("light_purple", "#FF55FF"), Map.entry("pink", "#FF69B4"),
+                Map.entry("orange", "#FFAA00"), Map.entry("gold", "#FFAA00"),
+                Map.entry("white", "#FFFFFF"), Map.entry("gray", "#AAAAAA"),
+                Map.entry("grey", "#AAAAAA"), Map.entry("dark_gray", "#555555"),
+                Map.entry("black", "#000000"));
+        if (named.containsKey(color)) return named.get(color);
+        if (color.matches("#[0-9a-f]{6}")) return color.toUpperCase(java.util.Locale.ROOT);
+        return null;
+    }
+
+    private static boolean validColor(String color) { return normalizeColor(color) != null; }
 
     public static PrefixData getPrefixData(String playerName) {
         PrefixData data = SETTINGS.prefixes.get(key(playerName));
@@ -514,13 +536,19 @@ public class SoulCore implements ModInitializer {
         PrefixData data = getPrefixData(player.getName().getString());
         if (data == null) return null;
         int rgb = parseColor(data.color);
-        Text prefix = Text.literal(data.text).styled(style -> style.withColor(TextColor.fromRgb(rgb)));
+        String prefixText = data.text == null ? "" : data.text;
+        if (!prefixText.isEmpty() && !Character.isWhitespace(prefixText.charAt(prefixText.length() - 1))) {
+            prefixText += " ";
+        }
+        Text prefix = Text.literal(prefixText).styled(style -> style.withColor(TextColor.fromRgb(rgb)));
         return Text.empty().append(prefix).append(Text.literal(player.getName().getString()));
     }
 
-    private static int parseColor(String hex) {
-        try { if (validColor(hex)) return Integer.parseInt(hex.substring(1), 16); }
-        catch (Exception ignored) { }
+    private static int parseColor(String value) {
+        try {
+            String normalized = normalizeColor(value);
+            if (normalized != null) return Integer.parseInt(normalized.substring(1), 16);
+        } catch (Exception ignored) { }
         return 0xB56BFF;
     }
 
@@ -537,7 +565,8 @@ public class SoulCore implements ModInitializer {
         if (SETTINGS.prefixes == null) SETTINGS.prefixes = new HashMap<>();
         if (SETTINGS.spawnModes == null) SETTINGS.spawnModes = new HashMap<>();
         if (SETTINGS.prefixText == null) SETTINGS.prefixText = "[CREATOR] ";
-        if (!validColor(SETTINGS.prefixColor)) SETTINGS.prefixColor = "#B56BFF";
+        String normalizedColor = normalizeColor(SETTINGS.prefixColor);
+        SETTINGS.prefixColor = normalizedColor == null ? "#B56BFF" : normalizedColor;
     }
 
     private static Settings loadSettings() {
