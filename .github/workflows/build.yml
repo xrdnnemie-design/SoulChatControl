@@ -219,10 +219,24 @@ jobs:
           assert "isHost(ctx.getSource())" not in chatmute_block
           underend_noise = json.loads((soul / "worldgen" / "noise_settings" / "underend.json").read_text())
           assert underend_noise["noise"]["height"] == 384, "UnderEnd height must include inherited upper ore ranges"
+          assert "minecraft:bedrock_roof" not in json.dumps(underend_noise["surface_rule"]), (
+              "UnderEnd still has its bedrock roof rule"
+          )
+          assert underend_noise["noise_router"].get("continents") != 0.0, (
+              "UnderEnd is still using cave-only density instead of real terrain shaping"
+          )
           underend_type = json.loads((soul / "dimension_type" / "underend_type.json").read_text())
           assert underend_type["height"] == 384 and underend_type["logical_height"] == 384, (
               "UnderEnd dimension type height does not match the noise settings"
           )
+          wormhole_type = json.loads((soul / "dimension_type" / "wormhole_type.json").read_text())
+          assert wormhole_type.get("coordinate_scale") == 1.0, "Wormhole coordinates must use normal block scale"
+          wormhole_ruins = json.loads((soul / "worldgen" / "structure" / "wormhole_rift_ruin.json").read_text())
+          assert any(setup.get("placement") == "on_land_surface" for setup in wormhole_ruins["setups"]), (
+              "Wormhole rift ruins must generate on the surface"
+          )
+          wormhole_wrecks = json.loads((soul / "worldgen" / "structure_set" / "wormhole_stranded_vessels.json").read_text())
+          assert wormhole_wrecks["placement"]["spacing"] <= 22, "Wormhole landmarks are too sparse"
 
           biomes = list((soul / "worldgen" / "biome").glob("*.json"))
           assert len(biomes) == 36, f"Expected 36 biomes, got {len(biomes)}"
