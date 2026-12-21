@@ -138,16 +138,16 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
             data["noise_router"][climate_key]["xz_scale"] *= 0.5
     surfaces = {
       "underend": [
-        ["minecraft:gray_concrete", "minecraft:tuff", "minecraft:deepslate"],
-        ["minecraft:purple_concrete", "minecraft:amethyst_block", "minecraft:calcite"],
-        ["minecraft:sculk", "minecraft:deepslate", "minecraft:obsidian"],
-        ["minecraft:calcite", "minecraft:deepslate", "minecraft:stone"],
-        ["minecraft:obsidian", "minecraft:basalt", "minecraft:blackstone"],
-        ["minecraft:soul_soil", "minecraft:gray_concrete", "minecraft:tuff"],
-        ["minecraft:packed_ice", "minecraft:blue_ice", "minecraft:stone"],
-        ["minecraft:purple_terracotta", "minecraft:calcite", "minecraft:stone"],
-        ["minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:clay"],
-        ["minecraft:quartz_block", "minecraft:calcite", "minecraft:white_concrete"]
+        ["minecraft:gray_concrete", "minecraft:polished_deepslate", "minecraft:deepslate"],
+        ["minecraft:purple_terracotta", "minecraft:amethyst_block", "minecraft:calcite"],
+        ["minecraft:sculk", "minecraft:deepslate", "minecraft:reinforced_deepslate"],
+        ["minecraft:calcite", "minecraft:tuff", "minecraft:stone"],
+        ["minecraft:obsidian", "minecraft:polished_basalt", "minecraft:blackstone"],
+        ["minecraft:soul_soil", "minecraft:coarse_dirt", "minecraft:tuff"],
+        ["minecraft:packed_ice", "minecraft:blue_ice", "minecraft:gravel"],
+        ["minecraft:purple_terracotta", "minecraft:calcite", "minecraft:tuff"],
+        ["minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:mud"],
+        ["minecraft:calcite", "minecraft:quartz_block", "minecraft:diorite"]
       ],
       "wormhole": [
         ["minecraft:coarse_dirt", "minecraft:rooted_dirt", "minecraft:granite"],
@@ -159,7 +159,7 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
         ["minecraft:mud", "minecraft:clay", "minecraft:gravel"],
         ["minecraft:podzol", "minecraft:rooted_dirt", "minecraft:moss_block"],
         ["minecraft:sand", "minecraft:sandstone", "minecraft:red_sandstone"],
-        ["minecraft:calcite", "minecraft:light_blue_concrete", "minecraft:prismarine"]
+        ["minecraft:calcite", "minecraft:prismarine", "minecraft:gravel"]
       ],
       "iznanka": [
         ["minecraft:podzol", "minecraft:coarse_dirt", "minecraft:moss_block"],
@@ -171,21 +171,21 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
         ["minecraft:rooted_dirt", "minecraft:podzol", "minecraft:moss_block"],
         ["minecraft:prismarine", "minecraft:clay", "minecraft:gravel"],
         ["minecraft:deepslate", "minecraft:calcite", "minecraft:tuff"],
-        ["minecraft:quartz_block", "minecraft:calcite", "minecraft:white_concrete"]
+        ["minecraft:calcite", "minecraft:quartz_block", "minecraft:diorite"]
       ]
     }
     ceilings = {
       "underend": [
-        ["minecraft:gray_concrete", "minecraft:tuff", "minecraft:deepslate"],
-        ["minecraft:purple_concrete", "minecraft:amethyst_block", "minecraft:calcite"],
-        ["minecraft:sculk", "minecraft:deepslate", "minecraft:obsidian"],
-        ["minecraft:calcite", "minecraft:deepslate", "minecraft:stone"],
-        ["minecraft:obsidian", "minecraft:basalt", "minecraft:blackstone"],
-        ["minecraft:soul_soil", "minecraft:gray_concrete", "minecraft:tuff"],
-        ["minecraft:packed_ice", "minecraft:blue_ice", "minecraft:stone"],
-        ["minecraft:purple_terracotta", "minecraft:calcite", "minecraft:stone"],
-        ["minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:clay"],
-        ["minecraft:quartz_block", "minecraft:calcite", "minecraft:white_concrete"]
+        ["minecraft:gray_concrete", "minecraft:polished_deepslate", "minecraft:deepslate"],
+        ["minecraft:purple_terracotta", "minecraft:amethyst_block", "minecraft:calcite"],
+        ["minecraft:sculk", "minecraft:deepslate", "minecraft:reinforced_deepslate"],
+        ["minecraft:calcite", "minecraft:tuff", "minecraft:stone"],
+        ["minecraft:obsidian", "minecraft:polished_basalt", "minecraft:blackstone"],
+        ["minecraft:soul_soil", "minecraft:coarse_dirt", "minecraft:tuff"],
+        ["minecraft:packed_ice", "minecraft:blue_ice", "minecraft:gravel"],
+        ["minecraft:purple_terracotta", "minecraft:calcite", "minecraft:tuff"],
+        ["minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:mud"],
+        ["minecraft:calcite", "minecraft:quartz_block", "minecraft:diorite"]
       ],
       "wormhole": [
         ["minecraft:tuff", "minecraft:andesite", "minecraft:granite"],
@@ -209,7 +209,7 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
               "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
               "then_run":{
                 "type":"minecraft:condition",
-                "if_true":{"type":"minecraft:stone_depth","add_surface_depth":False,"offset":layer,"secondary_depth_range":0,"surface_type":"floor"},
+                "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":layer,"secondary_depth_range":4,"surface_type":"floor"},
                 "then_run":{"type":"minecraft:block","result_state":{"Name":surface}}
               }
             })
@@ -219,7 +219,7 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
                   "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
                   "then_run":{
                     "type":"minecraft:condition",
-                    "if_true":{"type":"minecraft:stone_depth","add_surface_depth":False,"offset":layer,"secondary_depth_range":0,"surface_type":"ceiling"},
+                    "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":layer,"secondary_depth_range":4,"surface_type":"ceiling"},
                     "then_run":{"type":"minecraft:block","result_state":{"Name":ceiling[layer]}}
                   }
                 })
@@ -322,8 +322,8 @@ def make_vanilla_world_profiles():
                   "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
                   "then_run":{
                     "type":"minecraft:condition",
-                    "if_true":{"type":"minecraft:stone_depth","add_surface_depth":False,
-                               "offset":layer,"secondary_depth_range":0,"surface_type":surface_type},
+                    "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,
+                               "offset":layer,"secondary_depth_range":4,"surface_type":surface_type},
                     "then_run":{"type":"minecraft:block","result_state":{"Name":block_name}}
                   }
                 })
