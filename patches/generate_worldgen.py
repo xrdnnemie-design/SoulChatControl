@@ -443,7 +443,7 @@ DETAIL_FEATURES = {
  },
  "wormhole": {
   "rusted_meadows": {9:["minecraft:patch_tall_grass","minecraft:patch_dead_bush"]},
-  "upside_down_forest": {9:["minecraft:huge_red_mushroom","minecraft:patch_large_fern"]},
+  "upside_down_forest": {9:["minecraft:red_mushroom_normal","minecraft:patch_large_fern"]},
   "glass_marsh": {9:["minecraft:patch_waterlily","minecraft:patch_sugar_cane"]},
   "hollow_highlands": {2:["minecraft:large_dripstone"],9:["minecraft:glow_lichen"]},
   "ashen_coast": {9:["minecraft:patch_dead_bush","minecraft:patch_tall_grass"]},
@@ -451,7 +451,7 @@ DETAIL_FEATURES = {
   "sunken_fields": {9:["minecraft:patch_waterlily","minecraft:patch_sugar_cane"]},
   "fractured_grove": {9:["minecraft:patch_large_fern","minecraft:patch_tall_grass"]},
   "silent_dunes": {9:["minecraft:patch_dead_bush","minecraft:patch_cactus_desert"]},
-  "inverted_sky": {9:["minecraft:glow_lichen","minecraft:huge_brown_mushroom"]}
+  "inverted_sky": {9:["minecraft:glow_lichen","minecraft:brown_mushroom_old_growth"]}
  },
  "iznanka": {
   "mirror_pines": {9:["minecraft:patch_large_fern","minecraft:patch_tall_grass"]},
@@ -462,7 +462,7 @@ DETAIL_FEATURES = {
   "blue_embers": {9:["minecraft:glow_lichen","minecraft:patch_dead_bush"]},
   "muted_orchard": {9:["minecraft:flower_meadow","minecraft:patch_tall_grass"]},
   "withered_sea": {9:["minecraft:patch_waterlily","minecraft:kelp_cold"]},
-  "far_echoes": {9:["minecraft:huge_brown_mushroom","minecraft:patch_large_fern"]},
+  "far_echoes": {9:["minecraft:brown_mushroom_old_growth","minecraft:patch_large_fern"]},
   "floating_crown": {9:["minecraft:flower_meadow","minecraft:patch_tall_grass"]}
  },
  "nether": {
