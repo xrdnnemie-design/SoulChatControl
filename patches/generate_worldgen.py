@@ -507,7 +507,6 @@ def make_soulcore_features():
         blocks["outer_layer_provider"]["state"]["Name"] = outer
         blocks["middle_layer_provider"]["state"]["Name"] = middle
         blocks["inner_layer_provider"]["state"]["Name"] = inner
-        blocks["alternate_inner_layer_provider"]["state"]["Name"] = inner
         cfg = geode["config"]
         cfg["layers"] = {"filling":1.8,"inner_layer":2.5*scale,
                          "middle_layer":3.8*scale,"outer_layer":5.2*scale}
