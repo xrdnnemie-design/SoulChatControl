@@ -530,6 +530,7 @@ jobs:
               "chatmute",
               "chatunmute",
               "soulprefix color #123456",
+              'soulprefix add SoulCoreTest "[CREATOR] " #FF0000',
               "soulprefix set SoulCoreTest",
               "soulprefix clear SoulCoreTest",
           ):
@@ -602,7 +603,7 @@ jobs:
               r"Mixin apply failed",
               r"Critical injection failure"
           )
-          if re.search(failures, log, re.IGNORECASE):
+          if re.search("|".join(failures), log, re.IGNORECASE):
               raise SystemExit("Minecraft reported a datapack or worldgen error.")
           print("Minecraft world load and dimension chunk-generation test passed.")
           PY
@@ -610,7 +611,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SoulCore-0.6.11-JAR
+          name: SoulCore-0.6.12-JAR
           path: |
             extracted/**/build/libs/*.jar
             !extracted/**/build/libs/*-sources.jar
