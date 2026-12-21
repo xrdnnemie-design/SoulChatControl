@@ -100,19 +100,12 @@ SETS = {
  ]
 }
 
+# Biome regions are selected primarily by temperature and humidity.
+# Other climate axes remain broad so rare combinations cannot make a biome unreachable.
 POINTS = [
- (-0.8,-0.8,-0.8,-0.8,-0.8),(-0.4,-0.3,-0.4,-0.2,-0.4),
- (0.0,0.2,0.0,0.3,0.0),(0.4,0.7,0.4,0.8,0.4),
- (0.8,-0.3,0.8,-0.7,0.8),(-0.8,0.7,0.2,-0.4,0.4),
- (-0.4,-0.8,0.8,0.4,-0.8),(0.0,0.7,-0.8,0.8,0.8),
- (0.4,-0.3,0.0,-0.8,-0.4),(0.8,0.7,-0.4,0.0,0.0)
+ (-0.8,-0.8),(-0.4,-0.3),(0.0,0.2),(0.4,0.7),(0.8,-0.3),
+ (-0.8,0.7),(-0.4,-0.8),(0.0,0.7),(0.4,-0.3),(0.8,0.7)
 ]
-
-DEPTH_VALUES = {
- "underend": [-0.8,-0.6,-0.4,-0.2,0.0,0.2,0.4,0.6,0.8,1.0],
- "wormhole": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],
- "iznanka": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
-}
 
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -959,57 +952,12 @@ def make_dimension_type(dim, min_y, height):
 make_vanilla_world_profiles()
 make_nether_biomes()
 
-def get_underend_climate_profiles():
-    # UnderEnd reuses the Overworld climate samplers. Use actual vanilla
-    # multi-noise points so every custom biome occupies a reachable climate region.
-    url = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/worldgen/multi_noise_biome_source_parameter_list/overworld.json"
-    with urllib.request.urlopen(url, timeout=30) as response:
-        parameter_list = json.loads(response.read())
-    source_entries = parameter_list["biomes"]
-    by_biome = {}
-    for entry in source_entries:
-        name = entry["biome"].split(":", 1)[-1]
-        by_biome.setdefault(name, []).append(entry["parameters"])
-
-    preferred = [
-        "dripstone_caves", "deep_dark", "lush_caves", "frozen_peaks", "stony_peaks",
-        "ice_spikes", "snowy_slopes", "grove", "meadow", "old_growth_pine_taiga"
-    ]
-    selected = []
-    signatures = set()
-
-    def add_profile(parameters):
-        signature = json.dumps(parameters, sort_keys=True)
-        if signature not in signatures:
-            signatures.add(signature)
-            selected.append(parameters)
-
-    for name in preferred:
-        for parameters in by_biome.get(name, []):
-            add_profile(parameters)
-            break
-        if len(selected) == 10:
-            break
-
-    # Fall back to other real Overworld climate points if a preferred biome
-    # is absent from the current data version.
-    for entry in source_entries:
-        if len(selected) == 10:
-            break
-        add_profile(entry["parameters"])
-
-    if len(selected) != 10:
-        raise ValueError(f"UnderEnd requires ten reachable climate profiles, got {len(selected)}")
-    return selected
-
-UNDEREND_CLIMATE_PROFILES = get_underend_climate_profiles()
-
 for dim, rows in SETS.items():
     biome_names = {row[0] for row in rows}
     if len(rows) != 10 or set(BIOME_SOURCES[dim]) != biome_names:
         raise ValueError(f"{dim}: biome source mapping must cover exactly ten unique biomes")
-    if len(DEPTH_VALUES[dim]) != len(rows) or len(POINTS) != len(rows):
-        raise ValueError(f"{dim}: biome climate/depth point count mismatch")
+    if len(POINTS) != len(rows):
+        raise ValueError(f"{dim}: biome climate point count mismatch")
     preset, dimension_type, block, min_y, height = NOISE_PRESETS[dim]
     make_dimension_type(dim, min_y, height)
     make_noise_settings(dim, preset, block, min_y, height, rows)
@@ -1017,16 +965,12 @@ for dim, rows in SETS.items():
     entries = []
     for i, row in enumerate(rows):
         name = row[0]
-        if dim == "underend":
-            params = UNDEREND_CLIMATE_PROFILES[i]
-        else:
-            t,h,c,e,w = POINTS[i]
-            depth = DEPTH_VALUES[dim][i]
-            params = {
-              "temperature":[t-0.16,t+0.16], "humidity":[h-0.16,h+0.16],
-              "continentalness":[c-0.16,c+0.16], "erosion":[e-0.16,e+0.16],
-              "depth":[depth-0.16,depth+0.16], "weirdness":[w-0.16,w+0.16], "offset":0.0
-            }
+        t, h = POINTS[i]
+        params = {
+          "temperature":[t-0.16,t+0.16], "humidity":[h-0.16,h+0.16],
+          "continentalness":[-1.0,1.0], "erosion":[-1.0,1.0],
+          "depth":[-1.0,1.0], "weirdness":[-1.0,1.0], "offset":0.0
+        }
         entries.append({"parameters":params,"biome":f"soulcore:{dim}_{name}"})
         write_json(ROOT / "worldgen/biome" / f"{dim}_{name}.json", make_biome(dim,row))
     dimension = {
