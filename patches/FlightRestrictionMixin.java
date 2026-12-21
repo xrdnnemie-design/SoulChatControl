@@ -21,7 +21,7 @@ public abstract class FlightRestrictionMixin {
 
     @Inject(method = "onClientCommand", at = @At("HEAD"), cancellable = true)
     private void soulcore$denyFlightStart(ClientCommandC2SPacket packet, CallbackInfo ci) {
-        if (player.getWorld().getRegistryKey().equals(WORMHOLE)
+        if (player.getEntityWorld().getRegistryKey().equals(WORMHOLE)
                 && packet.getMode() == ClientCommandC2SPacket.Mode.START_FALL_FLYING) ci.cancel();
     }
 }
