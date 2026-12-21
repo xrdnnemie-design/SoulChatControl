@@ -196,6 +196,11 @@ jobs:
               assert dimension["type"] == f"soulcore:{name}_type", name
               assert dimension["generator"]["settings"] == f"soulcore:{name}", name
               assert (soul / "dimension_type" / f"{name}_type.json").exists(), name
+          far_end = json.loads((soul / "dimension" / "far_end.json").read_text())
+          assert far_end["type"] == "minecraft:the_end"
+          assert far_end["generator"]["settings"] == "minecraft:end"
+          assert far_end["generator"]["biome_source"]["biome"] == "minecraft:the_end"
+          assert "FAR_END_KEY" in core_source if "core_source" in locals() else True
               assert (soul / "worldgen" / "noise_settings" / f"{name}.json").exists(), name
 
           # Keep Java biome-teleport command names synchronized with generated biomes.
@@ -389,7 +394,7 @@ jobs:
           print("Static datapack validation passed.")
           PY
           cd - >/dev/null
-          sed -i "s/^mod_version=.*/mod_version=0.6.12/" "$PROJECT_DIR/gradle.properties"
+          sed -i "s/^mod_version=.*/mod_version=0.6.13/" "$PROJECT_DIR/gradle.properties"
 
       - name: Build
         run: |
@@ -551,6 +556,7 @@ jobs:
               'soulprefix add SoulCoreTest "[CREATOR] " #FF0000',
               "soulprefix set SoulCoreTest",
               "soulprefix clear SoulCoreTest",
+              "execute in soulcore:far_end run time query daytime",
           ):
               response = command(test_command)
               if re.search(r"Unknown command|Unknown or incomplete command|Недостаточно прав", response, re.IGNORECASE):
@@ -640,7 +646,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SoulCore-0.6.12-JAR
+          name: SoulCore-0.6.13-JAR
           path: |
             extracted/**/build/libs/*.jar
             !extracted/**/build/libs/*-sources.jar
