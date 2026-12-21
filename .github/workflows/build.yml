@@ -170,6 +170,22 @@ jobs:
               particles = biome.get("attributes", {}).get("minecraft:visual/ambient_particles", [])
               assert particles and all(0 <= p["probability"] <= 1 for p in particles), f"Invalid ambient particles: {path}"
 
+          # Custom Nether biomes may reuse only placed features already present
+          # in the canonical nether_wastes graph. Other vanilla biome feature
+          # lists can introduce global placed-feature dependency cycles.
+          baseline_url = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/worldgen/biome/nether_wastes.json"
+          request = urllib.request.Request(baseline_url, headers={"User-Agent":"SoulCore-worldgen-validator"})
+          with urllib.request.urlopen(request, timeout=20) as response:
+              baseline = json.loads(response.read())
+          baseline_features = {f for step in baseline["features"] for f in step}
+          for path in nether_biomes:
+              biome = json.loads(path.read_text())
+              custom_vanilla = {f for step in biome["features"] for f in step if f.startswith("minecraft:")}
+              assert custom_vanilla <= baseline_features, (
+                  f"{path.stem} adds vanilla placed features outside nether_wastes baseline: "
+                  f"{sorted(custom_vanilla - baseline_features)}"
+              )
+
           # Validate vanilla placed-feature references against the 1.21.11
           # data repository through raw file URLs (no GitHub API rate-limit dependency).
           vanilla_refs = set()
@@ -256,7 +272,7 @@ jobs:
           print("Static datapack validation passed.")
           PY
           cd - >/dev/null
-          sed -i "s/^mod_version=.*/mod_version=0.6.9/" "$PROJECT_DIR/gradle.properties"
+          sed -i "s/^mod_version=.*/mod_version=0.6.10/" "$PROJECT_DIR/gradle.properties"
 
       - name: Build
         run: |
@@ -357,7 +373,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SoulCore-0.6.9-JAR
+          name: SoulCore-0.6.10-JAR
           path: |
             extracted/**/build/libs/*.jar
             !extracted/**/build/libs/*-sources.jar
