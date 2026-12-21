@@ -129,6 +129,18 @@ jobs:
               feature_signatures.add(json.dumps(biome.get("features", []), sort_keys=True))
           assert len(feature_signatures) == 36, f"Biome feature profiles are not all unique: {len(feature_signatures)}/36"
 
+          # Custom large crystal chambers must have both configured and placed
+          # feature definitions before any biome can reference them.
+          for feature in ("violet_cathedral", "fractured_geode", "nether_prism"):
+              assert (soul / "worldgen/configured_feature" / f"{feature}.json").exists(), feature
+              assert (soul / "worldgen/placed_feature" / f"{feature}.json").exists(), feature
+          for path in biomes:
+              biome = json.loads(path.read_text())
+              encoded = json.dumps(biome.get("features", []))
+              for feature in ("violet_cathedral", "fractured_geode", "nether_prism"):
+                  if f"soulcore:{feature}" in encoded:
+                      assert (soul / "worldgen/placed_feature" / f"{feature}.json").exists(), feature
+
           structure_sets = list((soul / "worldgen" / "structure_set").glob("*.json"))
           structures = list((soul / "worldgen" / "structure").glob("*.json"))
           assert len(structure_sets) == 6, f"Expected 6 structure sets, got {len(structure_sets)}"
@@ -162,7 +174,7 @@ jobs:
           print("Static datapack validation passed.")
           PY
           cd - >/dev/null
-          sed -i "s/^mod_version=.*/mod_version=0.5.0/" "$PROJECT_DIR/gradle.properties"
+          sed -i "s/^mod_version=.*/mod_version=0.6.0/" "$PROJECT_DIR/gradle.properties"
 
       - name: Build
         run: |
@@ -262,7 +274,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SoulCore-0.5.0-JAR
+          name: SoulCore-0.6.0-JAR
           path: |
             extracted/**/build/libs/*.jar
             !extracted/**/build/libs/*-sources.jar
