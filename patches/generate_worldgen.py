@@ -263,37 +263,74 @@ def make_vanilla_world_profiles():
     nether = json.loads(urllib.request.urlopen(BASE.format("nether"), timeout=30).read())
     nether["noise"]["min_y"] = 0
     nether["noise"]["height"] = 256
-    nether["noise"]["size_horizontal"] = 2
+    # Keep the vanilla Nether roof and floor, but sample terrain more finely.
+    nether["noise"]["size_horizontal"] = 1
+    nether["noise"]["size_vertical"] = 1
     nether["sea_level"] = 64
-    # Give each new Nether biome a layered palette instead of one flat surface.
-    # All blocks are vanilla; the biome identity comes from deliberate material blending.
+
+    # Add restrained multi-scale relief to the vanilla Nether density field.
+    # This changes actual terrain silhouettes (ridges, broken shelves and hollows),
+    # rather than only recolouring the surface. The vanilla density remains the base.
+    original_density = nether["noise_router"]["final_density"]
+    detail_noise = {
+      "type":"minecraft:noise",
+      "noise":"minecraft:nether_state_selector",
+      "xz_scale":0.035,
+      "y_scale":0.018
+    }
+    nether["noise_router"]["final_density"] = {
+      "type":"minecraft:add",
+      "argument1":original_density,
+      "argument2":{"type":"minecraft:mul","argument1":0.12,"argument2":detail_noise}
+    }
+
+    # Biome-specific floor and ceiling strata. The vanilla bedrock boundaries
+    # are kept first so no custom material can replace the Nether roof/floor.
     nether_palettes = {
-      "crimson_thickets": ["minecraft:crimson_nylium", "minecraft:netherrack", "minecraft:nether_wart_block"],
-      "obsidian_mountains": ["minecraft:basalt", "minecraft:blackstone", "minecraft:polished_blackstone"],
-      "ashen_sea": ["minecraft:soul_sand", "minecraft:soul_soil", "minecraft:gravel"],
-      "soul_forests": ["minecraft:warped_nylium", "minecraft:netherrack", "minecraft:warped_wart_block"],
-      "crystal_caverns": ["minecraft:amethyst_block", "minecraft:calcite", "minecraft:basalt"],
-      "forgotten_lands": ["minecraft:red_sand", "minecraft:red_terracotta", "minecraft:red_concrete"],
+      "crimson_thickets": (["minecraft:crimson_nylium", "minecraft:netherrack", "minecraft:nether_wart_block"],
+                           ["minecraft:nether_wart_block", "minecraft:netherrack", "minecraft:crimson_nylium"]),
+      "obsidian_mountains": (["minecraft:basalt", "minecraft:blackstone", "minecraft:polished_blackstone"],
+                            ["minecraft:polished_blackstone", "minecraft:basalt", "minecraft:blackstone"]),
+      "ashen_sea": (["minecraft:soul_sand", "minecraft:soul_soil", "minecraft:gravel"],
+                    ["minecraft:gravel", "minecraft:soul_soil", "minecraft:soul_sand"]),
+      "soul_forests": (["minecraft:warped_nylium", "minecraft:netherrack", "minecraft:warped_wart_block"],
+                       ["minecraft:warped_wart_block", "minecraft:netherrack", "minecraft:warped_nylium"]),
+      "crystal_caverns": (["minecraft:amethyst_block", "minecraft:calcite", "minecraft:basalt"],
+                          ["minecraft:basalt", "minecraft:calcite", "minecraft:amethyst_block"]),
+      "forgotten_lands": (["minecraft:red_sand", "minecraft:red_terracotta", "minecraft:red_concrete"],
+                          ["minecraft:red_concrete", "minecraft:red_terracotta", "minecraft:red_sand"]),
     }
     base_nether_rule = nether["surface_rule"]
+    base_sequence = base_nether_rule.get("sequence", [base_nether_rule])
+    def has_bedrock_rule(node):
+        if isinstance(node, dict):
+            if node.get("type") == "minecraft:block" and node.get("result_state", {}).get("Name") == "minecraft:bedrock":
+                return True
+            return any(has_bedrock_rule(value) for value in node.values())
+        if isinstance(node, list):
+            return any(has_bedrock_rule(value) for value in node)
+        return False
+    boundary_rules = [rule for rule in base_sequence if has_bedrock_rule(rule)]
+    remaining_rules = [rule for rule in base_sequence if not has_bedrock_rule(rule)]
     layered_rules = []
-    for biome_name, palette in nether_palettes.items():
+    for biome_name, (floor_palette, ceiling_palette) in nether_palettes.items():
         biome_id = f"soulcore:nether_{biome_name}"
-        for layer, block_name in enumerate(palette):
-            layered_rules.append({
-              "type":"minecraft:condition",
-              "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
-              "then_run":{
-                "type":"minecraft:condition",
-                "if_true":{"type":"minecraft:stone_depth","add_surface_depth":False,
-                           "offset":layer,"secondary_depth_range":0,"surface_type":"floor"},
-                "then_run":{"type":"minecraft:block","result_state":{"Name":block_name}}
-              }
-            })
-    if base_nether_rule.get("type") == "minecraft:sequence":
-        nether["surface_rule"] = {"type":"minecraft:sequence","sequence":layered_rules + base_nether_rule.get("sequence", [])}
-    else:
-        nether["surface_rule"] = {"type":"minecraft:sequence","sequence":layered_rules + [base_nether_rule]}
+        for surface_type, palette in (("floor", floor_palette), ("ceiling", ceiling_palette)):
+            for layer, block_name in enumerate(palette):
+                layered_rules.append({
+                  "type":"minecraft:condition",
+                  "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
+                  "then_run":{
+                    "type":"minecraft:condition",
+                    "if_true":{"type":"minecraft:stone_depth","add_surface_depth":False,
+                               "offset":layer,"secondary_depth_range":0,"surface_type":surface_type},
+                    "then_run":{"type":"minecraft:block","result_state":{"Name":block_name}}
+                  }
+                })
+    nether["surface_rule"] = {
+      "type":"minecraft:sequence",
+      "sequence":boundary_rules + layered_rules + remaining_rules
+    }
 
     # Lower climate-noise frequency so Nether biome regions become much larger
     # and remain vertically continuous from the floor toward the roof.
