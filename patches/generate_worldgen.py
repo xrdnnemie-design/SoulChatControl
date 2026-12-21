@@ -431,8 +431,7 @@ BIOME_FEATURES = {
 DETAIL_FEATURES = {
  "underend": {
   "ashen_wastes": {9:["minecraft:patch_dead_bush","minecraft:glow_lichen"]},
-  "crystal_mire": {2:["soulcore:violet_cathedral","soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode"],7:["minecraft:large_dripstone","minecraft:pointed_dripstone"],9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen"]},
-  "celestial_sky": {2:["soulcore:violet_cathedral"]},
+  "crystal_mire": {2:["soulcore:violet_cathedral","soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode"],7:["minecraft:large_dripstone","minecraft:pointed_dripstone"],9:["soulcore:crystal_spire_emerald","soulcore:crystal_spire_turquoise","soulcore:crystal_spire_blue","soulcore:crystal_spire_violet","soulcore:crystal_spire_rose","soulcore:crystal_spire_gold","minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen"]},
   "dead_stars": {7:["minecraft:sculk_vein"],9:["minecraft:glow_lichen"]},
   "echo_fields": {9:["minecraft:cave_vines","minecraft:spore_blossom"]},
   "obsidian_ridges": {2:["minecraft:basalt_pillar"],9:["minecraft:glow_lichen"]},
@@ -443,18 +442,16 @@ DETAIL_FEATURES = {
   "celestial_sky": {2:["minecraft:amethyst_geode"],9:["minecraft:glow_lichen"]}
  },
  "wormhole": {
-  "inverted_sky": {2:["soulcore:fractured_geode"]},
-  "glass_marsh": {2:["soulcore:fractured_geode"]},
   "rusted_meadows": {9:["minecraft:patch_tall_grass","minecraft:patch_dead_bush"]},
   "upside_down_forest": {9:["minecraft:red_mushroom_normal","minecraft:patch_large_fern"]},
-  "glass_marsh": {9:["minecraft:patch_waterlily","minecraft:patch_sugar_cane"]},
+  "glass_marsh": {2:["soulcore:fractured_geode"],9:["minecraft:patch_waterlily","minecraft:patch_sugar_cane"]},
   "hollow_highlands": {2:["minecraft:large_dripstone"],9:["minecraft:glow_lichen"]},
   "ashen_coast": {9:["minecraft:patch_dead_bush","minecraft:patch_tall_grass"]},
   "red_static": {9:["minecraft:patch_dead_bush","minecraft:patch_cactus_desert"]},
   "sunken_fields": {9:["minecraft:patch_waterlily","minecraft:patch_sugar_cane"]},
   "fractured_grove": {9:["minecraft:patch_large_fern","minecraft:patch_tall_grass"]},
   "silent_dunes": {9:["minecraft:patch_dead_bush","minecraft:patch_cactus_desert"]},
-  "inverted_sky": {9:["minecraft:glow_lichen","minecraft:brown_mushroom_old_growth"]}
+  "inverted_sky": {2:["soulcore:fractured_geode"],9:["minecraft:glow_lichen","minecraft:brown_mushroom_old_growth"]}
  },
  "iznanka": {
   "mirror_pines": {9:["minecraft:patch_large_fern","minecraft:patch_tall_grass"]},
@@ -464,17 +461,16 @@ DETAIL_FEATURES = {
   "bonewood": {9:["minecraft:patch_dead_bush","minecraft:patch_tall_grass"]},
   "blue_embers": {9:["minecraft:glow_lichen","minecraft:patch_dead_bush"]},
   "muted_orchard": {9:["minecraft:flower_meadow","minecraft:patch_tall_grass"]},
-  "withered_sea": {9:["minecraft:patch_waterlily","minecraft:kelp_cold"]},
+  "withered_sea": {9:["minecraft:kelp_cold"]},
   "far_echoes": {9:["minecraft:brown_mushroom_old_growth","minecraft:patch_large_fern"]},
   "floating_crown": {9:["minecraft:flower_meadow","minecraft:patch_tall_grass"]}
  },
  "nether": {
-  "crystal_caverns": {2:["soulcore:nether_prism"]},
+  "crystal_caverns": {2:["soulcore:nether_prism"],9:["soulcore:crystal_spire_emerald","soulcore:crystal_spire_turquoise","soulcore:crystal_spire_blue","soulcore:crystal_spire_violet","soulcore:crystal_spire_rose","soulcore:crystal_spire_gold"]},
   "crimson_thickets": {9:["minecraft:weeping_vines","minecraft:crimson_fungi"]},
   "obsidian_mountains": {2:["minecraft:basalt_pillar"],4:["minecraft:small_basalt_columns"]},
   "ashen_sea": {7:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
   "soul_forests": {9:["minecraft:twisting_vines","minecraft:warped_fungi"]},
-  "crystal_caverns": {2:["minecraft:amethyst_geode"],9:["minecraft:glow_lichen"]},
   "forgotten_lands": {9:["minecraft:patch_dead_bush","minecraft:patch_cactus_desert"]}
  }
 }
@@ -597,6 +593,59 @@ def make_soulcore_features():
                   "minecraft:tuff", "minecraft:emerald_block", 28, -54, 12, 0.9)
     crystal_geode("quartz_crystal_geode", "minecraft:calcite",
                   "minecraft:dripstone_block", "minecraft:quartz_block", 24, -42, 32, 1.0)
+
+    # SoulCore crystal spires: tall, tapered mineral pillars with a distinct
+    # colored core and translucent-looking crown. Six palettes share a shape
+    # language but never collapse into a single vanilla amethyst geode.
+    def crystal_spire(name, core, crown, base_height, height_rand_a, foliage_height,
+                      radius, chance, min_y, max_y, count):
+        configured = {
+          "type":"minecraft:tree",
+          "config":{
+            "decorators":[],
+            "dirt_provider":{"type":"minecraft:simple_state_provider","state":{"Name":"minecraft:mud"}},
+            "foliage_placer":{
+              "type":"minecraft:pine_foliage_placer",
+              "height":{"type":"minecraft:uniform","min_inclusive":foliage_height,
+                        "max_inclusive":foliage_height+1},
+              "offset":1,"radius":radius
+            },
+            "foliage_provider":{"type":"minecraft:simple_state_provider","state":{"Name":crown}},
+            "force_dirt":True,
+            "ignore_vines":True,
+            "minimum_size":{"type":"minecraft:two_layers_feature_size","limit":2,
+                            "lower_size":0,"upper_size":2},
+            "trunk_placer":{"type":"minecraft:straight_trunk_placer",
+                            "base_height":base_height,"height_rand_a":height_rand_a,
+                            "height_rand_b":0},
+            "trunk_provider":{"type":"minecraft:simple_state_provider","state":{"Name":core}}
+          }
+        }
+        write_json(ROOT / "worldgen/configured_feature" / f"{name}.json", configured)
+        write_json(ROOT / "worldgen/placed_feature" / f"{name}.json", {
+          "feature":f"soulcore:{name}",
+          "placement":[
+            {"type":"minecraft:rarity_filter","chance":chance},
+            {"type":"minecraft:count","count":{"type":"minecraft:uniform",
+                                                "min_inclusive":1,"max_inclusive":count}},
+            {"type":"minecraft:in_square"},
+            {"type":"minecraft:height_range","height":{"type":"minecraft:uniform",
+              "min_inclusive":{"absolute":min_y},"max_inclusive":{"absolute":max_y}}},
+            {"type":"minecraft:biome"}
+          ]
+        })
+
+    spire_palettes = [
+      ("emerald","minecraft:emerald_block","minecraft:lime_stained_glass",13,8,3,1,3,-56,24,2),
+      ("turquoise","minecraft:prismarine","minecraft:cyan_stained_glass",15,9,3,1,3,-56,24,2),
+      ("blue","minecraft:lapis_block","minecraft:light_blue_stained_glass",17,10,3,1,4,-56,24,2),
+      ("violet","minecraft:amethyst_block","minecraft:purple_stained_glass",19,10,4,1,4,-56,24,2),
+      ("rose","minecraft:pink_concrete","minecraft:pink_stained_glass",12,8,3,1,4,-56,24,2),
+      ("gold","minecraft:ochre_froglight","minecraft:yellow_stained_glass",16,9,3,1,5,-56,24,2)
+    ]
+    for color, core, crown, base_height, height_rand, foliage_height, radius, chance, min_y, max_y, count in spire_palettes:
+        crystal_spire(f"crystal_spire_{color}", core, crown, base_height,
+                      height_rand, foliage_height, radius, chance, min_y, max_y, count)
 
     # Surface grave markers are intentionally sparse and only place on solid
     # ground. They provide a recognizable cemetery trace without a copied build.
