@@ -99,11 +99,9 @@ public class SoulCore implements ModInitializer {
             }
             RegistryKey<World> current = world.getRegistryKey();
             RegistryKey<World> destination;
-            // The fall route is layered below the End: End -> The Other Side
-            // (Iznanka) -> UnderEnd -> Wormhole. Wormhole is the final layer.
+            // Falling below the End leads directly into UnderEnd.
+            // Wormhole remains the deeper layer; Iznanka is entered separately.
             if (current.equals(World.END)) {
-                destination = IZNANKA_KEY;
-            } else if (current.equals(IZNANKA_KEY)) {
                 destination = UNDEREND_KEY;
             } else if (current.equals(UNDEREND_KEY)) {
                 destination = WORMHOLE_KEY;
