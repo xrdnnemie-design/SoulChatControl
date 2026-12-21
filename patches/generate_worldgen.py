@@ -385,10 +385,10 @@ BIOME_FEATURES = {
   "violet_glass": {2:["minecraft:amethyst_geode"],9:["minecraft:glow_lichen","minecraft:spore_blossom"]},
   "dead_stars": {7:["minecraft:sculk_patch_deep_dark","minecraft:sculk_vein"],9:["soulcore:grave_markers_cracked"]},
   "echo_fields": {9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen","soulcore:grave_lights"]},
-  "obsidian_ridges": {2:["minecraft:basalt_pillar","minecraft:large_basalt_columns"],9:["soulcore:grave_markers"]},
+  "obsidian_ridges": {2:["minecraft:basalt_pillar"],4:["minecraft:large_basalt_columns"],9:["soulcore:grave_markers"]},
   "soul_mist": {9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen"]},
-  "black_ice": {2:["minecraft:ice_spike","minecraft:blue_ice"],9:["minecraft:ice_patch"]},
-  "shattered_crown": {2:["minecraft:amethyst_geode"],9:["minecraft:large_dripstone","minecraft:pointed_dripstone","soulcore:grave_markers_cracked"]},
+  "black_ice": {4:["minecraft:ice_spike","minecraft:ice_patch","minecraft:blue_ice"]},
+  "shattered_crown": {2:["minecraft:amethyst_geode","minecraft:large_dripstone"],7:["minecraft:pointed_dripstone"],9:["soulcore:grave_markers_cracked"]},
   "void_gardens": {9:["minecraft:rooted_azalea_tree","minecraft:spore_blossom","minecraft:cave_vines"]},
   "celestial_sky": {2:["minecraft:amethyst_geode"],9:["minecraft:glowstone_extra","minecraft:glow_lichen"]}
  },
@@ -397,7 +397,7 @@ BIOME_FEATURES = {
   "upside_down_forest": {9:["minecraft:weeping_vines","minecraft:twisting_vines","minecraft:dark_forest_vegetation"]},
   "glass_marsh": {1:["soulcore:acid_pools"],9:["minecraft:trees_mangrove","minecraft:seagrass_swamp","minecraft:glow_lichen"]},
   "hollow_highlands": {2:["minecraft:large_dripstone"],9:["minecraft:pointed_dripstone","minecraft:glow_lichen"]},
-  "ashen_coast": {2:["minecraft:iceberg_packed"],9:["minecraft:patch_dead_bush","minecraft:seagrass_normal"]},
+  "ashen_coast": {4:["minecraft:iceberg_packed"],9:["minecraft:patch_dead_bush","minecraft:seagrass_normal"]},
   "red_static": {1:["soulcore:acid_pools"],9:["minecraft:trees_badlands","minecraft:patch_cactus_badlands","minecraft:patch_dead_bush_badlands"]},
   "sunken_fields": {1:["soulcore:acid_pools"],9:["minecraft:seagrass_swamp","minecraft:kelp_warm","minecraft:seagrass_deep"]},
   "fractured_grove": {9:["minecraft:fallen_birch_tree","minecraft:trees_birch","minecraft:glow_lichen"]},
@@ -410,19 +410,19 @@ BIOME_FEATURES = {
   "night_bog": {9:["minecraft:trees_swamp","minecraft:patch_firefly_bush_swamp","minecraft:seagrass_swamp"]},
   "hanging_vales": {9:["minecraft:trees_windswept_forest","minecraft:glow_lichen","minecraft:spore_blossom"]},
   "bonewood": {9:["minecraft:trees_badlands","minecraft:patch_dead_bush_badlands","minecraft:fallen_birch_tree"]},
-  "blue_embers": {9:["minecraft:patch_soul_fire","minecraft:glowstone_extra","minecraft:blue_ice"]},
+  "blue_embers": {4:["minecraft:blue_ice"],7:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
   "muted_orchard": {9:["minecraft:trees_birch","minecraft:wildflowers_birch_forest","minecraft:fallen_birch_tree"]},
-  "withered_sea": {9:["minecraft:kelp_cold","minecraft:seagrass_deep","minecraft:iceberg_blue"]},
+  "withered_sea": {4:["minecraft:iceberg_blue"],9:["minecraft:kelp_cold","minecraft:seagrass_deep"]},
   "far_echoes": {9:["minecraft:dark_forest_vegetation","minecraft:spore_blossom","minecraft:cave_vines"]},
   "floating_crown": {9:["minecraft:trees_meadow","minecraft:flower_meadow","minecraft:forest_rock"]}
  },
  "nether": {
   "crimson_thickets": {9:["minecraft:crimson_forest_vegetation","minecraft:weeping_vines","minecraft:crimson_fungi"]},
-  "obsidian_mountains": {2:["minecraft:basalt_pillar","minecraft:large_basalt_columns","minecraft:small_basalt_columns"]},
-  "ashen_sea": {9:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
+  "obsidian_mountains": {2:["minecraft:basalt_pillar"],4:["minecraft:large_basalt_columns","minecraft:small_basalt_columns"]},
+  "ashen_sea": {7:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
   "soul_forests": {9:["minecraft:warped_forest_vegetation","minecraft:twisting_vines","minecraft:warped_fungi"]},
-  "crystal_caverns": {2:["minecraft:amethyst_geode","minecraft:basalt_pillar"],9:["minecraft:weeping_vines","minecraft:twisting_vines","minecraft:glowstone_extra"]},
-  "forgotten_lands": {9:["minecraft:patch_dead_bush_badlands","minecraft:patch_cactus_badlands","minecraft:glowstone"]}
+  "crystal_caverns": {2:["minecraft:amethyst_geode","minecraft:basalt_pillar"],7:["minecraft:glowstone_extra"],9:["minecraft:weeping_vines","minecraft:twisting_vines"]},
+  "forgotten_lands": {7:["minecraft:glowstone"],9:["minecraft:patch_dead_bush_badlands","minecraft:patch_cactus_badlands"]}
  }
 }
 
