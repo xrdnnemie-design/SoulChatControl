@@ -426,8 +426,61 @@ BIOME_FEATURES = {
  }
 }
 
+# Extra biome-specific detail layers. Kept intentionally sparse to avoid
+# turning every landscape into a dense carpet of unrelated decorations.
+DETAIL_FEATURES = {
+ "underend": {
+  "ashen_wastes": {9:["minecraft:patch_dead_bush","minecraft:glow_lichen"]},
+  "violet_glass": {9:["minecraft:spore_blossom","minecraft:cave_vines"]},
+  "dead_stars": {7:["minecraft:sculk_vein"],9:["minecraft:glow_lichen"]},
+  "echo_fields": {9:["minecraft:cave_vines","minecraft:spore_blossom"]},
+  "obsidian_ridges": {2:["minecraft:basalt_pillar"],9:["minecraft:glow_lichen"]},
+  "soul_mist": {9:["minecraft:spore_blossom","minecraft:glow_lichen"]},
+  "black_ice": {4:["minecraft:ice_patch"],9:["minecraft:glow_lichen"]},
+  "shattered_crown": {7:["minecraft:pointed_dripstone"],9:["minecraft:spore_blossom"]},
+  "void_gardens": {9:["minecraft:cave_vines","minecraft:glow_lichen"]},
+  "celestial_sky": {2:["minecraft:amethyst_geode"],9:["minecraft:glow_lichen"]}
+ },
+ "wormhole": {
+  "rusted_meadows": {9:["minecraft:patch_tall_grass","minecraft:patch_dead_bush"]},
+  "upside_down_forest": {9:["minecraft:huge_red_mushroom","minecraft:patch_large_fern"]},
+  "glass_marsh": {9:["minecraft:patch_waterlily","minecraft:patch_sugar_cane"]},
+  "hollow_highlands": {2:["minecraft:large_dripstone"],9:["minecraft:glow_lichen"]},
+  "ashen_coast": {9:["minecraft:patch_dead_bush","minecraft:patch_tall_grass"]},
+  "red_static": {9:["minecraft:patch_dead_bush","minecraft:patch_cactus_desert"]},
+  "sunken_fields": {9:["minecraft:patch_waterlily","minecraft:patch_sugar_cane"]},
+  "fractured_grove": {9:["minecraft:patch_large_fern","minecraft:patch_tall_grass"]},
+  "silent_dunes": {9:["minecraft:patch_dead_bush","minecraft:patch_cactus_desert"]},
+  "inverted_sky": {9:["minecraft:glow_lichen","minecraft:huge_brown_mushroom"]}
+ },
+ "iznanka": {
+  "mirror_pines": {9:["minecraft:patch_large_fern","minecraft:patch_tall_grass"]},
+  "pale_bloom": {9:["minecraft:flower_cherry","minecraft:flower_meadow"]},
+  "night_bog": {9:["minecraft:patch_waterlily","minecraft:patch_sugar_cane"]},
+  "hanging_vales": {9:["minecraft:patch_large_fern","minecraft:glow_lichen"]},
+  "bonewood": {9:["minecraft:patch_dead_bush","minecraft:patch_tall_grass"]},
+  "blue_embers": {9:["minecraft:glow_lichen","minecraft:patch_dead_bush"]},
+  "muted_orchard": {9:["minecraft:flower_meadow","minecraft:patch_tall_grass"]},
+  "withered_sea": {9:["minecraft:patch_waterlily","minecraft:kelp_cold"]},
+  "far_echoes": {9:["minecraft:huge_brown_mushroom","minecraft:patch_large_fern"]},
+  "floating_crown": {9:["minecraft:flower_meadow","minecraft:patch_tall_grass"]}
+ },
+ "nether": {
+  "crimson_thickets": {9:["minecraft:weeping_vines","minecraft:crimson_fungi"]},
+  "obsidian_mountains": {2:["minecraft:basalt_pillar"],4:["minecraft:small_basalt_columns"]},
+  "ashen_sea": {7:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
+  "soul_forests": {9:["minecraft:twisting_vines","minecraft:warped_fungi"]},
+  "crystal_caverns": {2:["minecraft:amethyst_geode"],9:["minecraft:glow_lichen"]},
+  "forgotten_lands": {9:["minecraft:patch_dead_bush","minecraft:patch_cactus_desert"]}
+ }
+}
+
 def add_biome_signature(dim, name, features):
     signature = BIOME_FEATURES.get(dim, {}).get(name, {})
+    detail = DETAIL_FEATURES.get(dim, {}).get(name, {})
+    signature = {step: list(values) for step, values in signature.items()}
+    for step, values in detail.items():
+        signature.setdefault(step, []).extend(values)
     for step, additions in signature.items():
         if step >= len(features):
             raise ValueError(f"{dim}_{name}: feature step {step} is out of range")
