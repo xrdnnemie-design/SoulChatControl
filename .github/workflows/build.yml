@@ -177,54 +177,90 @@ jobs:
           motd=SoulCore runtime validation
           EOF
 
-          mkfifo run/server.stdin
-          gradle runServer --no-daemon < run/server.stdin > runtime.log 2>&1 &
-          SERVER_PID=$!
-          exec 3>run/server.stdin
-          READY=0
-          for i in $(seq 1 150); do
-            if grep -q 'Done (' runtime.log; then
-              READY=1
-              break
-            fi
-            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
-              break
-            fi
-            sleep 2
-          done
+          python3 - <<'PY'
+          import re
+          import subprocess
+          import sys
+          import threading
+          import time
 
-          if [ "$READY" -eq 1 ]; then
-            printf 'execute in minecraft:the_nether run forceload add 0 0\n' >&3
-            printf 'execute in soulcore:underend run forceload add 0 0\n' >&3
-            printf 'execute in soulcore:wormhole run forceload add 0 0\n' >&3
-            printf 'execute in soulcore:iznanka run forceload add 0 0\n' >&3
-            sleep 20
-            printf 'stop\n' >&3
-            sleep 5
-            kill "$SERVER_PID" 2>/dev/null || true
-          fi
-          exec 3>&-
-          if [ "$READY" -ne 1 ]; then
-            kill "$SERVER_PID" 2>/dev/null || true
-          fi
-          wait "$SERVER_PID" 2>/dev/null || true
+          process = subprocess.Popen(
+              ["gradle", "runServer", "--no-daemon"],
+              stdin=subprocess.PIPE,
+              stdout=subprocess.PIPE,
+              stderr=subprocess.STDOUT,
+              text=True,
+              bufsize=1,
+          )
+          output = []
+          ready = threading.Event()
 
-          cat runtime.log
-          if [ "$READY" -ne 1 ]; then
-            echo "Minecraft server did not finish loading the world."
-            exit 1
-          fi
-          if grep -Eiq 'Feature order cycle|Failed to parse|Couldn.t parse|Errors in currently selected datapacks|Failed to load registries|Exception generating new chunk|Exception ticking world' runtime.log; then
-            echo "Minecraft reported a datapack or worldgen loading error."
-            exit 1
-          fi
-          echo "Minecraft runtime world-load and dimension chunk-generation test passed."
+          def read_output():
+              for line in process.stdout:
+                  output.append(line)
+                  sys.stdout.write(line)
+                  sys.stdout.flush()
+                  if "Done (" in line:
+                      ready.set()
+
+          reader = threading.Thread(target=read_output, daemon=True)
+          reader.start()
+
+          deadline = time.time() + 240
+          while not ready.is_set() and process.poll() is None and time.time() < deadline:
+              time.sleep(1)
+
+          if not ready.is_set():
+              process.terminate()
+              try:
+                  process.wait(timeout=15)
+              except subprocess.TimeoutExpired:
+                  process.kill()
+              reader.join(timeout=5)
+              raise SystemExit("Minecraft server failed to load the world.")
+
+          commands = [
+              "execute in minecraft:the_nether run forceload add 0 0",
+              "execute in soulcore:underend run forceload add 0 0",
+              "execute in soulcore:wormhole run forceload add 0 0",
+              "execute in soulcore:iznanka run forceload add 0 0",
+          ]
+          for command in commands:
+              process.stdin.write(command + "\\n")
+              process.stdin.flush()
+
+          time.sleep(20)
+          process.stdin.write("stop\\n")
+          process.stdin.flush()
+          try:
+              process.wait(timeout=30)
+          except subprocess.TimeoutExpired:
+              process.terminate()
+              try:
+                  process.wait(timeout=10)
+              except subprocess.TimeoutExpired:
+                  process.kill()
+                  process.wait()
+
+          reader.join(timeout=5)
+          log = "".join(output)
+          failures = (
+              r"Feature order cycle|Failed to parse|Couldn.t parse|"
+              r"Errors in currently selected datapacks|Failed to load registries|"
+              r"Exception generating new chunk|Exception ticking world"
+          )
+          if re.search(failures, log, re.IGNORECASE):
+              raise SystemExit("Minecraft reported a datapack or worldgen error.")
+          print("Minecraft world load and dimension chunk-generation test passed.")
+          PY
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: SoulCore-0.4.0-JAR
-          path: extracted/**/build/libs/*.jar
+          path: |
+            extracted/**/build/libs/*.jar
+            !extracted/**/build/libs/*-sources.jar
           if-no-files-found: error
 
 # Rebuild with the expanded Nether biome datapack.
