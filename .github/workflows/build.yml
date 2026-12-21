@@ -123,6 +123,11 @@ jobs:
               assert "carvers" in biome and "spawners" in biome, f"Incomplete biome: {path}"
               particles = biome.get("attributes", {}).get("minecraft:visual/ambient_particles", [])
               assert particles and all(0 <= p["probability"] <= 1 for p in particles), f"Invalid ambient particles: {path}"
+          feature_signatures = set()
+          for path in biomes:
+              biome = json.loads(path.read_text())
+              feature_signatures.add(json.dumps(biome.get("features", []), sort_keys=True))
+          assert len(feature_signatures) == 36, f"Biome feature profiles are not all unique: {len(feature_signatures)}/36"
 
           structure_sets = list((soul / "worldgen" / "structure_set").glob("*.json"))
           structures = list((soul / "worldgen" / "structure").glob("*.json"))
