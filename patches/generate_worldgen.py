@@ -431,6 +431,8 @@ BIOME_FEATURES = {
 DETAIL_FEATURES = {
  "underend": {
   "ashen_wastes": {9:["minecraft:patch_dead_bush","minecraft:glow_lichen"]},
+  "violet_glass": {2:["soulcore:violet_cathedral"]},
+  "celestial_sky": {2:["soulcore:violet_cathedral"]},
   "violet_glass": {9:["minecraft:spore_blossom","minecraft:cave_vines"]},
   "dead_stars": {7:["minecraft:sculk_vein"],9:["minecraft:glow_lichen"]},
   "echo_fields": {9:["minecraft:cave_vines","minecraft:spore_blossom"]},
@@ -442,6 +444,8 @@ DETAIL_FEATURES = {
   "celestial_sky": {2:["minecraft:amethyst_geode"],9:["minecraft:glow_lichen"]}
  },
  "wormhole": {
+  "inverted_sky": {2:["soulcore:fractured_geode"]},
+  "glass_marsh": {2:["soulcore:fractured_geode"]},
   "rusted_meadows": {9:["minecraft:patch_tall_grass","minecraft:patch_dead_bush"]},
   "upside_down_forest": {9:["minecraft:red_mushroom_normal","minecraft:patch_large_fern"]},
   "glass_marsh": {9:["minecraft:patch_waterlily","minecraft:patch_sugar_cane"]},
@@ -466,6 +470,7 @@ DETAIL_FEATURES = {
   "floating_crown": {9:["minecraft:flower_meadow","minecraft:patch_tall_grass"]}
  },
  "nether": {
+  "crystal_caverns": {2:["soulcore:nether_prism"]},
   "crimson_thickets": {9:["minecraft:weeping_vines","minecraft:crimson_fungi"]},
   "obsidian_mountains": {2:["minecraft:basalt_pillar"],4:["minecraft:small_basalt_columns"]},
   "ashen_sea": {7:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
@@ -488,6 +493,54 @@ def add_biome_signature(dim, name, features):
     return features
 
 def make_soulcore_features():
+    # Large, irregular crystal chambers create memorable underground landmarks.
+    # The base schema is copied from the 1.21.11 vanilla geode feature.
+    with urllib.request.urlopen(
+        "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/worldgen/configured_feature/amethyst_geode.json",
+        timeout=30
+    ) as response:
+        geode_template = json.loads(response.read())
+
+    def crystal_geode(name, outer, middle, inner, chance, min_y, max_y, scale):
+        geode = json.loads(json.dumps(geode_template))
+        blocks = geode["config"]["blocks"]
+        blocks["outer_layer_provider"]["state"]["Name"] = outer
+        blocks["middle_layer_provider"]["state"]["Name"] = middle
+        blocks["inner_layer_provider"]["state"]["Name"] = inner
+        blocks["alternate_inner_layer_provider"]["state"]["Name"] = inner
+        cfg = geode["config"]
+        cfg["layers"] = {"filling":1.8,"inner_layer":2.5*scale,
+                         "middle_layer":3.8*scale,"outer_layer":5.2*scale}
+        cfg["outer_wall_distance"] = {"type":"minecraft:uniform",
+                                      "min_inclusive":5,"max_inclusive":8}
+        cfg["distribution_points"] = {"type":"minecraft:uniform",
+                                      "min_inclusive":3,"max_inclusive":5}
+        cfg["max_gen_offset"] = 20
+        cfg["min_gen_offset"] = -20
+        cfg["noise_multiplier"] = 0.075
+        cfg["crack"]["base_crack_size"] = 2.8
+        write_json(ROOT / "worldgen/configured_feature" / f"{name}.json", geode)
+        write_json(ROOT / "worldgen/placed_feature" / f"{name}.json", {
+          "feature":f"soulcore:{name}",
+          "placement":[
+            {"type":"minecraft:rarity_filter","chance":chance},
+            {"type":"minecraft:in_square"},
+            {"type":"minecraft:height_range","height":{
+              "type":"minecraft:uniform",
+              "min_inclusive":{"absolute":min_y},
+              "max_inclusive":{"absolute":max_y}
+            }},
+            {"type":"minecraft:biome"}
+          ]
+        })
+
+    crystal_geode("violet_cathedral", "minecraft:deepslate",
+                  "minecraft:calcite", "minecraft:amethyst_block", 32, -48, 48, 1.15)
+    crystal_geode("fractured_geode", "minecraft:tuff",
+                  "minecraft:crying_obsidian", "minecraft:amethyst_block", 36, -32, 96, 1.0)
+    crystal_geode("nether_prism", "minecraft:blackstone",
+                  "minecraft:quartz_block", "minecraft:amethyst_block", 42, 8, 210, 1.2)
+
     # Surface grave markers are intentionally sparse and only place on solid
     # ground. They provide a recognizable cemetery trace without a copied build.
     supports = ["minecraft:stone", "minecraft:deepslate", "minecraft:tuff",
