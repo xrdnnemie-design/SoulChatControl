@@ -417,8 +417,12 @@ BIOME_FEATURES = {
   "floating_crown": {9:["minecraft:trees_meadow","minecraft:flower_meadow","minecraft:forest_rock"]}
  },
  "nether": {
-  # Keep vanilla Nether placed-feature graphs untouched. Custom decoration is
-  # supplied only by SoulCore-owned placed features to avoid global order cycles.
+  "crimson_thickets": {2:["soulcore:nether_crimson_core"]},
+  "obsidian_mountains": {2:["soulcore:nether_obsidian_core"]},
+  "ashen_sea": {2:["soulcore:nether_ashen_core"]},
+  "soul_forests": {2:["soulcore:nether_soul_core"]},
+  "crystal_caverns": {2:["soulcore:nether_prism"]},
+  "forgotten_lands": {2:["soulcore:nether_forgotten_core"]}
  }
 }
 
@@ -571,6 +575,20 @@ def make_soulcore_features():
                   "minecraft:crying_obsidian", "minecraft:amethyst_block", 36, -32, 96, 1.0)
     crystal_geode("nether_prism", "minecraft:blackstone",
                   "minecraft:quartz_block", "minecraft:amethyst_block", 42, 8, 210, 1.2)
+
+    # Each Nether region receives its own SoulCore-owned geode landmark.
+    # These unique placed-feature IDs avoid importing conflicting vanilla
+    # biome feature orders while keeping every biome visually distinct.
+    crystal_geode("nether_crimson_core", "minecraft:netherrack",
+                  "minecraft:crimson_nylium", "minecraft:shroomlight", 44, 8, 210, 1.0)
+    crystal_geode("nether_obsidian_core", "minecraft:basalt",
+                  "minecraft:blackstone", "minecraft:crying_obsidian", 42, 8, 210, 1.1)
+    crystal_geode("nether_ashen_core", "minecraft:soul_sand",
+                  "minecraft:soul_soil", "minecraft:bone_block", 46, 8, 210, 1.0)
+    crystal_geode("nether_soul_core", "minecraft:warped_nylium",
+                  "minecraft:warped_wart_block", "minecraft:shroomlight", 44, 8, 210, 1.0)
+    crystal_geode("nether_forgotten_core", "minecraft:red_sandstone",
+                  "minecraft:red_terracotta", "minecraft:gold_block", 48, 8, 210, 1.0)
     # Crystal Mire: muddy cavern floors with several mineral families embedded
     # in broad, irregular geode chambers. These are deliberately rare landmarks.
     crystal_geode("mire_crystal_geode", "minecraft:mud",
