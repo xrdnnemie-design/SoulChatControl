@@ -164,7 +164,7 @@ jobs:
           cd "$PROJECT_DIR"
           gradle build --no-daemon
 
-      - name: Runtime datapack smoke test
+      - name: Runtime datapack and chunk-generation test
         run: |
           cd "$PROJECT_DIR"
           mkdir -p run
@@ -177,8 +177,10 @@ jobs:
           motd=SoulCore runtime validation
           EOF
 
-          gradle runServer --no-daemon > runtime.log 2>&1 &
+          mkfifo run/server.stdin
+          gradle runServer --no-daemon < run/server.stdin > runtime.log 2>&1 &
           SERVER_PID=$!
+          exec 3>run/server.stdin
           READY=0
           for i in $(seq 1 150); do
             if grep -q 'Done (' runtime.log; then
@@ -191,19 +193,30 @@ jobs:
             sleep 2
           done
 
-          cat runtime.log
-          kill "$SERVER_PID" 2>/dev/null || true
+          if [ "$READY" -eq 1 ]; then
+            printf 'execute in minecraft:the_nether run forceload add 0 0\n' >&3
+            printf 'execute in soulcore:underend run forceload add 0 0\n' >&3
+            printf 'execute in soulcore:wormhole run forceload add 0 0\n' >&3
+            printf 'execute in soulcore:iznanka run forceload add 0 0\n' >&3
+            sleep 20
+            printf 'stop\n' >&3
+          fi
+          exec 3>&-
+          if [ "$READY" -ne 1 ]; then
+            kill "$SERVER_PID" 2>/dev/null || true
+          fi
           wait "$SERVER_PID" 2>/dev/null || true
 
+          cat runtime.log
           if [ "$READY" -ne 1 ]; then
             echo "Minecraft server did not finish loading the world."
             exit 1
           fi
-          if grep -Eiq 'Feature order cycle|Failed to parse|Couldn.t parse|Errors in currently selected datapacks|Failed to load registries' runtime.log; then
+          if grep -Eiq 'Feature order cycle|Failed to parse|Couldn.t parse|Errors in currently selected datapacks|Failed to load registries|Exception generating new chunk|Exception ticking world' runtime.log; then
             echo "Minecraft reported a datapack or worldgen loading error."
             exit 1
           fi
-          echo "Minecraft runtime world-load smoke test passed."
+          echo "Minecraft runtime world-load and dimension chunk-generation test passed."
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
