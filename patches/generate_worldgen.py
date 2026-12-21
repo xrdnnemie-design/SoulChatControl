@@ -819,7 +819,7 @@ def make_structures(dim, rows):
        "overgrown":False,"placement":"underground","replace_with_blackstone":False,
        "vines":False,"weight":0.45}
     ]
-    if dim != "underend":
+    if dim not in ("underend", "wormhole"):
         portal_setups.insert(0, {
           "air_pocket_probability":0.65,"can_be_cold":True,"mossiness":0.35,
           "overgrown":True,"placement":"on_land_surface","replace_with_blackstone":False,
