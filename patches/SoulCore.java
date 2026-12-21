@@ -97,67 +97,10 @@ public class SoulCore implements ModInitializer {
                     && !Boolean.TRUE.equals(world.getGameRules().getValue(GameRules.REDUCED_DEBUG_INFO))) {
                 world.getGameRules().setValue(GameRules.REDUCED_DEBUG_INFO, true, world.getServer());
             }
-            RegistryKey<World> current = world.getRegistryKey();
-            RegistryKey<World> destination;
-            // Falling below the End leads directly into UnderEnd.
-            // Wormhole remains the deeper layer; Iznanka is entered separately.
-            if (current.equals(World.END)) {
-                destination = UNDEREND_KEY;
-            } else if (current.equals(UNDEREND_KEY)) {
-                destination = WORMHOLE_KEY;
-            } else {
-                return;
-            }
-
-            ServerWorld target = world.getServer().getWorld(destination);
-            if (target == null) return;
-            for (ServerPlayerEntity player : List.copyOf(world.getPlayers())) {
-                if (player.getY() < -20.0) {
-                    BlockPos origin = BlockPos.ofFloored(player.getX(), 0, player.getZ());
-                    if (destination.equals(UNDEREND_KEY)) {
-                        // Keep the exact horizontal position and continue the fall above
-                        // the terrain generated at those coordinates.
-                        double x = player.getX();
-                        double z = player.getZ();
-                        double y = findUnderEndFallHeight(target, origin.getX(), origin.getZ());
-                        var velocity = player.getVelocity();
-                        double fallDistance = player.fallDistance;
-                        player.teleport(target, x, y, z, Set.of(),
-                                player.getYaw(), player.getPitch(), false);
-                        player.setVelocity(velocity);
-                        player.fallDistance = fallDistance;
-                        player.setOnGround(false);
-                    } else {
-                        // Enter the Wormhole at the same horizontal coordinates,
-                        // with a long uninterrupted fall from near the upper build limit.
-                        int maxY = target.getBottomY() + target.getHeight() - 4;
-                        int surfaceY = target.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
-                                origin.getX(), origin.getZ());
-                        int y = Math.min(maxY, Math.max(surfaceY + 96, maxY - 8));
-                        BlockPos start = new BlockPos(origin.getX(), y, origin.getZ());
-                        if (target.getBlockState(start).isAir()
-                                && target.getBlockState(start.up()).isAir()
-                                && target.getBlockState(start).getFluidState().isEmpty()) {
-                            var velocity = player.getVelocity();
-                            double fallDistance = player.fallDistance;
-                            player.teleport(target, player.getX(), y, player.getZ(), Set.of(),
-                                    player.getYaw(), player.getPitch(), false);
-                            player.setVelocity(velocity);
-                            player.fallDistance = fallDistance;
-                            player.setOnGround(false);
-                        } else {
-                            BlockPos fallback = findFallStart(target, origin);
-                            if (fallback == null) fallback = findSafeSurface(target, origin);
-                            if (fallback != null) {
-                                player.teleport(target, fallback.getX() + 0.5, fallback.getY(),
-                                        fallback.getZ() + 0.5, Set.of(),
-                                        player.getYaw(), player.getPitch(), false);
-                            }
-                        }
-                    }
-                }
-            }
         });
+
+        // Run before entity ticks so the player is transferred before vanilla void damage.
+        ServerTickEvents.START_WORLD_TICK.register(SoulCore::handleVoidTransitions);
 
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             if (!"underend".equals(SETTINGS.spawnModes.get(newPlayer.getUuidAsString()))) return;
@@ -324,6 +267,45 @@ public class SoulCore implements ModInitializer {
                     .then(literal("underend").executes(ctx -> setSpawnMode(ctx.getSource(), "underend")))
                     .then(literal("normal").executes(ctx -> setSpawnMode(ctx.getSource(), "normal"))));
         });
+    }
+
+    private static void handleVoidTransitions(ServerWorld world) {
+        RegistryKey<World> current = world.getRegistryKey();
+        RegistryKey<World> destination;
+        if (current.equals(World.END)) {
+            destination = UNDEREND_KEY;
+        } else if (current.equals(UNDEREND_KEY)) {
+            destination = WORMHOLE_KEY;
+        } else {
+            return;
+        }
+
+        ServerWorld target = world.getServer().getWorld(destination);
+        if (target == null) return;
+
+        // Vanilla starts void damage below bottomY - 64. Trigger four blocks
+        // earlier, at the start of the world tick, so no void damage is applied.
+        double transitionY = world.getBottomY() - 60.0;
+        for (ServerPlayerEntity player : List.copyOf(world.getPlayers())) {
+            if (player.getY() > transitionY) continue;
+
+            double x = player.getX();
+            double z = player.getZ();
+            // Spawn well above the destination's build ceiling. This keeps the
+            // new landscape outside the initial view, then lets it appear as
+            // the player falls for several seconds.
+            int buildTop = target.getBottomY() + target.getHeight();
+            int extraFallHeight = destination.equals(UNDEREND_KEY) ? 256 : 320;
+            double y = buildTop + extraFallHeight;
+
+            var velocity = player.getVelocity();
+            double fallDistance = player.fallDistance;
+            player.teleport(target, x, y, z, Set.of(),
+                    player.getYaw(), player.getPitch(), false);
+            player.setVelocity(velocity);
+            player.fallDistance = fallDistance;
+            player.setOnGround(false);
+        }
     }
 
     private static int teleportToBiome(ServerCommandSource source, RegistryKey<World> dimensionKey,
