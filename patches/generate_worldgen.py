@@ -794,6 +794,18 @@ def make_biome(dim, row):
         raise ValueError(f"{dim}: vanilla biome {source_name} has {len(features)} feature steps (expected at most 11)")
     features = list(features) + [[] for _ in range(11 - len(features))]
     features = add_biome_signature(dim, name, features)
+    # UnderEnd is a void-island dimension, not a flooded cave network.
+    # Lush-cave baseline springs/lakes create thousands of scheduled fluid
+    # updates across the generated test region and can stall the server.
+    # Aquifers are already disabled in its noise settings; also remove every
+    # inherited fluid-source placed feature so the dimension stays dry.
+    if dim == "underend":
+      fluid_sources = ("spring", "lake_water", "lake_lava", "water_spring", "lava_spring")
+      features = [
+        [feature for feature in step
+         if not (feature.startswith("minecraft:") and any(token in feature for token in fluid_sources))]
+        for step in features
+      ]
     return {
       "has_precipitation": template.get("has_precipitation", False),
       "temperature": template.get("temperature", 0.5),
