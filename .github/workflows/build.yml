@@ -94,6 +94,7 @@ jobs:
           cp patches/SoulCore.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/SoulCore.java"
           cp patches/PlayerListS2CPacketMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/PlayerListS2CPacketMixin.java"
           cp patches/EntityFlagAccessor.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/EntityFlagAccessor.java"
+          cp patches/FlightRestrictionMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/FlightRestrictionMixin.java"
           python3 - <<'PY'
           import json
           import os
@@ -111,7 +112,7 @@ jobs:
               "minVersion": "0.8",
               "package": "ru.soulsmp.soulcore.mixin",
               "compatibilityLevel": "JAVA_21",
-              "mixins": ["PlayerListS2CPacketMixin", "EntityFlagAccessor"],
+              "mixins": ["PlayerListS2CPacketMixin", "EntityFlagAccessor", "FlightRestrictionMixin"],
               "injectors": {"defaultRequire": 1}
           }
           (resources / config_name).write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
@@ -178,6 +179,7 @@ jobs:
           tab_mixin = json.loads((Path("src/main/resources") / "soulcore-tab.mixins.json").read_text(encoding="utf-8"))
           assert "PlayerListS2CPacketMixin" in tab_mixin.get("mixins", []), "TAB prefix mixin class missing"
           assert "EntityFlagAccessor" in tab_mixin.get("mixins", []), "Wormhole gliding accessor mixin missing"
+          assert "FlightRestrictionMixin" in tab_mixin.get("mixins", []), "Wormhole flight packet guard mixin missing"
           for path in root.rglob("*.json"):
               try:
                   json.loads(path.read_text(encoding="utf-8"))
