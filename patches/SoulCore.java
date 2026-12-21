@@ -302,12 +302,14 @@ public class SoulCore implements ModInitializer {
 
             double x = player.getX();
             double z = player.getZ();
-            // Spawn well above the destination's build ceiling. This keeps the
-            // new landscape outside the initial view, then lets it appear as
-            // the player falls for several seconds.
+            // Keep the transition spawn INSIDE the destination dimension.
+            // Spawning above buildTop can be clamped by vanilla and place players
+            // on an unrelated dimension roof. Start above the local terrain instead.
             int buildTop = target.getBottomY() + target.getHeight();
-            int extraFallHeight = destination.equals(UNDEREND_KEY) ? 256 : 320;
-            double y = buildTop + extraFallHeight;
+            int surfaceY = target.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
+                    BlockPos.ofFloored(x, 0, z).getX(), BlockPos.ofFloored(x, 0, z).getZ());
+            double y = Math.min(buildTop - 4, Math.max(target.getBottomY() + 32, surfaceY + 96));
+            if (y <= surfaceY + 2) y = Math.min(buildTop - 2, surfaceY + 4);
 
             var velocity = player.getVelocity();
             double fallDistance = player.fallDistance;
