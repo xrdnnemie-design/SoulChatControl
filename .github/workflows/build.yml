@@ -92,9 +92,26 @@ jobs:
           cp patches/SoulCore.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/SoulCore.java"
           cp patches/generate_worldgen.py "$PROJECT_DIR/generate_worldgen.py"
           cd "$PROJECT_DIR"
+          python3 - <<'PY'
+          import ast
+          from pathlib import Path
+
+          source = Path("generate_worldgen.py").read_text(encoding="utf-8")
+          tree = ast.parse(source)
+          for node in ast.walk(tree):
+              if isinstance(node, ast.Dict):
+                  seen = set()
+                  for key in node.keys:
+                      if isinstance(key, ast.Constant) and isinstance(key.value, (str, int, float)):
+                          if key.value in seen:
+                              raise SystemExit(f"Duplicate dictionary key {key.value!r} at line {key.lineno}")
+                          seen.add(key.value)
+          print("Worldgen source has no duplicate literal dictionary keys.")
+          PY
           python3 generate_worldgen.py
           python3 - <<'PY'
           import json
+          import urllib.request
           from pathlib import Path
 
           root = Path("src/main/resources/data")
@@ -123,6 +140,22 @@ jobs:
               assert "carvers" in biome and "spawners" in biome, f"Incomplete biome: {path}"
               particles = biome.get("attributes", {}).get("minecraft:visual/ambient_particles", [])
               assert particles and all(0 <= p["probability"] <= 1 for p in particles), f"Invalid ambient particles: {path}"
+
+          # Validate every referenced vanilla placed feature against the actual
+          # 1.21.11 registry data instead of trusting guessed resource IDs.
+          registry_url = "https://api.github.com/repos/misode/mcmeta/contents/data/minecraft/worldgen/placed_feature?ref=1.21.11-data"
+          request = urllib.request.Request(registry_url, headers={"User-Agent":"SoulCore-worldgen-validator"})
+          registry = json.loads(urllib.request.urlopen(request, timeout=30).read())
+          vanilla_placed = {f"minecraft:{Path(item['name']).stem}" for item in registry}
+          for path in biomes:
+              biome = json.loads(path.read_text())
+              for step in biome.get("features", []):
+                  for feature in step:
+                      if feature.startswith("minecraft:"):
+                          assert feature in vanilla_placed, f"Unknown 1.21.11 placed feature {feature} in {path}"
+                      elif feature.startswith("soulcore:"):
+                          custom = feature.split(":",1)[1]
+                          assert (soul / "worldgen" / "placed_feature" / f"{custom}.json").exists(), f"Missing custom placed feature {feature} in {path}"
           feature_signatures = set()
           for path in biomes:
               biome = json.loads(path.read_text())
