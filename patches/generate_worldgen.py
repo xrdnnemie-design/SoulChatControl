@@ -243,6 +243,11 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     if base_rule.get("type") == "minecraft:sequence":
         base_sequence = base_rule.get("sequence", [])
         boundary_rules = [rule for rule in base_sequence if contains_bedrock(rule)]
+        # UnderEnd must remain open above: remove only the vanilla roof rule,
+        # while preserving the bottom bedrock boundary for dimension safety.
+        if dim == "underend":
+            boundary_rules = [rule for rule in boundary_rules
+                              if "minecraft:bedrock_roof" not in json.dumps(rule)]
         remaining_rules = [rule for rule in base_sequence if not contains_bedrock(rule)]
         rules = boundary_rules + rules + remaining_rules
     else:
@@ -385,7 +390,7 @@ def hex_color(value):
 # 1 lakes, 2 local modifications, 7 underground decoration, 9 vegetation.
 BIOME_FEATURES = {
  "underend": {
-  "ashen_wastes": {9:["minecraft:patch_dead_bush","minecraft:brown_mushroom_old_growth","soulcore:grave_markers"]},
+  "ashen_wastes": {9:["minecraft:patch_dead_bush","soulcore:grave_markers"]},
   "crystal_mire": {2:["minecraft:amethyst_geode","soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode"],7:["minecraft:pointed_dripstone","minecraft:large_dripstone"],9:["minecraft:glow_lichen","minecraft:spore_blossom","minecraft:cave_vines"]},
   "dead_stars": {7:["minecraft:sculk_patch_deep_dark","minecraft:sculk_vein"],9:["soulcore:grave_markers_cracked"]},
   "echo_fields": {9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen","soulcore:grave_lights"]},
@@ -401,7 +406,7 @@ BIOME_FEATURES = {
   "upside_down_forest": {9:["minecraft:weeping_vines","minecraft:twisting_vines","minecraft:dark_forest_vegetation"]},
   "glass_marsh": {1:["soulcore:acid_pools"],9:["minecraft:trees_mangrove","minecraft:seagrass_swamp","minecraft:glow_lichen"]},
   "hollow_highlands": {2:["minecraft:large_dripstone"],9:["minecraft:pointed_dripstone","minecraft:glow_lichen"]},
-  "ashen_coast": {4:["minecraft:iceberg_packed"],9:["minecraft:patch_dead_bush","minecraft:seagrass_normal"]},
+  "ashen_coast": {9:["minecraft:patch_dead_bush","minecraft:seagrass_normal"]},
   "red_static": {1:["soulcore:acid_pools"],9:["minecraft:patch_cactus_desert","minecraft:trees_badlands","minecraft:patch_dead_bush_badlands"]},
   "sunken_fields": {1:["soulcore:acid_pools"],9:["minecraft:seagrass_swamp","minecraft:kelp_warm","minecraft:seagrass_deep"]},
   "fractured_grove": {9:["minecraft:fallen_birch_tree","minecraft:trees_birch","minecraft:glow_lichen"]},
@@ -447,7 +452,7 @@ DETAIL_FEATURES = {
  },
  "wormhole": {
   "rusted_meadows": {9:["minecraft:patch_dead_bush","minecraft:patch_tall_grass"]},
-  "upside_down_forest": {9:["minecraft:red_mushroom_normal","minecraft:patch_large_fern"]},
+  "upside_down_forest": {9:["minecraft:patch_large_fern","minecraft:glow_lichen"]},
   "glass_marsh": {2:["soulcore:fractured_geode"],9:["minecraft:patch_waterlily","minecraft:patch_sugar_cane"]},
   "hollow_highlands": {2:["minecraft:large_dripstone"],9:["minecraft:glow_lichen"]},
   "ashen_coast": {9:["minecraft:patch_dead_bush","minecraft:patch_tall_grass"]},
@@ -455,7 +460,7 @@ DETAIL_FEATURES = {
   "sunken_fields": {9:["minecraft:patch_waterlily","minecraft:patch_sugar_cane"]},
   "fractured_grove": {9:["minecraft:patch_large_fern","minecraft:patch_tall_grass"]},
   "silent_dunes": {9:["minecraft:patch_dead_bush","minecraft:patch_cactus_desert"]},
-  "inverted_sky": {2:["soulcore:fractured_geode"],9:["minecraft:glow_lichen","minecraft:brown_mushroom_old_growth"]}
+  "inverted_sky": {2:["soulcore:fractured_geode"],9:["minecraft:glow_lichen","minecraft:chorus_plant"]}
  },
  "iznanka": {
   "mirror_pines": {9:["minecraft:patch_large_fern","minecraft:patch_tall_grass"]},
@@ -494,7 +499,7 @@ BIOME_ACCENTS = {
   "upside_down_forest": {9:["minecraft:weeping_vines","minecraft:twisting_vines","minecraft:dark_forest_vegetation"]},
   "glass_marsh": {1:["soulcore:acid_pools"],9:["minecraft:seagrass_swamp","minecraft:glow_lichen"]},
   "hollow_highlands": {2:["minecraft:large_dripstone"],9:["minecraft:pointed_dripstone"]},
-  "ashen_coast": {4:["minecraft:iceberg_packed"],9:["minecraft:patch_dead_bush"]},
+  "ashen_coast": {9:["minecraft:patch_dead_bush"]},
   "red_static": {1:["soulcore:acid_pools"],9:["minecraft:trees_badlands","minecraft:patch_cactus_desert"]},
   "sunken_fields": {1:["soulcore:acid_pools"],9:["minecraft:kelp_warm","minecraft:seagrass_deep"]},
   "fractured_grove": {9:["minecraft:fallen_birch_tree","minecraft:trees_birch"]},
@@ -819,7 +824,9 @@ def make_structures(dim, rows):
        "overgrown":False,"placement":"underground","replace_with_blackstone":False,
        "vines":False,"weight":0.45}
     ]
-    if dim not in ("underend", "wormhole"):
+    if dim != "underend":
+        # Wormhole rift ruins belong on the exposed landscape; only UnderEnd
+        # keeps its rifts buried to avoid clipping near its upper boundary.
         portal_setups.insert(0, {
           "air_pocket_probability":0.65,"can_be_cold":True,"mossiness":0.35,
           "overgrown":True,"placement":"on_land_surface","replace_with_blackstone":False,
@@ -860,7 +867,9 @@ def make_structures(dim, rows):
           "type":"minecraft:shipwreck","biomes":landmark_biomes,"is_beached":True,
           "spawn_overrides":{},"step":"surface_structures"
         }
-        spacing, separation, salt = 37, 12, 918274
+        # Surface wrecks are intentionally frequent enough to be discoverable
+        # during normal exploration, rather than vanishingly rare landmarks.
+        spacing, separation, salt = 22, 8, 918274
     else:
         key = f"{dim}_forgotten_shelters"
         landmark_biomes = [f"soulcore:{dim}_{name}" for name in
