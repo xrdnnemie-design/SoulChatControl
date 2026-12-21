@@ -417,12 +417,9 @@ BIOME_FEATURES = {
   "floating_crown": {9:["minecraft:trees_meadow","minecraft:flower_meadow","minecraft:forest_rock"]}
  },
  "nether": {
-  "crimson_thickets": {9:["minecraft:crimson_forest_vegetation","minecraft:weeping_vines","minecraft:crimson_fungi"]},
-  "obsidian_mountains": {4:["minecraft:large_basalt_columns","minecraft:small_basalt_columns"]},
-  "ashen_sea": {7:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
-  "soul_forests": {9:["minecraft:warped_forest_vegetation","minecraft:twisting_vines","minecraft:warped_fungi"]},
-  "crystal_caverns": {2:["minecraft:amethyst_geode","minecraft:basalt_pillar"],7:["minecraft:glowstone_extra"],9:["minecraft:weeping_vines","minecraft:twisting_vines"]},
-  "forgotten_lands": {7:["minecraft:glowstone"],9:["minecraft:patch_dead_bush_badlands","minecraft:patch_cactus_desert"]}
+  # Keep vanilla Nether placed-feature graphs untouched. Custom decoration is
+  # supplied only by SoulCore-owned placed features to avoid global order cycles.
+ }
  }
 }
 
@@ -466,12 +463,8 @@ DETAIL_FEATURES = {
   "floating_crown": {9:["minecraft:flower_meadow","minecraft:patch_tall_grass"]}
  },
  "nether": {
-  "crystal_caverns": {2:["soulcore:nether_prism"],9:["soulcore:crystal_spire_emerald_nether","soulcore:crystal_spire_turquoise_nether","soulcore:crystal_spire_blue_nether","soulcore:crystal_spire_violet_nether","soulcore:crystal_spire_rose_nether","soulcore:crystal_spire_gold_nether"]},
-  "crimson_thickets": {9:["minecraft:weeping_vines","minecraft:crimson_fungi"]},
-  "obsidian_mountains": {4:["minecraft:small_basalt_columns"]},
-  "ashen_sea": {7:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
-  "soul_forests": {9:["minecraft:twisting_vines","minecraft:warped_fungi"]},
-  "forgotten_lands": {9:["minecraft:patch_dead_bush","minecraft:patch_cactus_desert"]}
+  "crystal_caverns": {2:["soulcore:nether_prism"],9:["soulcore:crystal_spire_emerald_nether","soulcore:crystal_spire_turquoise_nether","soulcore:crystal_spire_blue_nether","soulcore:crystal_spire_violet_nether","soulcore:crystal_spire_rose_nether","soulcore:crystal_spire_gold_nether"]}
+ }
  }
 }
 
@@ -515,12 +508,8 @@ BIOME_ACCENTS = {
   "floating_crown": {9:["minecraft:trees_meadow","minecraft:forest_rock"]}
  },
  "nether": {
-  "crimson_thickets": {9:["minecraft:crimson_forest_vegetation","minecraft:weeping_vines"]},
-  "obsidian_mountains": {2:["minecraft:basalt_pillar"],4:["minecraft:large_basalt_columns","minecraft:small_basalt_columns"]},
-  "ashen_sea": {7:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
-  "soul_forests": {9:["minecraft:warped_forest_vegetation","minecraft:twisting_vines"]},
-  "crystal_caverns": {2:["soulcore:nether_prism","minecraft:amethyst_geode"],9:["minecraft:glow_lichen"]},
-  "forgotten_lands": {7:["minecraft:glowstone"],9:["minecraft:patch_dead_bush_badlands"]}
+  "crystal_caverns": {2:["soulcore:nether_prism"]}
+ }
  }
 }
 
