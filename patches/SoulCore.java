@@ -114,17 +114,26 @@ public class SoulCore implements ModInitializer {
             for (ServerPlayerEntity player : List.copyOf(world.getPlayers())) {
                 if (player.getY() < -20.0) {
                     BlockPos origin = BlockPos.ofFloored(player.getX(), 0, player.getZ());
-                    BlockPos start = destination.equals(UNDEREND_KEY)
-                            ? findSafeCave(target, new BlockPos(origin.getX(), 32, origin.getZ()))
-                            : findFallStart(target, origin);
-                    if (start == null && destination.equals(UNDEREND_KEY)) {
-                        start = findSafeCave(target, new BlockPos(0, 32, 0));
-                    } else if (start == null) {
-                        start = findSafeSurface(target, origin);
-                    }
-                    if (start != null) {
-                        player.teleport(target, start.getX() + 0.5, start.getY(), start.getZ() + 0.5,
-                                Set.of(), player.getYaw(), player.getPitch(), false);
+                    if (destination.equals(UNDEREND_KEY)) {
+                        // Keep the exact horizontal position and continue the fall above
+                        // the terrain generated at those coordinates.
+                        double x = player.getX();
+                        double z = player.getZ();
+                        double y = findUnderEndFallHeight(target, origin.getX(), origin.getZ());
+                        var velocity = player.getVelocity();
+                        float fallDistance = player.fallDistance;
+                        player.teleport(target, x, y, z, Set.of(),
+                                player.getYaw(), player.getPitch(), false);
+                        player.setVelocity(velocity);
+                        player.fallDistance = fallDistance;
+                        player.setOnGround(false);
+                    } else {
+                        BlockPos start = findFallStart(target, origin);
+                        if (start == null) start = findSafeSurface(target, origin);
+                        if (start != null) {
+                            player.teleport(target, start.getX() + 0.5, start.getY(), start.getZ() + 0.5,
+                                    Set.of(), player.getYaw(), player.getPitch(), false);
+                        }
                     }
                 }
             }
@@ -386,6 +395,15 @@ public class SoulCore implements ModInitializer {
                 && !state.isOf(Blocks.POWDER_SNOW)
                 && !state.isOf(Blocks.SWEET_BERRY_BUSH)
                 && !state.isOf(Blocks.WITHER_ROSE);
+    }
+
+    private static double findUnderEndFallHeight(ServerWorld world, int x, int z) {
+        int minY = world.getBottomY() + 2;
+        int maxY = world.getBottomY() + world.getHeight() - 3;
+        int surfaceY = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+        // Start a short distance above the local terrain so the player has
+        // room to keep falling, while remaining at the same X/Z coordinates.
+        return Math.max(minY, Math.min(maxY, surfaceY + 12));
     }
 
     private static BlockPos findFallStart(ServerWorld world, BlockPos center) {
