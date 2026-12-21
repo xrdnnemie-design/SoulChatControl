@@ -991,6 +991,17 @@ def make_dimension_type(dim, min_y, height):
 make_vanilla_world_profiles()
 make_nether_biomes()
 
+# Separate End-like destination for the Soul SMP story route.
+# The build command places the single cinematic island at fixed coordinates.
+write_json(ROOT / "dimension" / "far_end.json", {
+  "type": "minecraft:the_end",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:end",
+    "biome_source": {"type": "minecraft:fixed", "biome": "minecraft:the_end"}
+  }
+})
+
 for dim, rows in SETS.items():
     biome_names = {row[0] for row in rows}
     if len(rows) != 10 or set(BIOME_SOURCES[dim]) != biome_names:
