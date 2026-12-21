@@ -34,7 +34,7 @@ public abstract class PlayerListS2CPacketMixin {
                     final int color = rgb;
                     Text prefix = Text.literal(data.text)
                             .styled(style -> style.withColor(TextColor.fromRgb(color)));
-                    display = prefix.copy().append(Text.literal(entry.profile().name()));
+                    display = Text.empty().append(prefix).append(Text.literal(entry.profile().name()));
                 }
             }
             updated.add(new PlayerListS2CPacket.Entry(entry.profileId(), entry.profile(), entry.listed(),
