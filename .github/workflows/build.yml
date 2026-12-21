@@ -180,9 +180,9 @@ jobs:
           assert "isOperator(ctx.getSource())" in chatmute_block
           assert "isHost(ctx.getSource())" not in chatmute_block
           underend_noise = json.loads((soul / "worldgen" / "noise_settings" / "underend.json").read_text())
-          assert underend_noise["noise"]["height"] == 256, "UnderEnd height must include inherited upper ore ranges"
+          assert underend_noise["noise"]["height"] == 384, "UnderEnd height must include inherited upper ore ranges"
           underend_type = json.loads((soul / "dimension_type" / "underend_type.json").read_text())
-          assert underend_type["height"] == 256 and underend_type["logical_height"] == 256, (
+          assert underend_type["height"] == 384 and underend_type["logical_height"] == 384, (
               "UnderEnd dimension type height does not match the noise settings"
           )
 
@@ -369,7 +369,7 @@ jobs:
                       raise SystemExit(f"Built-in datapack differs from generated source: {builtin_relative}")
               underend_type = json.loads(archive.read("data/soulcore/dimension_type/underend_type.json"))
               underend_noise = json.loads(archive.read("data/soulcore/worldgen/noise_settings/underend.json"))
-              if underend_type["height"] != 256 or underend_noise["noise"]["height"] != 256:
+              if underend_type["height"] != 384 or underend_noise["noise"]["height"] != 384:
                   raise SystemExit("Packaged UnderEnd height is stale or inconsistent")
           print(f"Packaged datapack verified against all generated JSON resources in {jar.name}.")
           PY
