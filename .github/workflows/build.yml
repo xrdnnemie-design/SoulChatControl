@@ -486,7 +486,7 @@ jobs:
           command("stop")
           rcon.close()
 
-          process.stdin.flush()
+          # stdin is DEVNULL (process.stdin is None); no flush is needed.
           try:
               process.wait(timeout=30)
           except subprocess.TimeoutExpired:
