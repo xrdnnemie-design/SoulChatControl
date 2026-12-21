@@ -208,21 +208,38 @@ jobs:
               except Exception as exc:
                   raise SystemExit(f"Unknown 1.21.11 placed feature minecraft:{feature}: {exc}")
 
+          # Validate every SoulCore placed-feature -> configured-feature edge,
+          # not only features that happen to be referenced by a biome.
+          placed_dir = soul / "worldgen" / "placed_feature"
+          configured_dir = soul / "worldgen" / "configured_feature"
+          for path in placed_dir.glob("*.json"):
+              placed = json.loads(path.read_text())
+              target = placed.get("feature")
+              assert isinstance(target, str), f"Placed feature has no feature target: {path}"
+              if target.startswith("soulcore:"):
+                  configured = configured_dir / f"{target.split(':', 1)[1]}.json"
+                  assert configured.exists(), f"{path.name} references missing configured feature {target}"
+
           feature_signatures = {}
-          # Nether biomes intentionally share the canonical Nether Wastes feature
-          # graph to keep ordering compatible with vanilla warped/crimson biomes.
-          # Their climates, palettes, terrain profiles and SoulCore crystal accents
-          # remain distinct; feature-signature uniqueness is checked elsewhere.
           for path in biomes:
-              if path in nether_biomes:
-                  continue
               biome = json.loads(path.read_text())
               signature = json.dumps(biome.get("features", []), sort_keys=True)
               feature_signatures.setdefault(signature, []).append(path.stem)
           duplicates = [names for names in feature_signatures.values() if len(names) > 1]
           if duplicates:
-              raise SystemExit("Duplicate non-Nether biome feature profiles: " + "; ".join(", ".join(names) for names in duplicates))
-          assert len(feature_signatures) == 30, f"Non-Nether biome feature profiles are not all unique: {len(feature_signatures)}/30"
+              raise SystemExit("Duplicate biome feature profiles: " + "; ".join(", ".join(names) for names in duplicates))
+          assert len(feature_signatures) == 36, f"Biome feature profiles are not all unique: {len(feature_signatures)}/36"
+
+          # Every Nether biome must have its own SoulCore-owned decoration.
+          nether_feature_owners = {}
+          for path in nether_biomes:
+              biome = json.loads(path.read_text())
+              custom = {feature for step in biome.get("features", []) for feature in step
+                        if feature.startswith("soulcore:")}
+              assert custom, f"{path.stem} has no SoulCore-specific placed features"
+              for feature in custom:
+                  previous = nether_feature_owners.setdefault(feature, path.stem)
+                  assert previous == path.stem, f"Nether feature {feature} is shared by {previous} and {path.stem}"
 
           # Custom large crystal chambers must have both configured and placed
           # feature definitions before any biome can reference them.
@@ -278,7 +295,7 @@ jobs:
           print("Static datapack validation passed.")
           PY
           cd - >/dev/null
-          sed -i "s/^mod_version=.*/mod_version=0.6.10/" "$PROJECT_DIR/gradle.properties"
+          sed -i "s/^mod_version=.*/mod_version=0.6.11/" "$PROJECT_DIR/gradle.properties"
 
       - name: Build
         run: |
@@ -340,17 +357,49 @@ jobs:
               reader.join(timeout=5)
               raise SystemExit("Minecraft server failed to load the world.")
 
-          commands = [
-              "execute in minecraft:the_nether run forceload add 0 0",
-              "execute in soulcore:underend run forceload add 0 0",
-              "execute in soulcore:wormhole run forceload add 0 0",
-              "execute in soulcore:iznanka run forceload add 0 0",
+          # Force-load the nearest generated location for every custom Nether
+          # biome. A plain 0,0 chunk does not prove that custom biome terrain works.
+          nether_biomes = [
+              "soulcore:nether_crimson_thickets",
+              "soulcore:nether_obsidian_mountains",
+              "soulcore:nether_ashen_sea",
+              "soulcore:nether_soul_forests",
+              "soulcore:nether_crystal_caverns",
+              "soulcore:nether_forgotten_lands",
           ]
-          for command in commands:
-              process.stdin.write(command + "\n")
+          coordinate_pattern = re.compile(r"\[(-?\d+),\s*[^,]+,\s*(-?\d+)\]")
+          for biome in nether_biomes:
+              marker = len(output)
+              process.stdin.write(
+                  f"execute in minecraft:the_nether run locate biome {biome}\n"
+              )
               process.stdin.flush()
+              found = None
+              locate_deadline = time.time() + 60
+              while found is None and time.time() < locate_deadline and process.poll() is None:
+                  for line in output[marker:]:
+                      match = coordinate_pattern.search(line)
+                      if match and ("nearest" in line.lower() or biome in line):
+                          found = (int(match.group(1)), int(match.group(2)))
+                          break
+                      if "could not find" in line.lower() and biome in line:
+                          raise SystemExit(f"Minecraft could not locate custom biome {biome}")
+                  time.sleep(0.25)
+              if found is None:
+                  recent = "".join(output[marker:])
+                  raise SystemExit(f"Timed out locating {biome}. Server output: {recent[-2000:]}")
+              x, z = found
+              process.stdin.write(
+                  f"execute in minecraft:the_nether run forceload add {x} {z}\n"
+              )
+              process.stdin.flush()
+              time.sleep(3)
 
-          time.sleep(20)
+          # Also exercise chunk generation in all custom dimensions.
+          for dimension in ("soulcore:underend", "soulcore:wormhole", "soulcore:iznanka"):
+              process.stdin.write(f"execute in {dimension} run forceload add 0 0\n")
+              process.stdin.flush()
+          time.sleep(15)
           process.stdin.write("stop\n")
           process.stdin.flush()
           try:
@@ -379,7 +428,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SoulCore-0.6.10-JAR
+          name: SoulCore-0.6.11-JAR
           path: |
             extracted/**/build/libs/*.jar
             !extracted/**/build/libs/*-sources.jar
