@@ -39,6 +39,11 @@ BIOME_SOURCES = {
   "bonewood":"badlands", "blue_embers":"soul_sand_valley",
   "muted_orchard":"old_growth_birch_forest", "withered_sea":"deep_ocean",
   "far_echoes":"dark_forest", "floating_crown":"meadow"
+ },
+ "nether": {
+  "crimson_thickets":"crimson_forest", "obsidian_mountains":"basalt_deltas",
+  "ashen_sea":"soul_sand_valley", "soul_forests":"warped_forest",
+  "crystal_caverns":"basalt_deltas", "forgotten_lands":"nether_wastes"
  }
 }
 _BIOME_CACHE = {}
@@ -53,6 +58,7 @@ DIMENSION_SKIES = {
     "underend": ("#30263E", "#21182E", "#00191323"),
     "wormhole": ("#455A7A", "#2C3B55", "#AA242D40"),
     "iznanka": ("#315B60", "#142C32", "#881B3438"),
+ "nether": ("#7A342C", "#321C25", "#55301F"),
 }
 
 SETS = {
@@ -352,6 +358,87 @@ def make_structures(dim, rows):
     })
 
 
+
+NETHER_BIOMES = [
+ ("crimson_thickets",0xA94B42,0x55262A,0x8B3D35,0x351B22,"minecraft:crimson_spore"),
+ ("obsidian_mountains",0x62545C,0x30252D,0x493640,0x211920,"minecraft:ash"),
+ ("ashen_sea",0xA18A78,0x57443B,0x766052,0x382B29,"minecraft:white_ash"),
+ ("soul_forests",0x527F79,0x244A50,0x356B69,0x18363D,"minecraft:warped_spore"),
+ ("crystal_caverns",0x8A789F,0x40344F,0x66527F,0x2C233C,"minecraft:reverse_portal"),
+ ("forgotten_lands",0x9B6550,0x51332E,0x774838,0x30201F,"minecraft:ash"),
+]
+
+# Each custom Nether biome borrows a compatible vanilla decoration palette, then
+# blends in a second ecological layer. Feature IDs are deduplicated per step.
+NETHER_DETAIL_SOURCES = {
+ "crimson_thickets": ("crimson_forest", "warped_forest"),
+ "obsidian_mountains": ("basalt_deltas", "nether_wastes"),
+ "ashen_sea": ("soul_sand_valley", "basalt_deltas"),
+ "soul_forests": ("warped_forest", "crimson_forest"),
+ "crystal_caverns": ("basalt_deltas", "soul_sand_valley"),
+ "forgotten_lands": ("nether_wastes", "soul_sand_valley"),
+}
+
+def make_nether_biomes():
+    # Keep all five vanilla Nether biomes and add six custom regions using
+    # multi-noise climate selection. The new biomes use only vanilla blocks,
+    # vegetation, particles and configured features.
+    dimension_url = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/dimension/the_nether.json"
+    with urllib.request.urlopen(dimension_url, timeout=30) as response:
+        dimension = json.loads(response.read())
+
+    vanilla_entries = [
+      {"biome":"minecraft:nether_wastes","parameters":{"temperature":[-1.0,1.0],"humidity":[-0.2,0.2],"continentalness":[-1.0,1.0],"erosion":[-1.0,1.0],"depth":0.0,"weirdness":[-1.0,1.0],"offset":0.0}},
+      {"biome":"minecraft:soul_sand_valley","parameters":{"temperature":[-0.5,0.4],"humidity":[-0.5,0.2],"continentalness":[-0.6,0.2],"erosion":[-0.5,0.2],"depth":0.0,"weirdness":[-0.7,-0.1],"offset":0.0}},
+      {"biome":"minecraft:crimson_forest","parameters":{"temperature":[0.4,1.0],"humidity":[0.0,1.0],"continentalness":[-0.2,0.5],"erosion":[-0.3,0.2],"depth":0.0,"weirdness":[-0.4,0.4],"offset":0.0}},
+      {"biome":"minecraft:warped_forest","parameters":{"temperature":[-1.0,-0.4],"humidity":[0.0,1.0],"continentalness":[-0.2,0.5],"erosion":[-0.3,0.2],"depth":0.0,"weirdness":[0.4,1.0],"offset":0.0}},
+      {"biome":"minecraft:basalt_deltas","parameters":{"temperature":[-0.5,0.5],"humidity":[-1.0,-0.3],"continentalness":[0.2,1.0],"erosion":[0.2,1.0],"depth":0.0,"weirdness":[-1.0,-0.4],"offset":0.0}},
+    ]
+    custom_points = [
+      (0.75,0.65,-0.55,-0.55,-0.75),
+      (-0.05,-0.65,0.85,0.8,-0.75),
+      (0.1,-0.8,-0.75,-0.75,0.75),
+      (-0.75,0.75,0.65,-0.7,0.75),
+      (-0.15,-0.15,0.75,-0.8,0.75),
+      (0.15,-0.65,-0.05,0.85,0.75),
+    ]
+    entries = list(vanilla_entries)
+    for row, point in zip(NETHER_BIOMES, custom_points):
+        name = row[0]
+        template = make_biome("nether", row)
+        primary, secondary = NETHER_DETAIL_SOURCES[name]
+        a, b = get_biome_template(primary), get_biome_template(secondary)
+        merged = []
+        for step in range(11):
+            seen, values = set(), []
+            for source in (template, a, b):
+                source_features = source.get("features", [])
+                if step < len(source_features):
+                    for feature in source_features[step]:
+                        marker = json.dumps(feature, sort_keys=True)
+                        if marker not in seen:
+                            seen.add(marker)
+                            values.append(feature)
+            merged.append(values)
+        template["features"] = merged
+        # Nether flora should remain dense only in forest regions; barren
+        # regions retain rocks, basalt formations and ash/soul-sand detailing.
+        if name in ("obsidian_mountains", "ashen_sea"):
+            for step in range(6, 11):
+                template["features"][step] = [
+                    f for f in template["features"][step]
+                    if not any(token in json.dumps(f) for token in ("crimson_", "warped_", "fungus", "roots"))
+                ]
+        write_json(ROOT / "worldgen/biome" / f"nether_{name}.json", template)
+        t,h,c,e,w = point
+        entries.append({"biome":f"soulcore:nether_{name}","parameters":{
+          "temperature":[t-0.12,t+0.12],"humidity":[h-0.12,h+0.12],
+          "continentalness":[c-0.12,c+0.12],"erosion":[e-0.12,e+0.12],
+          "depth":[-0.1,0.1],"weirdness":[w-0.12,w+0.12],"offset":0.0
+        }})
+    dimension["generator"]["biome_source"] = {"type":"minecraft:multi_noise","biomes":entries}
+    write_json(MINECRAFT_ROOT / "dimension" / "the_nether.json", dimension)
+
 def make_dimension_type(dim, min_y, height):
     data = json.loads(urllib.request.urlopen(DIMENSION_TYPE_BASE, timeout=30).read())
     sky, fog, cloud = DIMENSION_SKIES[dim]
@@ -372,6 +459,7 @@ def make_dimension_type(dim, min_y, height):
     write_json(ROOT / "dimension_type" / f"{dim}_type.json", data)
 
 make_vanilla_world_profiles()
+make_nether_biomes()
 
 for dim, rows in SETS.items():
     biome_names = {row[0] for row in rows}
@@ -404,4 +492,4 @@ for dim, rows in SETS.items():
     }
     write_json(ROOT / "dimension" / f"{dim}.json", dimension)
 
-print("Generated 30 SoulCore biomes, biome-specific vegetation/carvers/spawns, six rare structure sets, amplified Overworld terrain, and a vertically expanded Nether profile.")
+print("Generated 36 SoulCore biomes including six new Nether biomes, blended vanilla vegetation/features, six rare structure sets, amplified Overworld terrain, and a vertically expanded Nether profile.")
