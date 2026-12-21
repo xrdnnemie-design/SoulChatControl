@@ -192,10 +192,14 @@ jobs:
               except Exception as exc:
                   raise SystemExit(f"Unknown 1.21.11 placed feature minecraft:{feature}: {exc}")
 
-          feature_signatures = set()
+          feature_signatures = {}
           for path in biomes:
               biome = json.loads(path.read_text())
-              feature_signatures.add(json.dumps(biome.get("features", []), sort_keys=True))
+              signature = json.dumps(biome.get("features", []), sort_keys=True)
+              feature_signatures.setdefault(signature, []).append(path.stem)
+          duplicates = [names for names in feature_signatures.values() if len(names) > 1]
+          if duplicates:
+              raise SystemExit("Duplicate biome feature profiles: " + "; ".join(", ".join(names) for names in duplicates))
           assert len(feature_signatures) == 36, f"Biome feature profiles are not all unique: {len(feature_signatures)}/36"
 
           # Custom large crystal chambers must have both configured and placed
