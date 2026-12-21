@@ -200,6 +200,8 @@ jobs:
             printf 'execute in soulcore:iznanka run forceload add 0 0\n' >&3
             sleep 20
             printf 'stop\n' >&3
+            sleep 5
+            kill "$SERVER_PID" 2>/dev/null || true
           fi
           exec 3>&-
           if [ "$READY" -ne 1 ]; then
