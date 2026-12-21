@@ -738,7 +738,16 @@ def make_biome(dim, row):
     name, grass, water, sky, fog, particle = row
     # Copy valid vanilla generation content from a biome with a similar
     # ecological role. Visuals and surface palette remain SoulCore-specific.
-    source_name = BIOME_SOURCES[dim][name]
+    # All SoulCore biomes within a dimension must share one canonical vanilla
+    # feature baseline. Mixing unrelated vanilla biome feature orders can create
+    # a global placed-feature dependency cycle (e.g. soul_sand_valley vs lush_caves).
+    canonical_sources = {
+      "underend": "lush_caves",
+      "wormhole": "plains",
+      "iznanka": "plains",
+      "nether": "nether_wastes"
+    }
+    source_name = canonical_sources[dim]
     template = get_biome_template(source_name)
     cloud = "#00FFFFFF" if dim == "underend" else "#55" + f"{sky:06X}"
     effects = {
