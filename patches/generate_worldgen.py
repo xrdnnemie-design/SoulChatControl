@@ -205,6 +205,36 @@ def make_vanilla_world_profiles():
     nether["noise"]["height"] = 256
     nether["noise"]["size_horizontal"] = 2
     nether["sea_level"] = 64
+    # Give each new Nether biome a layered palette instead of one flat surface.
+    # All blocks are vanilla; the biome identity comes from deliberate material blending.
+    nether_palettes = {
+      "crimson_thickets": ["minecraft:crimson_nylium", "minecraft:netherrack", "minecraft:nether_wart_block"],
+      "obsidian_mountains": ["minecraft:basalt", "minecraft:blackstone", "minecraft:polished_blackstone"],
+      "ashen_sea": ["minecraft:soul_sand", "minecraft:soul_soil", "minecraft:gravel"],
+      "soul_forests": ["minecraft:warped_nylium", "minecraft:netherrack", "minecraft:warped_wart_block"],
+      "crystal_caverns": ["minecraft:amethyst_block", "minecraft:calcite", "minecraft:basalt"],
+      "forgotten_lands": ["minecraft:red_sand", "minecraft:red_terracotta", "minecraft:red_concrete"],
+    }
+    base_nether_rule = nether["surface_rule"]
+    layered_rules = []
+    for biome_name, palette in nether_palettes.items():
+        biome_id = f"soulcore:nether_{biome_name}"
+        for layer, block_name in enumerate(palette):
+            layered_rules.append({
+              "type":"minecraft:condition",
+              "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
+              "then_run":{
+                "type":"minecraft:condition",
+                "if_true":{"type":"minecraft:stone_depth","add_surface_depth":False,
+                           "offset":layer,"secondary_depth_range":0,"surface_type":"floor"},
+                "then_run":{"type":"minecraft:block","result_state":{"Name":block_name}}
+              }
+            })
+    if base_nether_rule.get("type") == "minecraft:sequence":
+        nether["surface_rule"] = {"type":"minecraft:sequence","sequence":layered_rules + base_nether_rule.get("sequence", [])}
+    else:
+        nether["surface_rule"] = {"type":"minecraft:sequence","sequence":layered_rules + [base_nether_rule]}
+
     # Lower climate-noise frequency so Nether biome regions become much larger
     # and remain vertically continuous from the floor toward the roof.
     for climate_key in ("temperature", "vegetation"):
