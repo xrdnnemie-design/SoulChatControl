@@ -359,19 +359,19 @@ public class SoulCore implements ModInitializer {
         for (int y = 0; y <= 13; y++) {
             double radius = 30.0 * Math.sqrt(Math.max(0.0, 1.0 - (y / 15.0)));
             int r = (int) radius;
-            fill(world, -r, 88 + y, -r, r, 88 + y, r,
+            fill(world, -r, 48 + y, -r, r, 48 + y, r,
                     y < 5 ? Blocks.END_STONE : (y < 10 ? Blocks.END_STONE_BRICKS : Blocks.PURPUR_BLOCK));
         }
-        fill(world, -12, 102, -12, 12, 103, 12, Blocks.END_STONE_BRICKS);
-        fill(world, -8, 104, -8, 8, 104, 8, Blocks.PURPUR_BLOCK);
-        fill(world, -3, 105, -3, 3, 111, 3, Blocks.PURPUR_PILLAR);
-        fill(world, -5, 112, -5, 5, 112, 5, Blocks.END_ROD);
+        fill(world, -12, 62, -12, 12, 63, 12, Blocks.END_STONE_BRICKS);
+        fill(world, -8, 64, -8, 8, 64, 8, Blocks.PURPUR_BLOCK);
+        fill(world, -3, 65, -3, 3, 71, 3, Blocks.PURPUR_PILLAR);
+        fill(world, -5, 72, -5, 5, 72, 5, Blocks.END_ROD);
         // Return gate to the Nether museum.
-        fill(world, -3, 104, 0, 3, 110, 0, Blocks.AIR);
-        fill(world, -4, 103, 0, -4, 111, 0, Blocks.CRYING_OBSIDIAN);
-        fill(world, 4, 103, 0, 4, 111, 0, Blocks.CRYING_OBSIDIAN);
-        fill(world, -3, 103, 0, 3, 103, 0, Blocks.AMETHYST_BLOCK);
-        fill(world, -3, 111, 0, 3, 111, 0, Blocks.AMETHYST_BLOCK);
+        fill(world, -3, 65, 0, 3, 70, 0, Blocks.AIR);
+        fill(world, -4, 64, 0, -4, 71, 0, Blocks.CRYING_OBSIDIAN);
+        fill(world, 4, 64, 0, 4, 71, 0, Blocks.CRYING_OBSIDIAN);
+        fill(world, -3, 64, 0, 3, 64, 0, Blocks.AMETHYST_BLOCK);
+        fill(world, -3, 71, 0, 3, 71, 0, Blocks.AMETHYST_BLOCK);
     }
 
     private static void buildMuseumAndChamber(ServerWorld world) {
@@ -416,11 +416,11 @@ public class SoulCore implements ModInitializer {
                     && player.squaredDistanceTo(0.5, 102.0, 0.5) < 20.0) {
                 ServerWorld target = world.getServer().getWorld(FAR_END_KEY);
                 if (target != null) {
-                    player.teleport(target, 0.5, 106.0, 4.5, Set.of(), player.getYaw(), player.getPitch(), false);
+                    player.teleport(target, 0.5, 66.0, 4.5, Set.of(), player.getYaw(), player.getPitch(), false);
                     applyTeleportDarkness(player);
                 }
             } else if (key.equals(FAR_END_KEY)
-                    && player.squaredDistanceTo(0.5, 108.0, 0.5) < 20.0) {
+                    && player.squaredDistanceTo(0.5, 68.0, 0.5) < 20.0) {
                 ServerWorld target = world.getServer().getWorld(World.NETHER);
                 if (target != null) {
                     player.teleport(target, 0.5, 74.0, -28.5, Set.of(), 0.0f, player.getPitch(), false);
