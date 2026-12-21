@@ -13,7 +13,6 @@ import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.Entity;
 import ru.soulsmp.soulcore.mixin.EntityFlagAccessor;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -286,13 +285,11 @@ public class SoulCore implements ModInitializer {
 
     private static void enforceWormholeRestrictions(ServerWorld world) {
         if (!world.getRegistryKey().equals(WORMHOLE_KEY)) return;
-        // Elytra flight is stopped before player/firework entity ticks. Vanilla
-        // firework rockets only accelerate a player while fall-flying, so this
-        // also prevents rocket boosts without changing rockets elsewhere.
+        // The network mixin rejects START_FALL_FLYING in this dimension.
+        // This tick guard also clears any glide state carried across a portal.
         for (ServerPlayerEntity player : world.getPlayers()) {
             if (player.isGliding()) {
-                ((EntityFlagAccessor) (Entity) player).soulcore$setFlag(7, false);
-                player.setVelocity(player.getVelocity().multiply(0.65, 1.0, 0.65));
+                ((EntityFlagAccessor) player).soulcore$setFlag(7, false);
             }
         }
     }
