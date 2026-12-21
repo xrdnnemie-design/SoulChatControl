@@ -313,10 +313,16 @@ jobs:
           online-mode=false
           spawn-protection=0
           motd=SoulCore runtime validation
+          enable-rcon=true
+          rcon.password=soulcore-ci-test
+          rcon.port=25575
+          pause-when-empty-seconds=0
           EOF
 
           python3 - <<'PY'
           import re
+          import socket
+          import struct
           import subprocess
           import sys
           import threading
@@ -324,7 +330,7 @@ jobs:
 
           process = subprocess.Popen(
               ["gradle", "runServer", "--no-daemon"],
-              stdin=subprocess.PIPE,
+              stdin=subprocess.DEVNULL,
               stdout=subprocess.PIPE,
               stderr=subprocess.STDOUT,
               text=True,
@@ -356,6 +362,57 @@ jobs:
                   process.kill()
               reader.join(timeout=5)
               raise SystemExit("Minecraft server failed to load the world.")
+
+          def read_exact(sock, size):
+              data = bytearray()
+              while len(data) < size:
+                  part = sock.recv(size - len(data))
+                  if not part:
+                      raise ConnectionError("RCON connection closed unexpectedly")
+                  data.extend(part)
+              return bytes(data)
+
+          def receive_rcon(sock):
+              length = struct.unpack("<i", read_exact(sock, 4))[0]
+              packet = read_exact(sock, length)
+              request_id, packet_type = struct.unpack("<ii", packet[:8])
+              payload = packet[8:-2].decode("utf-8", errors="replace")
+              return request_id, packet_type, payload
+
+          def send_rcon(sock, request_id, packet_type, payload):
+              body = struct.pack("<ii", request_id, packet_type) + payload.encode("utf-8") + b"\\x00\\x00"
+              sock.sendall(struct.pack("<i", len(body)) + body)
+
+          rcon = None
+          for attempt in range(30):
+              try:
+                  rcon = socket.create_connection(("127.0.0.1", 25575), timeout=10)
+                  rcon.settimeout(70)
+                  break
+              except OSError:
+                  time.sleep(1)
+          if rcon is None:
+              process.terminate()
+              raise SystemExit("Could not connect to the local Minecraft RCON test port.")
+
+          send_rcon(rcon, 1, 3, "soulcore-ci-test")
+          auth_id, auth_type, auth_payload = receive_rcon(rcon)
+          if auth_id != 1 or auth_type != 2:
+              process.terminate()
+              raise SystemExit(f"Minecraft RCON authentication failed: {auth_id}, {auth_type}")
+
+          request_counter = 2
+          def command(text):
+              global request_counter
+              request_id = request_counter
+              request_counter += 1
+              send_rcon(rcon, request_id, 2, text)
+              deadline = time.time() + 70
+              while time.time() < deadline:
+                  response_id, response_type, response = receive_rcon(rcon)
+                  if response_id == request_id:
+                      return response
+              raise TimeoutError(f"RCON command timed out: {text}")
 
           # Locate and force-load a chunk containing every custom biome.
           # This exercises actual biome selection and chunk generation, not just 0,0.
@@ -397,37 +454,32 @@ jobs:
               ("soulcore:iznanka", "soulcore:iznanka_far_echoes"),
               ("soulcore:iznanka", "soulcore:iznanka_floating_crown"),
           ]
-          coordinate_pattern = re.compile(r"\[(-?\d+),\s*[^,]+,\s*(-?\d+)\]")
-          for dimension, biome in biome_targets:
-              marker = len(output)
-              process.stdin.write(
-                  f"execute in {dimension} run locate biome {biome}\n"
-              )
-              process.stdin.flush()
-              found = None
-              locate_deadline = time.time() + 60
-              while found is None and time.time() < locate_deadline and process.poll() is None:
-                  for line in output[marker:]:
-                      match = coordinate_pattern.search(line)
-                      if match and ("nearest" in line.lower() or biome in line):
-                          found = (int(match.group(1)), int(match.group(2)))
-                          break
-                      if "could not find" in line.lower() and biome in line:
-                          raise SystemExit(f"Minecraft could not locate custom biome {biome}")
-                  time.sleep(0.25)
-              if found is None:
-                  recent = "".join(output[marker:])
-                  raise SystemExit(f"Timed out locating {biome} in {dimension}. Output: {recent[-2000:]}")
-              x, z = found
-              process.stdin.write(
-                  f"execute in {dimension} run forceload add {x} {z}\n"
-              )
-              process.stdin.flush()
-              print(f"Generated test target {biome} in {dimension} at {x}, {z}", flush=True)
-              time.sleep(2)
+          coordinate_pattern = re.compile(r"\\[(-?\\d+),\\s*[^,]+,\\s*(-?\\d+)\\]")
+          try:
+              for dimension, biome in biome_targets:
+                  response = command(f"execute in {dimension} run locate biome {biome}")
+                  match = coordinate_pattern.search(response)
+                  if not match:
+                      raise SystemExit(f"Could not locate {biome} in {dimension}: {response}")
+                  x, z = int(match.group(1)), int(match.group(2))
+                  load_response = command(
+                      f"execute in {dimension} run forceload add {x} {z}"
+                  )
+                  if "error" in load_response.lower() or "unknown" in load_response.lower():
+                      raise SystemExit(f"Could not force-load {biome} at {x}, {z}: {load_response}")
+                  print(f"Generated test target {biome} in {dimension} at {x}, {z}", flush=True)
+                  time.sleep(2)
+              time.sleep(15)
+          except BaseException:
+              try:
+                  command("stop")
+              except Exception:
+                  process.terminate()
+              raise
 
-          time.sleep(15)
-          process.stdin.write("stop\n")
+          command("stop")
+          rcon.close()
+
           process.stdin.flush()
           try:
               process.wait(timeout=30)
