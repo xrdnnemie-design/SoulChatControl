@@ -114,7 +114,9 @@ jobs:
               assert (soul / "worldgen" / "noise_settings" / f"{name}.json").exists(), name
 
           biomes = list((soul / "worldgen" / "biome").glob("*.json"))
-          assert len(biomes) == 30, f"Expected 30 biomes, got {len(biomes)}"
+          assert len(biomes) == 36, f"Expected 36 biomes, got {len(biomes)}"
+          nether_biomes = [p for p in biomes if p.name.startswith("nether_")]
+          assert len(nether_biomes) == 6, f"Expected 6 custom Nether biomes, got {len(nether_biomes)}"
           for path in biomes:
               biome = json.loads(path.read_text())
               assert len(biome.get("features", [])) == 11, f"Invalid feature steps: {path}"
@@ -144,6 +146,11 @@ jobs:
 
           nether_noise = json.loads((root / "minecraft/worldgen/noise_settings/nether.json").read_text())
           nether_type = json.loads((root / "minecraft/dimension_type/the_nether.json").read_text())
+          nether_dimension = json.loads((root / "minecraft/dimension/the_nether.json").read_text())
+          nether_entries = nether_dimension["generator"]["biome_source"]["biomes"]
+          assert len([e for e in nether_entries if e["biome"].startswith("soulcore:nether_")]) == 6
+          for vanilla in ("nether_wastes", "soul_sand_valley", "crimson_forest", "warped_forest", "basalt_deltas"):
+              assert any(e["biome"] == f"minecraft:{vanilla}" for e in nether_entries), f"Missing vanilla Nether biome: {vanilla}"
           assert nether_noise["noise"]["min_y"] == 0 and nether_noise["noise"]["height"] == 256
           assert nether_type["height"] == 256 and nether_type["logical_height"] == 256
 
