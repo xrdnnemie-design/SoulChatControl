@@ -92,10 +92,18 @@ public class SoulCore implements ModInitializer {
             return false;
         });
 
-        ServerTickEvents.END_WORLD_TICK.register(world -> {
-            if (world.getRegistryKey().equals(WORMHOLE_KEY)
-                    && !Boolean.TRUE.equals(world.getGameRules().getValue(GameRules.REDUCED_DEBUG_INFO))) {
-                world.getGameRules().setValue(GameRules.REDUCED_DEBUG_INFO, true, world.getServer());
+        // Reduced debug info hides F3 coordinates. Keep it enabled only while
+        // at least one player is in the UnderEnd; restore coordinates as soon
+        // as everyone has left it (including the transition into the Wormhole).
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            boolean hideCoordinates = server.getPlayerManager().getPlayerList().stream()
+                    .anyMatch(player -> player.getWorld().getRegistryKey().equals(UNDEREND_KEY));
+            ServerWorld overworld = server.getOverworld();
+            if (overworld != null
+                    && !Boolean.valueOf(hideCoordinates).equals(
+                            overworld.getGameRules().getValue(GameRules.REDUCED_DEBUG_INFO))) {
+                overworld.getGameRules().setValue(
+                        GameRules.REDUCED_DEBUG_INFO, hideCoordinates, server);
             }
         });
 
