@@ -446,7 +446,7 @@ DETAIL_FEATURES = {
   "celestial_sky": {2:["minecraft:amethyst_geode"],9:["minecraft:glow_lichen"]}
  },
  "wormhole": {
-  "rusted_meadows": {9:["minecraft:patch_tall_grass","minecraft:patch_dead_bush"]},
+  "rusted_meadows": {9:["minecraft:patch_dead_bush","minecraft:patch_tall_grass"]},
   "upside_down_forest": {9:["minecraft:red_mushroom_normal","minecraft:patch_large_fern"]},
   "glass_marsh": {2:["soulcore:fractured_geode"],9:["minecraft:patch_waterlily","minecraft:patch_sugar_cane"]},
   "hollow_highlands": {2:["minecraft:large_dripstone"],9:["minecraft:glow_lichen"]},
