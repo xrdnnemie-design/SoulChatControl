@@ -89,6 +89,36 @@ jobs:
         run: |
           cp patches/SoulCore.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/SoulCore.java"
           cp patches/PlayerListS2CPacketMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/PlayerListS2CPacketMixin.java"
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          project = Path(os.environ["PROJECT_DIR"])
+          resources = project / "src/main/resources"
+          mod_file = resources / "fabric.mod.json"
+          if not mod_file.exists():
+              raise SystemExit("fabric.mod.json is missing; cannot register SoulCore TAB mixin")
+          mod = json.loads(mod_file.read_text(encoding="utf-8"))
+          config_name = "soulcore-tab.mixins.json"
+          config = {
+              "required": True,
+              "minVersion": "0.8",
+              "package": "ru.soulsmp.soulcore.mixin",
+              "compatibilityLevel": "JAVA_21",
+              "mixins": ["PlayerListS2CPacketMixin"],
+              "injectors": {"defaultRequire": 1}
+          }
+          (resources / config_name).write_text(json.dumps(config, indent=2) + "\\n", encoding="utf-8")
+          mixins = mod.setdefault("mixins", [])
+          if isinstance(mixins, list):
+              if config_name not in mixins:
+                  mixins.append(config_name)
+          else:
+              raise SystemExit("Unsupported fabric.mod.json mixins declaration")
+          mod_file.write_text(json.dumps(mod, indent=2) + "\\n", encoding="utf-8")
+          print("Registered SoulCore TAB packet mixin in fabric.mod.json.")
+          PY
           cp patches/SoulCore.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/SoulCore.java"
           # UnderEndDebugHudMixin is intentionally not installed:
           # its getLeftText injection does not exist in Minecraft 1.21.11.
