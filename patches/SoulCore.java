@@ -180,6 +180,15 @@ public class SoulCore implements ModInitializer {
                                         ctx.getSource().sendFeedback(() -> Text.literal("[SoulCore] Префикс установлен: " + nick), false);
                                         return 1;
                                     })))))
+                    .then(literal("creator").then(argument("nick", StringArgumentType.word()).executes(ctx -> {
+                        if (!isOperator(ctx.getSource())) return 0;
+                        String nick = StringArgumentType.getString(ctx, "nick");
+                        SETTINGS.prefixes.put(key(nick), new PrefixData("[CREATOR]", "#B56BFF"));
+                        saveSettings();
+                        refreshTab(ctx.getSource().getServer());
+                        ctx.getSource().sendFeedback(() -> Text.literal("[SoulCore] Префикс [CREATOR] включён в табе для " + nick), false);
+                        return 1;
+                    })))
                     .then(literal("clear").then(argument("nick", StringArgumentType.word()).executes(ctx -> {
                         if (!isOperator(ctx.getSource())) return 0;
                         String nick = StringArgumentType.getString(ctx, "nick");
