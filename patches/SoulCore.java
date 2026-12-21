@@ -265,6 +265,7 @@ public class SoulCore implements ModInitializer {
                 }
                 player.teleport(overworld, safePos.getX() + 0.5, safePos.getY(), safePos.getZ() + 0.5,
                         Set.of(), player.getYaw(), player.getPitch(), false);
+                applyTeleportDarkness(player);
                 source.sendFeedback(() -> Text.literal("[SoulCore] Возвращение в обычный мир."), false);
                 return 1;
             }));
