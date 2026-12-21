@@ -56,6 +56,8 @@ public class SoulCore implements ModInitializer {
             RegistryKeys.WORLD, Identifier.of(MOD_ID, "wormhole"));
     private static final RegistryKey<World> IZNANKA_KEY = RegistryKey.of(
             RegistryKeys.WORLD, Identifier.of(MOD_ID, "iznanka"));
+    private static final RegistryKey<World> FAR_END_KEY = RegistryKey.of(
+            RegistryKeys.WORLD, Identifier.of(MOD_ID, "far_end"));
     public static final Settings SETTINGS = loadSettings();
     private static final Map<String, Set<String>> BIOME_NAMES = Map.of(
             "underend", Set.of("ashen_wastes", "crystal_mire", "dead_stars", "echo_fields",
@@ -106,6 +108,7 @@ public class SoulCore implements ModInitializer {
 
         // Run before entity ticks so the player is transferred before vanilla void damage.
         ServerTickEvents.START_WORLD_TICK.register(SoulCore::handleVoidTransitions);
+        ServerTickEvents.START_WORLD_TICK.register(SoulCore::handleStoryPortals);
 
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             if (!"underend".equals(SETTINGS.spawnModes.get(newPlayer.getUuidAsString()))) return;
@@ -281,10 +284,156 @@ public class SoulCore implements ModInitializer {
                 return 1;
             }));
 
+            dispatcher.register(literal("soulbuild").executes(ctx -> {
+                if (!isOperator(ctx.getSource())) return 0;
+                buildStoryLocations(ctx.getSource().getServer());
+                ctx.getSource().sendFeedback(() -> Text.literal(
+                        "[SoulCore] Замок, остров Нового Энда, музей и зал воскрешения построены."), false);
+                return 1;
+            }));
+
             dispatcher.register(literal("soulspawn")
                     .then(literal("underend").executes(ctx -> setSpawnMode(ctx.getSource(), "underend")))
                     .then(literal("normal").executes(ctx -> setSpawnMode(ctx.getSource(), "normal"))));
         });
+    }
+
+    // Fixed cinematic locations: one castle in Wormhole, one island in Far End,
+    // and a museum with the resurrection chamber directly underneath it in the Nether.
+    private static void buildStoryLocations(MinecraftServer server) {
+        ServerWorld wormhole = server.getWorld(WORMHOLE_KEY);
+        ServerWorld farEnd = server.getWorld(FAR_END_KEY);
+        ServerWorld nether = server.getWorld(World.NETHER);
+        if (wormhole == null || farEnd == null || nether == null) {
+            throw new IllegalStateException("Story dimensions are not loaded.");
+        }
+        buildCastle(wormhole);
+        buildFarEndIsland(farEnd);
+        buildMuseumAndChamber(nether);
+    }
+
+    private static void fill(ServerWorld world, int x1, int y1, int z1,
+                             int x2, int y2, int z2, net.minecraft.block.Block block) {
+        var state = block.getDefaultState();
+        for (int x = Math.min(x1, x2); x <= Math.max(x1, x2); x++)
+            for (int y = Math.min(y1, y2); y <= Math.max(y1, y2); y++)
+                for (int z = Math.min(z1, z2); z <= Math.max(z1, z2); z++)
+                    world.setBlockState(new BlockPos(x, y, z), state, 3);
+    }
+
+    private static void buildTower(ServerWorld world, int x, int z, int baseY, int height) {
+        fill(world, x - 4, baseY, z - 4, x + 4, baseY + height, z + 4, Blocks.DEEPSLATE_BRICKS);
+        fill(world, x - 3, baseY + 1, z - 3, x + 3, baseY + height - 1, z + 3, Blocks.AIR);
+        fill(world, x - 2, baseY + height, z - 2, x + 2, baseY + height, z + 2, Blocks.POLISHED_BLACKSTONE_BRICKS);
+        fill(world, x - 1, baseY + height + 1, z - 1, x + 1, baseY + height + 1, z + 1, Blocks.CRYING_OBSIDIAN);
+    }
+
+    private static void buildCastle(ServerWorld world) {
+        int y = 96;
+        fill(world, -42, y - 2, -42, 42, y - 1, 42, Blocks.POLISHED_BLACKSTONE);
+        fill(world, -36, y, -36, 36, y, 36, Blocks.DEEPSLATE_BRICKS);
+        fill(world, -36, y + 1, -36, 36, y + 9, -34, Blocks.DEEPSLATE_BRICK_WALL);
+        fill(world, -36, y + 1, 34, 36, y + 9, 36, Blocks.DEEPSLATE_BRICK_WALL);
+        fill(world, -36, y + 1, -34, -34, y + 9, 34, Blocks.DEEPSLATE_BRICK_WALL);
+        fill(world, 34, y + 1, -34, 36, y + 9, 34, Blocks.DEEPSLATE_BRICK_WALL);
+        buildTower(world, -30, -30, y, 25);
+        buildTower(world, 30, -30, y, 25);
+        buildTower(world, -30, 30, y, 25);
+        buildTower(world, 30, 30, y, 25);
+        fill(world, -14, y, -14, 14, y + 34, 14, Blocks.DEEPSLATE_BRICKS);
+        fill(world, -11, y + 1, -11, 11, y + 32, 11, Blocks.AIR);
+        fill(world, -16, y + 34, -16, 16, y + 35, 16, Blocks.POLISHED_BLACKSTONE_BRICKS);
+        fill(world, -5, y + 1, -15, 5, y + 10, -15, Blocks.BLACKSTONE);
+        fill(world, -3, y + 1, -16, 3, y + 8, -16, Blocks.AIR);
+        // The portal is a custom amethyst/crying-obsidian gateway; SoulCore handles crossing.
+        fill(world, -3, y + 3, 0, 3, y + 9, 0, Blocks.AIR);
+        fill(world, -4, y + 2, 0, -4, y + 10, 0, Blocks.CRYING_OBSIDIAN);
+        fill(world, 4, y + 2, 0, 4, y + 10, 0, Blocks.CRYING_OBSIDIAN);
+        fill(world, -3, y + 2, 0, 3, y + 2, 0, Blocks.AMETHYST_BLOCK);
+        fill(world, -3, y + 10, 0, 3, y + 10, 0, Blocks.AMETHYST_BLOCK);
+        fill(world, -2, y + 3, -1, 2, y + 9, -1, Blocks.PURPLE_STAINED_GLASS);
+    }
+
+    private static void buildFarEndIsland(ServerWorld world) {
+        // A single sculpted island; no second island is placed by the build routine.
+        for (int y = 0; y <= 13; y++) {
+            double radius = 30.0 * Math.sqrt(Math.max(0.0, 1.0 - (y / 15.0)));
+            int r = (int) radius;
+            fill(world, -r, 88 + y, -r, r, 88 + y, r,
+                    y < 5 ? Blocks.END_STONE : (y < 10 ? Blocks.END_STONE_BRICKS : Blocks.PURPUR_BLOCK));
+        }
+        fill(world, -12, 102, -12, 12, 103, 12, Blocks.END_STONE_BRICKS);
+        fill(world, -8, 104, -8, 8, 104, 8, Blocks.PURPUR_BLOCK);
+        fill(world, -3, 105, -3, 3, 111, 3, Blocks.PURPUR_PILLAR);
+        fill(world, -5, 112, -5, 5, 112, 5, Blocks.END_ROD);
+        // Return gate to the Nether museum.
+        fill(world, -3, 104, 0, 3, 110, 0, Blocks.AIR);
+        fill(world, -4, 103, 0, -4, 111, 0, Blocks.CRYING_OBSIDIAN);
+        fill(world, 4, 103, 0, 4, 111, 0, Blocks.CRYING_OBSIDIAN);
+        fill(world, -3, 103, 0, 3, 103, 0, Blocks.AMETHYST_BLOCK);
+        fill(world, -3, 111, 0, 3, 111, 0, Blocks.AMETHYST_BLOCK);
+    }
+
+    private static void buildMuseumAndChamber(ServerWorld world) {
+        int y = 72;
+        // Museum shell and gallery floor.
+        fill(world, -32, y - 2, -38, 32, y - 1, 30, Blocks.POLISHED_BLACKSTONE_BRICKS);
+        fill(world, -32, y, -38, 32, y + 18, -36, Blocks.BLACKSTONE);
+        fill(world, -32, y, 28, 32, y + 18, 30, Blocks.BLACKSTONE);
+        fill(world, -32, y, -36, -30, y + 18, 28, Blocks.BLACKSTONE);
+        fill(world, 30, y, -36, 32, y + 18, 28, Blocks.BLACKSTONE);
+        fill(world, -30, y, -34, 30, y, 26, Blocks.POLISHED_BLACKSTONE);
+        // Long, narrow corridor leads to the floor opening.
+        fill(world, -5, y + 1, -35, 5, y + 7, 24, Blocks.AIR);
+        fill(world, -5, y + 1, -35, -4, y + 5, 23, Blocks.POLISHED_BLACKSTONE_BRICKS);
+        fill(world, 4, y + 1, -35, 5, y + 5, 23, Blocks.POLISHED_BLACKSTONE_BRICKS);
+        fill(world, -5, y + 6, -35, 5, y + 6, 23, Blocks.DEEPSLATE_BRICKS);
+        fill(world, -2, y, 22, 2, y, 26, Blocks.AIR);
+        // Display plinths flank the gallery; they are visual props for filming.
+        for (int z = -25; z <= 12; z += 9) {
+            fill(world, -18, y + 1, z, -14, y + 2, z + 3, Blocks.QUARTZ_BLOCK);
+            fill(world, 14, y + 1, z, 18, y + 2, z + 3, Blocks.QUARTZ_BLOCK);
+            fill(world, -17, y + 3, z + 1, -16, y + 5, z + 2, Blocks.AMETHYST_BLOCK);
+            fill(world, 16, y + 3, z + 1, 17, y + 5, z + 2, Blocks.AMETHYST_BLOCK);
+        }
+        // A black cubic chamber is directly below the museum, with an altar at its center.
+        fill(world, -28, 2, -28, 28, 25, 28, Blocks.BLACK_CONCRETE);
+        fill(world, -26, 3, -26, 26, 24, 26, Blocks.AIR);
+        fill(world, -26, 2, -26, 26, 2, 26, Blocks.BLACK_CONCRETE);
+        fill(world, -3, 3, -3, 3, 3, 3, Blocks.POLISHED_BLACKSTONE_BRICKS);
+        fill(world, -2, 4, -2, 2, 4, 2, Blocks.CRYING_OBSIDIAN);
+        fill(world, -1, 5, -1, 1, 5, 1, Blocks.LODESTONE);
+        fill(world, 0, 6, 0, 0, 6, 0, Blocks.SOUL_LANTERN);
+        // Nether portal frame: players can light it normally to return to the Overworld.
+        fill(world, -2, 3, 18, 2, 7, 18, Blocks.OBSIDIAN);
+        fill(world, -1, 4, 18, 1, 6, 18, Blocks.AIR);
+    }
+
+    private static void handleStoryPortals(ServerWorld world) {
+        RegistryKey<World> key = world.getRegistryKey();
+        for (ServerPlayerEntity player : List.copyOf(world.getPlayers())) {
+            if (key.equals(WORMHOLE_KEY)
+                    && player.squaredDistanceTo(0.5, 102.0, 0.5) < 20.0) {
+                ServerWorld target = world.getServer().getWorld(FAR_END_KEY);
+                if (target != null) {
+                    player.teleport(target, 0.5, 106.0, 4.5, Set.of(), player.getYaw(), player.getPitch(), false);
+                    applyTeleportDarkness(player);
+                }
+            } else if (key.equals(FAR_END_KEY)
+                    && player.squaredDistanceTo(0.5, 108.0, 0.5) < 20.0) {
+                ServerWorld target = world.getServer().getWorld(World.NETHER);
+                if (target != null) {
+                    player.teleport(target, 0.5, 74.0, -28.5, Set.of(), 0.0f, player.getPitch(), false);
+                    applyTeleportDarkness(player);
+                }
+            } else if (key.equals(World.NETHER)
+                    && Math.abs(player.getX()) < 3.0 && Math.abs(player.getZ() - 24.0) < 3.0
+                    && player.getY() < 42.0 && player.getY() > 25.0) {
+                // The museum floor opening drops into the chamber below; the brief fade hides the transfer.
+                player.teleport(world, 0.5, 5.0, 0.5, Set.of(), player.getYaw(), player.getPitch(), false);
+                applyTeleportDarkness(player);
+            }
+        }
     }
 
     private static void applyTeleportDarkness(ServerPlayerEntity player) {
