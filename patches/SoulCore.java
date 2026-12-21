@@ -265,6 +265,34 @@ public class SoulCore implements ModInitializer {
                             teleportToBiome(ctx.getSource(), IZNANKA_KEY, "iznanka",
                                     StringArgumentType.getString(ctx, "biome")))));
 
+            dispatcher.register(literal("overworld").executes(ctx -> {
+                ServerCommandSource source = ctx.getSource();
+                if (!isOperator(source)) {
+                    source.sendError(Text.literal("Недостаточно прав."));
+                    return 0;
+                }
+                ServerPlayerEntity player = source.getPlayerOrThrow();
+                ServerWorld overworld = source.getServer().getWorld(World.OVERWORLD);
+                if (overworld == null) {
+                    source.sendError(Text.literal("Обычный мир недоступен."));
+                    return 0;
+                }
+                BlockPos origin = BlockPos.ofFloored(player.getX(), player.getY(), player.getZ());
+                BlockPos safePos = findSafeSurface(overworld, origin);
+                if (safePos == null) {
+                    safePos = findSafeSurface(overworld, new BlockPos(0,
+                            overworld.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, 0, 0), 0));
+                }
+                if (safePos == null) {
+                    source.sendError(Text.literal("Не удалось найти безопасное место в обычном мире."));
+                    return 0;
+                }
+                player.teleport(overworld, safePos.getX() + 0.5, safePos.getY(), safePos.getZ() + 0.5,
+                        Set.of(), player.getYaw(), player.getPitch(), false);
+                source.sendFeedback(() -> Text.literal("[SoulCore] Возвращение в обычный мир."), false);
+                return 1;
+            }));
+
             dispatcher.register(literal("soulspawn")
                     .then(literal("underend").executes(ctx -> setSpawnMode(ctx.getSource(), "underend")))
                     .then(literal("normal").executes(ctx -> setSpawnMode(ctx.getSource(), "normal"))));
