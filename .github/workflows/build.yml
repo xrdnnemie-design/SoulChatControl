@@ -444,6 +444,18 @@ jobs:
                       return response
               raise TimeoutError(f"RCON command timed out: {text}")
 
+          # Exercise server commands from the dedicated-server console/RCON context.
+          for test_command in (
+              "chatmute",
+              "chatunmute",
+              "soulprefix color #123456",
+              "soulprefix set SoulCoreTest",
+              "soulprefix clear SoulCoreTest",
+          ):
+              response = command(test_command)
+              if re.search(r"Unknown command|Unknown or incomplete command|Недостаточно прав", response, re.IGNORECASE):
+                  raise SystemExit(f"SoulCore command failed: {test_command}: {response}")
+
           # Locate and force-load a chunk containing every custom biome.
           # This exercises actual biome selection and chunk generation, not just 0,0.
           # Discover every generated custom biome automatically so none can be
