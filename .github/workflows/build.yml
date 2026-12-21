@@ -133,6 +133,7 @@ jobs:
           python3 - <<'PY'
           import json
           import os
+          import re
           import urllib.request
           from pathlib import Path
 
@@ -158,6 +159,28 @@ jobs:
               assert dimension["generator"]["settings"] == f"soulcore:{name}", name
               assert (soul / "dimension_type" / f"{name}_type.json").exists(), name
               assert (soul / "worldgen" / "noise_settings" / f"{name}.json").exists(), name
+
+          # Keep Java biome-teleport command names synchronized with generated biomes.
+          core_source = Path("src/main/java/ru/soulsmp/soulcore/SoulCore.java").read_text()
+          for dimension in expected_dimensions:
+              match = re.search(rf'"{dimension}",\\s*Set\\.of\\((.*?)\\)', core_source, re.S)
+              assert match, f"Missing {dimension} biome command registry"
+              command_names = set(re.findall(r'"([a-z0-9_]+)"', match.group(1)))
+              generated_names = {
+                  path.stem.removeprefix(dimension + "_")
+                  for path in (soul / "worldgen" / "biome").glob(f"{dimension}_*.json")
+              }
+              assert command_names == generated_names, (
+                  f"{dimension} command biome names differ from generated biomes: "
+                  f"commands={sorted(command_names)}, generated={sorted(generated_names)}"
+              )
+          chatmute_block = core_source.split('dispatcher.register(literal("chatmute")', 1)[1].split(
+              'dispatcher.register(literal("chatunmute")', 1
+          )[0]
+          assert "isOperator(ctx.getSource())" in chatmute_block
+          assert "isHost(ctx.getSource())" not in chatmute_block
+          underend_noise = json.loads((soul / "worldgen" / "noise_settings" / "underend.json").read_text())
+          assert underend_noise["noise"]["height"] == 256, "UnderEnd height must include inherited upper ore ranges"
 
           biomes = list((soul / "worldgen" / "biome").glob("*.json"))
           assert len(biomes) == 36, f"Expected 36 biomes, got {len(biomes)}"
@@ -422,44 +445,21 @@ jobs:
 
           # Locate and force-load a chunk containing every custom biome.
           # This exercises actual biome selection and chunk generation, not just 0,0.
-          biome_targets = [
-              ("minecraft:the_nether", "soulcore:nether_crimson_thickets"),
-              ("minecraft:the_nether", "soulcore:nether_obsidian_mountains"),
-              ("minecraft:the_nether", "soulcore:nether_ashen_sea"),
-              ("minecraft:the_nether", "soulcore:nether_soul_forests"),
-              ("minecraft:the_nether", "soulcore:nether_crystal_caverns"),
-              ("minecraft:the_nether", "soulcore:nether_forgotten_lands"),
-              ("soulcore:underend", "soulcore:underend_ashen_wastes"),
-              ("soulcore:underend", "soulcore:underend_crystal_mire"),
-              ("soulcore:underend", "soulcore:underend_dead_stars"),
-              ("soulcore:underend", "soulcore:underend_echo_fields"),
-              ("soulcore:underend", "soulcore:underend_obsidian_ridges"),
-              ("soulcore:underend", "soulcore:underend_soul_mist"),
-              ("soulcore:underend", "soulcore:underend_black_ice"),
-              ("soulcore:underend", "soulcore:underend_shattered_crown"),
-              ("soulcore:underend", "soulcore:underend_void_gardens"),
-              ("soulcore:underend", "soulcore:underend_celestial_sky"),
-              ("soulcore:wormhole", "soulcore:wormhole_rusted_meadows"),
-              ("soulcore:wormhole", "soulcore:wormhole_upside_down_forest"),
-              ("soulcore:wormhole", "soulcore:wormhole_glass_marsh"),
-              ("soulcore:wormhole", "soulcore:wormhole_hollow_highlands"),
-              ("soulcore:wormhole", "soulcore:wormhole_ashen_coast"),
-              ("soulcore:wormhole", "soulcore:wormhole_red_static"),
-              ("soulcore:wormhole", "soulcore:wormhole_sunken_fields"),
-              ("soulcore:wormhole", "soulcore:wormhole_fractured_grove"),
-              ("soulcore:wormhole", "soulcore:wormhole_silent_dunes"),
-              ("soulcore:wormhole", "soulcore:wormhole_inverted_sky"),
-              ("soulcore:iznanka", "soulcore:iznanka_mirror_pines"),
-              ("soulcore:iznanka", "soulcore:iznanka_pale_bloom"),
-              ("soulcore:iznanka", "soulcore:iznanka_night_bog"),
-              ("soulcore:iznanka", "soulcore:iznanka_hanging_vales"),
-              ("soulcore:iznanka", "soulcore:iznanka_bonewood"),
-              ("soulcore:iznanka", "soulcore:iznanka_blue_embers"),
-              ("soulcore:iznanka", "soulcore:iznanka_muted_orchard"),
-              ("soulcore:iznanka", "soulcore:iznanka_withered_sea"),
-              ("soulcore:iznanka", "soulcore:iznanka_far_echoes"),
-              ("soulcore:iznanka", "soulcore:iznanka_floating_crown"),
-          ]
+          # Discover every generated custom biome automatically so none can be
+          # omitted from runtime validation when biome lists change.
+          biome_targets = []
+          biome_dir = Path("src/main/resources/data/soulcore/worldgen/biome")
+          for path in sorted(biome_dir.glob("*.json")):
+              prefix = path.stem.split("_", 1)[0]
+              if prefix == "nether":
+                  dimension = "minecraft:the_nether"
+              elif prefix in ("underend", "wormhole", "iznanka"):
+                  dimension = f"soulcore:{prefix}"
+              else:
+                  raise SystemExit(f"Unknown custom biome dimension: {path.stem}")
+              biome_targets.append((dimension, f"soulcore:{path.stem}"))
+          if len(biome_targets) != 36:
+              raise SystemExit(f"Expected 36 custom biome runtime targets, got {len(biome_targets)}")
           coordinate_pattern = re.compile(r"\[(-?\d+),\s*[^,]+,\s*(-?\d+)\]")
           try:
               for dimension, biome in biome_targets:
@@ -500,7 +500,7 @@ jobs:
           reader.join(timeout=5)
           log = "".join(output)
           failures = (
-              r"Feature order cycle|Failed to parse|Couldn.t parse|"
+              r"Feature order cycle|Empty height range|Failed to parse|Couldn.t parse|"
               r"Errors in currently selected datapacks|Failed to load registries|"
               r"Exception generating new chunk|Exception ticking world|"
               r"Failed to decode value|Missing data pack soulcore|Unknown dimension"
