@@ -537,12 +537,18 @@ def make_soulcore_features():
     ) as response:
         geode_template = json.loads(response.read())
 
-    def crystal_geode(name, outer, middle, inner, chance, min_y, max_y, scale):
+    def crystal_geode(name, outer, middle, inner, chance, min_y, max_y, scale,
+                      crystal_accent=True):
         geode = json.loads(json.dumps(geode_template))
         blocks = geode["config"]["blocks"]
         blocks["outer_layer_provider"]["state"]["Name"] = outer
         blocks["middle_layer_provider"]["state"]["Name"] = middle
         blocks["inner_layer_provider"]["state"]["Name"] = inner
+        if not crystal_accent:
+            # Non-crystal Nether landmarks must not retain budding amethyst
+            # or amethyst-cluster decorations from the copied vanilla template.
+            blocks["alternate_inner_layer_provider"]["state"]["Name"] = inner
+            blocks["inner_placements"] = []
         cfg = geode["config"]
         cfg["layers"] = {"filling":1.8,"inner_layer":2.5*scale,
                          "middle_layer":3.8*scale,"outer_layer":5.2*scale}
@@ -580,15 +586,20 @@ def make_soulcore_features():
     # These unique placed-feature IDs avoid importing conflicting vanilla
     # biome feature orders while keeping every biome visually distinct.
     crystal_geode("nether_crimson_core", "minecraft:netherrack",
-                  "minecraft:crimson_nylium", "minecraft:shroomlight", 44, 8, 210, 1.0)
+                  "minecraft:crimson_nylium", "minecraft:shroomlight", 44, 8, 210, 1.0,
+                  crystal_accent=False)
     crystal_geode("nether_obsidian_core", "minecraft:basalt",
-                  "minecraft:blackstone", "minecraft:crying_obsidian", 42, 8, 210, 1.1)
+                  "minecraft:blackstone", "minecraft:crying_obsidian", 42, 8, 210, 1.1,
+                  crystal_accent=False)
     crystal_geode("nether_ashen_core", "minecraft:soul_sand",
-                  "minecraft:soul_soil", "minecraft:bone_block", 46, 8, 210, 1.0)
+                  "minecraft:soul_soil", "minecraft:bone_block", 46, 8, 210, 1.0,
+                  crystal_accent=False)
     crystal_geode("nether_soul_core", "minecraft:warped_nylium",
-                  "minecraft:warped_wart_block", "minecraft:shroomlight", 44, 8, 210, 1.0)
+                  "minecraft:warped_wart_block", "minecraft:shroomlight", 44, 8, 210, 1.0,
+                  crystal_accent=False)
     crystal_geode("nether_forgotten_core", "minecraft:red_sandstone",
-                  "minecraft:red_terracotta", "minecraft:gold_block", 48, 8, 210, 1.0)
+                  "minecraft:red_terracotta", "minecraft:gold_block", 48, 8, 210, 1.0,
+                  crystal_accent=False)
     # Crystal Mire: muddy cavern floors with several mineral families embedded
     # in broad, irregular geode chambers. These are deliberately rare landmarks.
     crystal_geode("mire_crystal_geode", "minecraft:mud",
