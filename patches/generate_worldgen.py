@@ -493,3 +493,5 @@ for dim, rows in SETS.items():
     write_json(ROOT / "dimension" / f"{dim}.json", dimension)
 
 print("Generated 36 SoulCore biomes including six new Nether biomes, blended vanilla vegetation/features, six rare structure sets, amplified Overworld terrain, and a vertically expanded Nether profile.")
+
+# Nether biome climate ranges tuned to leave distinct selection regions.
