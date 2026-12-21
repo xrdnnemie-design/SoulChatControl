@@ -176,16 +176,28 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     }
     ceilings = {
       "underend": [
-        "minecraft:gray_concrete", "minecraft:purple_concrete", "minecraft:sculk",
-        "minecraft:calcite", "minecraft:obsidian", "minecraft:soul_soil",
-        "minecraft:packed_ice", "minecraft:purple_terracotta", "minecraft:moss_block",
-        "minecraft:quartz_block"
+        ["minecraft:gray_concrete", "minecraft:tuff", "minecraft:deepslate"],
+        ["minecraft:purple_concrete", "minecraft:amethyst_block", "minecraft:calcite"],
+        ["minecraft:sculk", "minecraft:deepslate", "minecraft:obsidian"],
+        ["minecraft:calcite", "minecraft:deepslate", "minecraft:stone"],
+        ["minecraft:obsidian", "minecraft:basalt", "minecraft:blackstone"],
+        ["minecraft:soul_soil", "minecraft:gray_concrete", "minecraft:tuff"],
+        ["minecraft:packed_ice", "minecraft:blue_ice", "minecraft:stone"],
+        ["minecraft:purple_terracotta", "minecraft:calcite", "minecraft:stone"],
+        ["minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:clay"],
+        ["minecraft:quartz_block", "minecraft:calcite", "minecraft:white_concrete"]
       ],
       "wormhole": [
-        "minecraft:tuff", "minecraft:warped_nylium", "minecraft:clay",
-        "minecraft:tuff", "minecraft:sandstone", "minecraft:red_terracotta",
-        "minecraft:clay", "minecraft:moss_block", "minecraft:sandstone",
-        "minecraft:calcite"
+        ["minecraft:tuff", "minecraft:andesite", "minecraft:granite"],
+        ["minecraft:warped_nylium", "minecraft:netherrack", "minecraft:warped_wart_block"],
+        ["minecraft:clay", "minecraft:stone", "minecraft:moss_block"],
+        ["minecraft:tuff", "minecraft:andesite", "minecraft:stone"],
+        ["minecraft:sandstone", "minecraft:stone", "minecraft:tuff"],
+        ["minecraft:red_terracotta", "minecraft:red_sandstone", "minecraft:red_concrete"],
+        ["minecraft:clay", "minecraft:stone", "minecraft:mud"],
+        ["minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:stone"],
+        ["minecraft:sandstone", "minecraft:red_sandstone", "minecraft:stone"],
+        ["minecraft:calcite", "minecraft:prismarine", "minecraft:light_blue_concrete"]
       ]
     }[dim] if dim in ("underend", "wormhole") else []
     rules = []
@@ -208,7 +220,7 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
                   "then_run":{
                     "type":"minecraft:condition",
                     "if_true":{"type":"minecraft:stone_depth","add_surface_depth":False,"offset":layer,"secondary_depth_range":0,"surface_type":"ceiling"},
-                    "then_run":{"type":"minecraft:block","result_state":{"Name":ceiling if layer == 0 else palette[layer]}}
+                    "then_run":{"type":"minecraft:block","result_state":{"Name":ceiling[layer]}}
                   }
                 })
     # Preserve bedrock boundaries before biome surface overrides, otherwise
