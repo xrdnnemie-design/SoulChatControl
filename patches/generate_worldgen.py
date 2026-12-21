@@ -431,7 +431,7 @@ BIOME_FEATURES = {
 DETAIL_FEATURES = {
  "underend": {
   "ashen_wastes": {9:["minecraft:patch_dead_bush","minecraft:glow_lichen"]},
-  "crystal_mire": {2:["soulcore:violet_cathedral","soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode"],7:["minecraft:large_dripstone","minecraft:pointed_dripstone"],9:["soulcore:crystal_spire_emerald","soulcore:crystal_spire_turquoise","soulcore:crystal_spire_blue","soulcore:crystal_spire_violet","soulcore:crystal_spire_rose","soulcore:crystal_spire_gold","minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen"]},
+  "crystal_mire": {2:["soulcore:violet_cathedral","soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode"],7:["minecraft:large_dripstone","minecraft:pointed_dripstone"],9:["soulcore:crystal_spire_emerald_underend","soulcore:crystal_spire_turquoise_underend","soulcore:crystal_spire_blue_underend","soulcore:crystal_spire_violet_underend","soulcore:crystal_spire_rose_underend","soulcore:crystal_spire_gold_underend","minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen"]},
   "dead_stars": {7:["minecraft:sculk_vein"],9:["minecraft:glow_lichen"]},
   "echo_fields": {9:["minecraft:cave_vines","minecraft:spore_blossom"]},
   "obsidian_ridges": {2:["minecraft:basalt_pillar"],9:["minecraft:glow_lichen"]},
@@ -466,7 +466,7 @@ DETAIL_FEATURES = {
   "floating_crown": {9:["minecraft:flower_meadow","minecraft:patch_tall_grass"]}
  },
  "nether": {
-  "crystal_caverns": {2:["soulcore:nether_prism"],9:["soulcore:crystal_spire_emerald","soulcore:crystal_spire_turquoise","soulcore:crystal_spire_blue","soulcore:crystal_spire_violet","soulcore:crystal_spire_rose","soulcore:crystal_spire_gold"]},
+  "crystal_caverns": {2:["soulcore:nether_prism"],9:["soulcore:crystal_spire_emerald_nether","soulcore:crystal_spire_turquoise_nether","soulcore:crystal_spire_blue_nether","soulcore:crystal_spire_violet_nether","soulcore:crystal_spire_rose_nether","soulcore:crystal_spire_gold_nether"]},
   "crimson_thickets": {9:["minecraft:weeping_vines","minecraft:crimson_fungi"]},
   "obsidian_mountains": {2:["minecraft:basalt_pillar"],4:["minecraft:small_basalt_columns"]},
   "ashen_sea": {7:["minecraft:patch_soul_fire","minecraft:glowstone_extra"]},
@@ -622,18 +622,19 @@ def make_soulcore_features():
           }
         }
         write_json(ROOT / "worldgen/configured_feature" / f"{name}.json", configured)
-        write_json(ROOT / "worldgen/placed_feature" / f"{name}.json", {
-          "feature":f"soulcore:{name}",
-          "placement":[
-            {"type":"minecraft:rarity_filter","chance":chance},
-            {"type":"minecraft:count","count":{"type":"minecraft:uniform",
-                                                "min_inclusive":1,"max_inclusive":count}},
-            {"type":"minecraft:in_square"},
-            {"type":"minecraft:height_range","height":{"type":"minecraft:uniform",
-              "min_inclusive":{"absolute":min_y},"max_inclusive":{"absolute":max_y}}},
-            {"type":"minecraft:biome"}
-          ]
-        })
+        for suffix, low_y, high_y in (("underend", -56, 24), ("nether", 8, 210)):
+            write_json(ROOT / "worldgen/placed_feature" / f"{name}_{suffix}.json", {
+              "feature":f"soulcore:{name}",
+              "placement":[
+                {"type":"minecraft:rarity_filter","chance":chance},
+                {"type":"minecraft:count","count":{"type":"minecraft:uniform",
+                                                    "min_inclusive":1,"max_inclusive":count}},
+                {"type":"minecraft:in_square"},
+                {"type":"minecraft:height_range","height":{"type":"minecraft:uniform",
+                  "min_inclusive":{"absolute":low_y},"max_inclusive":{"absolute":high_y}}},
+                {"type":"minecraft:biome"}
+              ]
+            })
 
     spire_palettes = [
       ("emerald","minecraft:emerald_block","minecraft:lime_stained_glass",13,8,3,1,3,-56,24,2),
