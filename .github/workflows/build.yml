@@ -196,15 +196,14 @@ jobs:
               assert dimension["type"] == f"soulcore:{name}_type", name
               assert dimension["generator"]["settings"] == f"soulcore:{name}", name
               assert (soul / "dimension_type" / f"{name}_type.json").exists(), name
+              assert (soul / "worldgen" / "noise_settings" / f"{name}.json").exists(), name
           far_end = json.loads((soul / "dimension" / "far_end.json").read_text())
           assert far_end["type"] == "minecraft:the_end"
           assert far_end["generator"]["settings"] == "minecraft:end"
           assert far_end["generator"]["biome_source"]["biome"] == "minecraft:the_end"
-          assert "FAR_END_KEY" in core_source if "core_source" in locals() else True
-              assert (soul / "worldgen" / "noise_settings" / f"{name}.json").exists(), name
-
           # Keep Java biome-teleport command names synchronized with generated biomes.
           core_source = Path("src/main/java/ru/soulsmp/soulcore/SoulCore.java").read_text()
+          assert "FAR_END_KEY" in core_source, "Far End dimension key is missing from SoulCore"
           for dimension in expected_dimensions:
               match = re.search(rf'"{dimension}",\s*Set\.of\((.*?)\)', core_source, re.S)
               assert match, f"Missing {dimension} biome command registry"
