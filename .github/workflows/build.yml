@@ -255,6 +255,10 @@ jobs:
           structure_sets = list((soul / "worldgen" / "structure_set").glob("*.json"))
           assert not structures, f"Story structures must be schematics, found: {[p.name for p in structures]}"
           assert not structure_sets, f"Story structure sets must be empty, found: {[p.name for p in structure_sets]}"
+          crystal_mire = json.loads((soul / "worldgen/biome/underend_crystal_mire.json").read_text())
+          assert set(crystal_mire.get("carvers", [])) == {
+              "minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"
+          }, "Crystal Mire must generate deep cave and canyon networks"
           nether_biomes = [p for p in biomes if p.name.startswith("nether_")]
           assert len(nether_biomes) == 6, f"Expected 6 custom Nether biomes, got {len(nether_biomes)}"
           biome_signatures = {}
@@ -399,7 +403,7 @@ jobs:
           print("Static datapack validation passed.")
           PY
           cd - >/dev/null
-          sed -i "s/^mod_version=.*/mod_version=0.6.16/" "$PROJECT_DIR/gradle.properties"
+          sed -i "s/^mod_version=.*/mod_version=0.6.17/" "$PROJECT_DIR/gradle.properties"
 
       - name: Upload worldgen preparation diagnostics
         if: always()
@@ -679,7 +683,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SoulCore-0.6.16-JAR
+          name: SoulCore-0.6.17-JAR
           path: |
             extracted/**/build/libs/*.jar
             !extracted/**/build/libs/*-sources.jar
