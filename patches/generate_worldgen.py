@@ -129,7 +129,12 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     source = urllib.request.urlopen(BASE.format(preset), timeout=30).read()
     data = json.loads(source)
     data["default_block"] = {"Name": block}
-    data["sea_level"] = {"underend": 0, "wormhole": 48, "iznanka": 63}[dim]
+    data["sea_level"] = {"underend": -64, "wormhole": 48, "iznanka": 63}[dim]
+    if dim == "underend":
+        # UnderEnd is a dry afterlife void, not a submerged dimension.
+        # With cave carvers enabled, an inherited water default caused
+        # thousands of flowing-fluid updates in newly carved chambers.
+        data["default_fluid"] = {"Name": "minecraft:air"}
     data["noise"]["min_y"] = min_y
     data["noise"]["height"] = height
     data["noise"]["size_horizontal"] = 2 if dim in ("underend", "wormhole") else 1
