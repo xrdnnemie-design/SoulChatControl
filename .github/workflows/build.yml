@@ -126,8 +126,6 @@ jobs:
           print("Registered SoulCore TAB packet mixin in fabric.mod.json.")
           PY
           cp patches/SoulCore.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/SoulCore.java"
-          # UnderEndDebugHudMixin is intentionally not installed:
-          # its getLeftText injection does not exist in Minecraft 1.21.11.
           cp patches/generate_worldgen.py "$PROJECT_DIR/generate_worldgen.py"
           cd "$PROJECT_DIR"
           python3 - <<'PY'
@@ -183,6 +181,9 @@ jobs:
           assert "PlayerListEntryMixin" in tab_mixin.get("mixins", []), "TAB prefix entry mixin class missing"
           assert "FireworkBoostRestrictionMixin" in tab_mixin.get("mixins", []), "Wormhole firework boost restriction missing"
           assert "WormholeDebugHudMixin" in tab_mixin.get("client", []), "Wormhole coordinate distortion client mixin missing"
+          assert "UnderEndDebugHudMixin" in tab_mixin.get("client", []), "UnderEnd coordinate obfuscation client mixin missing"
+          mixin_dir = Path("src/main/java/ru/soulsmp/soulcore/mixin")
+          assert (mixin_dir / "UnderEndDebugHudMixin.java").exists(), "UnderEnd client mixin source is missing"
           for path in root.rglob("*.json"):
               try:
                   json.loads(path.read_text(encoding="utf-8"))
