@@ -1051,6 +1051,6 @@ for dim, rows in SETS.items():
     }
     write_json(ROOT / "dimension" / f"{dim}.json", dimension)
 
-print("Generated 36 distinct SoulCore biomes with biome-specific feature signatures, UnderEnd grave markers, Wormhole acid basins, Nether hanging-vine caverns, separate WorldEdit schematics for story builds, and expanded terrain profiles.")
+print("Generated 36 SoulCore biomes with biome-specific feature signatures, UnderEnd grave markers, Wormhole acid basins, separate WorldEdit schematics for story builds, and expanded terrain profiles.")
 
 # Nether biome climate ranges tuned to leave distinct selection regions.
