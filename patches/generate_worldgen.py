@@ -112,13 +112,17 @@ POINTS = [
 # Amplified terrain has a narrower useful temperature/humidity region.
 # Keep Wormhole's ten biomes in a compact, reachable climate grid.
 WORMHOLE_POINTS = [
- (-0.4,-0.2),(-0.2,-0.2),(0.0,-0.2),(0.2,-0.2),(0.4,-0.2),
- (-0.4,0.2),(-0.2,0.2),(0.0,0.2),(0.2,0.2),(0.4,0.2)
+ (-0.80,-0.65),(-0.40,-0.25),(0.00,0.15),(0.40,0.55),(0.80,0.85),
+ (-0.80,0.65),(-0.40,0.25),(0.00,-0.15),(0.40,-0.55),(0.80,-0.85)
+]
+IZNANKA_POINTS = [
+ (-0.85,0.85),(-0.45,0.45),(-0.05,0.05),(0.35,-0.35),(0.75,-0.75),
+ (-0.85,-0.85),(-0.45,-0.45),(-0.05,-0.05),(0.35,0.35),(0.75,0.75)
 ]
 BIOME_POINTS = {
  "underend": POINTS,
  "wormhole": WORMHOLE_POINTS,
- "iznanka": WORMHOLE_POINTS
+ "iznanka": IZNANKA_POINTS
 }
 
 def write_json(path, data):
@@ -148,6 +152,33 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
             data["noise_router"][sampler_key] = overworld_router[sampler_key]
         for climate_key in ("temperature", "vegetation"):
             data["noise_router"][climate_key]["xz_scale"] *= 0.5
+    # Dimension-specific density shaping: regional climate now affects landform
+    # relief as well as biome selection. The Overworld preset remains untouched.
+    base_density = json.loads(json.dumps(data["noise_router"]["final_density"]))
+    if dim == "wormhole":
+        climate_relief = {
+          "type":"minecraft:add",
+          "argument1":{"type":"minecraft:mul","argument1":0.22,
+                       "argument2":data["noise_router"]["continents"]},
+          "argument2":{"type":"minecraft:mul","argument1":0.12,
+                       "argument2":data["noise_router"]["ridges"]}
+        }
+        data["noise_router"]["final_density"] = {
+          "type":"minecraft:add","argument1":base_density,"argument2":climate_relief
+        }
+        data["noise"]["size_horizontal"] = 1
+    elif dim == "iznanka":
+        climate_relief = {
+          "type":"minecraft:add",
+          "argument1":{"type":"minecraft:mul","argument1":-0.18,
+                       "argument2":data["noise_router"]["erosion"]},
+          "argument2":{"type":"minecraft:mul","argument1":0.16,
+                       "argument2":data["noise_router"]["ridges"]}
+        }
+        data["noise_router"]["final_density"] = {
+          "type":"minecraft:add","argument1":base_density,"argument2":climate_relief
+        }
+        data["noise"]["size_horizontal"] = 2
     surfaces = {
       "underend": [
         ["minecraft:gray_concrete", "minecraft:polished_deepslate", "minecraft:deepslate"],
@@ -257,16 +288,8 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     write_json(ROOT / "worldgen/noise_settings" / f"{dim}.json", data)
 
 def make_vanilla_world_profiles():
-    # Amplified terrain gives the Overworld much larger mountain systems while
-    # retaining vanilla biome surfaces, ores, caves, and climate selection.
-    overworld = json.loads(urllib.request.urlopen(BASE.format("amplified"), timeout=30).read())
-    overworld["noise"]["size_horizontal"] = 2
-    overworld["sea_level"] = 70
-    for climate_key in ("temperature", "vegetation"):
-        climate = overworld["noise_router"].get(climate_key)
-        if isinstance(climate, dict) and "xz_scale" in climate:
-            climate["xz_scale"] *= 0.75
-    write_json(MINECRAFT_ROOT / "worldgen/noise_settings/overworld.json", overworld)
+    # Keep the user's Overworld generator untouched. Only the custom Nether
+    # receives an expanded profile; SoulCore dimensions own their noise settings.
 
     # Extend the Nether's density field vertically so its terrain can occupy
     # the full 0..255 build range instead of clustering around the old 0..127 band.
@@ -999,6 +1022,6 @@ for dim, rows in SETS.items():
     }
     write_json(ROOT / "dimension" / f"{dim}.json", dimension)
 
-print("Generated 36 SoulCore biomes with biome-specific feature signatures, UnderEnd grave markers, Wormhole acid basins, separate WorldEdit schematics for story builds, and expanded terrain profiles.")
+print("Generated 36 SoulCore biomes with separate dimension density profiles, distinct Wormhole/Iznanka climate maps, biome feature signatures, crystal chambers, and WorldEdit-only story builds.")
 
 # Nether biome climate ranges tuned to leave distinct selection regions.
