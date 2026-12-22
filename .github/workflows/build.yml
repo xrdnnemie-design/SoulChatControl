@@ -86,6 +86,8 @@ jobs:
 
       - name: Apply SoulCore implementation
         run: |
+          set -euxo pipefail
+          echo "STAGE: copy Java sources"
           cp patches/SoulCore.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/SoulCore.java"
           cp patches/PlayerListEntryMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/PlayerListEntryMixin.java"
           cp patches/FireworkBoostRestrictionMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/FireworkBoostRestrictionMixin.java"
@@ -142,7 +144,9 @@ jobs:
                           seen.add(key.value)
           print("Worldgen source has no duplicate literal dictionary keys.")
           PY
+          echo "STAGE: generate worldgen"
           python3 generate_worldgen.py
+          echo "STAGE: package built-in datapack resources"
           python3 - <<'PY'
           import json
           import shutil
@@ -162,6 +166,7 @@ jobs:
           }, indent=2) + "\n", encoding="utf-8")
           print("Registered-pack resources prepared for Minecraft 1.21.11.")
           PY
+          echo "STAGE: static datapack validation"
           python3 - <<'PY'
           import json
           import os
