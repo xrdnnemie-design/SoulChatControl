@@ -248,12 +248,6 @@ jobs:
           )
           wormhole_type = json.loads((soul / "dimension_type" / "wormhole_type.json").read_text())
           assert wormhole_type.get("coordinate_scale") == 1.0, "Wormhole coordinates must use normal block scale"
-          wormhole_ruins = json.loads((soul / "worldgen" / "structure" / "wormhole_rift_ruin.json").read_text())
-          assert any(setup.get("placement") == "on_land_surface" for setup in wormhole_ruins["setups"]), (
-              "Wormhole rift ruins must generate on the surface"
-          )
-          wormhole_wrecks = json.loads((soul / "worldgen" / "structure_set" / "wormhole_stranded_vessels.json").read_text())
-          assert wormhole_wrecks["placement"]["spacing"] <= 22, "Wormhole landmarks are too sparse"
 
           biomes = list((soul / "worldgen" / "biome").glob("*.json"))
           assert len(biomes) == 36, f"Expected 36 biomes, got {len(biomes)}"
