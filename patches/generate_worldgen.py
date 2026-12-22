@@ -387,7 +387,7 @@ def hex_color(value):
 BIOME_FEATURES = {
  "underend": {
   "ashen_wastes": {9:["minecraft:patch_dead_bush","soulcore:grave_markers"]},
-  "crystal_mire": {2:["minecraft:amethyst_geode","soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode"],7:["minecraft:pointed_dripstone","minecraft:large_dripstone"],9:["minecraft:glow_lichen","minecraft:spore_blossom","minecraft:cave_vines"]},
+  "crystal_mire": {2:["soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode"],7:["minecraft:pointed_dripstone","minecraft:large_dripstone"],9:["minecraft:glow_lichen","minecraft:spore_blossom","minecraft:cave_vines"]},
   "dead_stars": {7:["minecraft:sculk_patch_deep_dark","minecraft:sculk_vein"],9:["soulcore:grave_markers_cracked"]},
   "echo_fields": {9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen","soulcore:grave_lights"]},
   "obsidian_ridges": {2:["minecraft:basalt_pillar"],4:["minecraft:large_basalt_columns"],9:["soulcore:grave_markers"]},
@@ -436,7 +436,7 @@ BIOME_FEATURES = {
 DETAIL_FEATURES = {
  "underend": {
   "ashen_wastes": {9:["minecraft:patch_dead_bush","minecraft:glow_lichen"]},
-  "crystal_mire": {2:["soulcore:violet_cathedral","soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode"],7:["minecraft:large_dripstone","minecraft:pointed_dripstone"],9:["soulcore:crystal_spire_emerald_underend","soulcore:crystal_spire_turquoise_underend","soulcore:crystal_spire_blue_underend","soulcore:crystal_spire_violet_underend","soulcore:crystal_spire_rose_underend","soulcore:crystal_spire_gold_underend","minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen"]},
+  "crystal_mire": {9:["soulcore:crystal_spire_emerald_underend","soulcore:crystal_spire_violet_underend","soulcore:crystal_spire_gold_underend","minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen"]},
   "dead_stars": {7:["minecraft:sculk_vein"],9:["minecraft:glow_lichen"]},
   "echo_fields": {9:["minecraft:cave_vines","minecraft:spore_blossom"]},
   "obsidian_ridges": {2:["minecraft:basalt_pillar"],9:["minecraft:glow_lichen"]},
@@ -480,7 +480,7 @@ DETAIL_FEATURES = {
 BIOME_ACCENTS = {
  "underend": {
   "ashen_wastes": {9:["soulcore:grave_markers","minecraft:glow_lichen"]},
-  "crystal_mire": {2:["soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode"],7:["minecraft:large_dripstone","minecraft:pointed_dripstone"]},
+  "crystal_mire": {9:["minecraft:spore_blossom","minecraft:glow_lichen"]},
   "dead_stars": {7:["minecraft:sculk_vein"],9:["soulcore:grave_markers_cracked"]},
   "echo_fields": {9:["soulcore:grave_lights","minecraft:spore_blossom"]},
   "obsidian_ridges": {2:["minecraft:basalt_pillar"],9:["soulcore:grave_markers_cracked"]},
@@ -569,7 +569,7 @@ def make_soulcore_features():
         write_json(ROOT / "worldgen/placed_feature" / f"{name}.json", {
           "feature":f"soulcore:{name}",
           "placement":[
-            {"type":"minecraft:rarity_filter","chance":chance},
+            {"type":"minecraft:rarity_filter","chance":chance * 2 if name in ("mire_crystal_geode", "emerald_crystal_geode", "quartz_crystal_geode") else chance},
             {"type":"minecraft:in_square"},
             {"type":"minecraft:height_range","height":{
               "type":"minecraft:uniform",
@@ -672,9 +672,9 @@ def make_soulcore_features():
             write_json(ROOT / "worldgen/placed_feature" / f"{name}_{suffix}.json", {
               "feature":f"soulcore:{name}",
               "placement":[
-                {"type":"minecraft:rarity_filter","chance":chance},
+                {"type":"minecraft:rarity_filter","chance":chance * 3 if suffix == "underend" else chance},
                 {"type":"minecraft:count","count":{"type":"minecraft:uniform",
-                                                    "min_inclusive":1,"max_inclusive":count}},
+                                                    "min_inclusive":1,"max_inclusive":1 if suffix == "underend" else count}},
                 {"type":"minecraft:in_square"},
                 {"type":"minecraft:height_range","height":{"type":"minecraft:uniform",
                   "min_inclusive":{"absolute":low_y},"max_inclusive":{"absolute":high_y}}},
