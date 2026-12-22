@@ -393,7 +393,7 @@ BIOME_FEATURES = {
   "obsidian_ridges": {2:["minecraft:basalt_pillar"],4:["minecraft:large_basalt_columns"],9:["soulcore:grave_markers"]},
   "soul_mist": {9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen","soulcore:grave_lights","soulcore:grave_markers_cracked"]},
   "black_ice": {4:["minecraft:ice_spike","minecraft:ice_patch","minecraft:blue_ice"],9:["soulcore:grave_markers","soulcore:grave_lights"]},
-  "shattered_crown": {2:["minecraft:amethyst_geode"],7:["minecraft:pointed_dripstone"],9:["soulcore:grave_markers_cracked","soulcore:grave_lights"]},
+  "shattered_crown": {2:["minecraft:amethyst_geode"],7:["minecraft:pointed_dripstone"],9:["soulcore:grave_markers_cracked","soulcore:grave_lights","soulcore:crystal_spire_rose_underend"]},
   "void_gardens": {9:["minecraft:rooted_azalea_tree","minecraft:spore_blossom","minecraft:cave_vines","soulcore:grave_markers","soulcore:crystal_spire_emerald_underend"]},
   "celestial_sky": {2:["minecraft:amethyst_geode"],9:["minecraft:glowstone_extra","minecraft:glow_lichen","soulcore:grave_lights","soulcore:crystal_spire_violet_underend"]}
  },
