@@ -387,7 +387,7 @@ def hex_color(value):
 BIOME_FEATURES = {
  "underend": {
   "ashen_wastes": {9:["minecraft:patch_dead_bush","soulcore:grave_markers"]},
-  "crystal_mire": {2:["soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode"],7:["minecraft:pointed_dripstone","minecraft:large_dripstone"],9:["minecraft:glow_lichen","minecraft:spore_blossom","minecraft:cave_vines"]},
+  "crystal_mire": {2:["soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode","soulcore:turquoise_crystal_geode","soulcore:rose_crystal_geode","soulcore:gold_crystal_geode"],7:["minecraft:pointed_dripstone","minecraft:large_dripstone"],9:["minecraft:glow_lichen","minecraft:spore_blossom","minecraft:cave_vines","soulcore:crystal_spire_emerald_underend","soulcore:crystal_spire_turquoise_underend","soulcore:crystal_spire_blue_underend","soulcore:crystal_spire_violet_underend","soulcore:crystal_spire_rose_underend","soulcore:crystal_spire_gold_underend"]},
   "dead_stars": {7:["minecraft:sculk_patch_deep_dark","minecraft:sculk_vein"],9:["soulcore:grave_markers_cracked"]},
   "echo_fields": {9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen","soulcore:grave_lights"]},
   "obsidian_ridges": {2:["minecraft:basalt_pillar"],4:["minecraft:large_basalt_columns"],9:["soulcore:grave_markers"]},
@@ -555,16 +555,19 @@ def make_soulcore_features():
             blocks["alternate_inner_layer_provider"]["state"]["Name"] = inner
             blocks["inner_placements"] = [{"Name": inner}]
         cfg = geode["config"]
-        cfg["layers"] = {"filling":1.8,"inner_layer":2.5*scale,
-                         "middle_layer":3.8*scale,"outer_layer":5.2*scale}
+        # Larger chambers: the inner room, mineral shell and outer mass
+        # scale together, producing explorable caverns rather than tiny vanilla
+        # geode bubbles. Rare placement keeps the landmarks special.
+        cfg["layers"] = {"filling":2.2,"inner_layer":3.2*scale,
+                         "middle_layer":5.0*scale,"outer_layer":7.0*scale}
         cfg["outer_wall_distance"] = {"type":"minecraft:uniform",
-                                      "min_inclusive":4,"max_inclusive":6}
+                                      "min_inclusive":6,"max_inclusive":9}
         cfg["distribution_points"] = {"type":"minecraft:uniform",
-                                      "min_inclusive":3,"max_inclusive":4}
-        cfg["max_gen_offset"] = 16
-        cfg["min_gen_offset"] = -16
-        cfg["noise_multiplier"] = 0.05
-        cfg["crack"]["base_crack_size"] = 2.0
+                                      "min_inclusive":4,"max_inclusive":6}
+        cfg["max_gen_offset"] = 24
+        cfg["min_gen_offset"] = -24
+        cfg["noise_multiplier"] = 0.035
+        cfg["crack"]["base_crack_size"] = 2.4
         write_json(ROOT / "worldgen/configured_feature" / f"{name}.json", geode)
         write_json(ROOT / "worldgen/placed_feature" / f"{name}.json", {
           "feature":f"soulcore:{name}",
@@ -608,11 +611,22 @@ def make_soulcore_features():
     # Crystal Mire: muddy cavern floors with several mineral families embedded
     # in broad, irregular geode chambers. These are deliberately rare landmarks.
     crystal_geode("mire_crystal_geode", "minecraft:mud",
-                  "minecraft:clay", "minecraft:amethyst_block", 18, -58, 20, 1.25)
+                  "minecraft:clay", "minecraft:amethyst_block", 28, -58, 20, 1.6)
     crystal_geode("emerald_crystal_geode", "minecraft:deepslate",
-                  "minecraft:tuff", "minecraft:emerald_block", 28, -54, 12, 0.9)
+                  "minecraft:tuff", "minecraft:emerald_block", 32, -54, 12, 1.35,
+                  crystal_accent=False)
     crystal_geode("quartz_crystal_geode", "minecraft:calcite",
-                  "minecraft:dripstone_block", "minecraft:quartz_block", 24, -42, 32, 1.0)
+                  "minecraft:dripstone_block", "minecraft:quartz_block", 30, -42, 32, 1.4,
+                  crystal_accent=False)
+    crystal_geode("turquoise_crystal_geode", "minecraft:stone",
+                  "minecraft:prismarine_bricks", "minecraft:prismarine", 34, -56, 16, 1.25,
+                  crystal_accent=False)
+    crystal_geode("rose_crystal_geode", "minecraft:deepslate",
+                  "minecraft:calcite", "minecraft:pink_concrete", 38, -52, 18, 1.2,
+                  crystal_accent=False)
+    crystal_geode("gold_crystal_geode", "minecraft:tuff",
+                  "minecraft:raw_gold_block", "minecraft:ochre_froglight", 42, -48, 22, 1.3,
+                  crystal_accent=False)
 
     # SoulCore crystal spires: tall, tapered mineral pillars with a distinct
     # colored core and translucent-looking crown. Six palettes share a shape
@@ -824,84 +838,6 @@ def make_biome(dim, row):
       "spawners": template.get("spawners", {}),
       "spawn_costs": template.get("spawn_costs", {})
     }
-
-def make_structures(dim, rows):
-    biome_ids = [f"soulcore:{dim}_{row[0]}" for row in rows]
-    structure_dir = ROOT / "worldgen/structure"
-    set_dir = ROOT / "worldgen/structure_set"
-
-    # Rare ruined portals reuse Minecraft's randomized ruined-portal loot.
-    portal_id = f"{dim}_rift_ruin"
-    # UnderEnd terrain reaches its build ceiling in places. Keep its rift ruins
-    # underground so portal template block entities are not clipped at the top.
-    portal_setups = [
-      {"air_pocket_probability":0.4,"can_be_cold":True,"mossiness":0.15,
-       "overgrown":False,"placement":"underground","replace_with_blackstone":False,
-       "vines":False,"weight":0.45}
-    ]
-    if dim != "underend":
-        # Wormhole rift ruins belong on the exposed landscape; only UnderEnd
-        # keeps its rifts buried to avoid clipping near its upper boundary.
-        portal_setups.insert(0, {
-          "air_pocket_probability":0.65,"can_be_cold":True,"mossiness":0.35,
-          "overgrown":True,"placement":"on_land_surface","replace_with_blackstone":False,
-          "vines":True,"weight":1.0
-        })
-    write_json(structure_dir / f"{portal_id}.json", {
-      "type":"minecraft:ruined_portal",
-      "biomes":biome_ids,
-      "setups":portal_setups,
-      "spawn_overrides":{},
-      "step":"surface_structures"
-    })
-    write_json(set_dir / f"{dim}_rift_ruins.json", {
-      "placement":{"type":"minecraft:random_spread","salt":734291 + list(SETS).index(dim)*7919,
-                   "separation":13,"spacing":39},
-      "structures":[{"structure":f"soulcore:{portal_id}","weight":1}]
-    })
-
-    # Place the second landmark only in biomes that fit its environment.
-    if dim == "underend":
-        key = f"{dim}_buried_city"
-        landmark_biomes = [f"soulcore:{dim}_{name}" for name in
-                           ("dead_stars", "echo_fields", "obsidian_ridges", "void_gardens")]
-        structure = {
-          "type":"minecraft:jigsaw","biomes":landmark_biomes,"max_distance_from_center":116,
-          "size":7,"spawn_overrides":{},"start_height":{"absolute":-27},
-          "start_jigsaw_name":"minecraft:city_anchor",
-          "start_pool":"minecraft:ancient_city/city_center",
-          "step":"underground_decoration","terrain_adaptation":"beard_box",
-          "use_expansion_hack":False
-        }
-        spacing, separation, salt = 52, 24, 918273
-    elif dim == "wormhole":
-        key = f"{dim}_stranded_vessels"
-        landmark_biomes = [f"soulcore:{dim}_{name}" for name in
-                           ("glass_marsh", "ashen_coast", "sunken_fields")]
-        structure = {
-          "type":"minecraft:shipwreck","biomes":landmark_biomes,"is_beached":True,
-          "spawn_overrides":{},"step":"surface_structures"
-        }
-        # Surface wrecks are intentionally frequent enough to be discoverable
-        # during normal exploration, rather than vanishingly rare landmarks.
-        spacing, separation, salt = 22, 8, 918274
-    else:
-        key = f"{dim}_forgotten_shelters"
-        landmark_biomes = [f"soulcore:{dim}_{name}" for name in
-                           ("mirror_pines", "pale_bloom", "blue_embers", "floating_crown")]
-        structure = {
-          "type":"minecraft:igloo","biomes":landmark_biomes,
-          "spawn_overrides":{},"step":"surface_structures"
-        }
-        spacing, separation, salt = 49, 20, 918275
-
-    write_json(structure_dir / f"{key}.json", structure)
-    write_json(set_dir / f"{key}.json", {
-      "placement":{"type":"minecraft:random_spread","salt":salt,
-                   "separation":separation,"spacing":spacing},
-      "structures":[{"structure":f"soulcore:{key}","weight":1}]
-    })
-
 
 
 NETHER_BIOMES = [
