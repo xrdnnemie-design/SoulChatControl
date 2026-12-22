@@ -450,6 +450,8 @@ jobs:
 
       - name: Runtime datapack and chunk-generation test
         run: |
+          set -euxo pipefail
+          exec > >(tee "$GITHUB_WORKSPACE/runtime-test.log") 2>&1
           cd "$PROJECT_DIR"
           mkdir -p run
           printf 'eula=true\n' > run/eula.txt
@@ -655,6 +657,14 @@ jobs:
               raise SystemExit("Minecraft reported a datapack or worldgen error.")
           print("Minecraft world load and dimension chunk-generation test passed.")
           PY
+
+      - name: Upload runtime test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoulCore-Runtime-Diagnostics
+          path: runtime-test.log
+          if-no-files-found: ignore
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
