@@ -254,8 +254,14 @@ jobs:
           assert len(biomes) == 36, f"Expected 36 biomes, got {len(biomes)}"
           nether_biomes = [p for p in biomes if p.name.startswith("nether_")]
           assert len(nether_biomes) == 6, f"Expected 6 custom Nether biomes, got {len(nether_biomes)}"
+          biome_signatures = {}
           for path in biomes:
               biome = json.loads(path.read_text())
+              signature = tuple(tuple(step) for step in biome.get("features", []))
+              assert signature not in biome_signatures, (
+                  f"Biome feature graph is duplicated: {path.stem} matches {biome_signatures.get(signature)}"
+              )
+              biome_signatures[signature] = path.stem
               assert len(biome.get("features", [])) == 11, f"Invalid feature steps: {path}"
               assert "carvers" in biome and "spawners" in biome, f"Incomplete biome: {path}"
               particles = biome.get("attributes", {}).get("minecraft:visual/ambient_particles", [])
