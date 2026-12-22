@@ -318,7 +318,8 @@ public class SoulCore implements ModInitializer {
     }
 
     private static void applyTeleportDarkness(ServerPlayerEntity player) {
-        // Ambient, particle-free, and hidden from the inventory effect list.
+        // Blindness briefly hides the destination; both effects expire without particles or HUD icons.
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 50, 0, true, false, false));
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 100, 0, true, false, false));
     }
 
