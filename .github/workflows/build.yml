@@ -236,6 +236,8 @@ jobs:
           assert "StatusEffects.DARKNESS" in transition_block, "Dimension transition darkness is missing"
           underend_noise = json.loads((soul / "worldgen" / "noise_settings" / "underend.json").read_text())
           assert underend_noise["noise"]["height"] == 384, "UnderEnd height must include inherited upper ore ranges"
+          assert underend_noise["sea_level"] == -64, "UnderEnd must not create a water table"
+          assert underend_noise["default_fluid"]["Name"] == "minecraft:air", "UnderEnd default fluid must be air"
           assert "minecraft:bedrock_roof" not in json.dumps(underend_noise["surface_rule"]), (
               "UnderEnd still has its bedrock roof rule"
           )
@@ -403,7 +405,7 @@ jobs:
           print("Static datapack validation passed.")
           PY
           cd - >/dev/null
-          sed -i "s/^mod_version=.*/mod_version=0.6.17/" "$PROJECT_DIR/gradle.properties"
+          sed -i "s/^mod_version=.*/mod_version=0.6.18/" "$PROJECT_DIR/gradle.properties"
 
       - name: Upload worldgen preparation diagnostics
         if: always()
@@ -683,7 +685,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SoulCore-0.6.17-JAR
+          name: SoulCore-0.6.18-JAR
           path: |
             extracted/**/build/libs/*.jar
             !extracted/**/build/libs/*-sources.jar
