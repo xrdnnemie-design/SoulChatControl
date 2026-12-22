@@ -970,6 +970,21 @@ def make_nether_biomes():
     dimension["generator"]["biome_source"] = {"type":"minecraft:multi_noise","biomes":entries}
     write_json(MINECRAFT_ROOT / "dimension" / "the_nether.json", dimension)
 
+def remove_story_structures():
+    # Story landmarks are distributed as standalone WorldEdit schematics,
+    # never as randomly generated world structures.
+    structure_dir = ROOT / "worldgen/structure"
+    set_dir = ROOT / "worldgen/structure_set"
+    names = (
+        "underend_rift_ruin", "underend_buried_city",
+        "wormhole_rift_ruin", "wormhole_stranded_vessels",
+        "iznanka_rift_ruin", "iznanka_forgotten_shelters",
+    )
+    for name in names:
+        (structure_dir / f"{name}.json").unlink(missing_ok=True)
+        (set_dir / f"{name}.json").unlink(missing_ok=True)
+
+
 def make_dimension_type(dim, min_y, height):
     data = json.loads(urllib.request.urlopen(DIMENSION_TYPE_BASE, timeout=30).read())
     sky, fog, cloud = DIMENSION_SKIES[dim]
@@ -992,6 +1007,7 @@ def make_dimension_type(dim, min_y, height):
     })
     write_json(ROOT / "dimension_type" / f"{dim}_type.json", data)
 
+remove_story_structures()
 make_vanilla_world_profiles()
 make_nether_biomes()
 
@@ -1015,7 +1031,6 @@ for dim, rows in SETS.items():
     preset, dimension_type, block, min_y, height = NOISE_PRESETS[dim]
     make_dimension_type(dim, min_y, height)
     make_noise_settings(dim, preset, block, min_y, height, rows)
-    make_structures(dim, rows)
     entries = []
     for i, row in enumerate(rows):
         name = row[0]
@@ -1036,6 +1051,6 @@ for dim, rows in SETS.items():
     }
     write_json(ROOT / "dimension" / f"{dim}.json", dimension)
 
-print("Generated 36 distinct SoulCore biomes with biome-specific feature signatures, UnderEnd grave markers, Wormhole acid basins, Nether hanging-vine caverns, six rare structure sets, and expanded terrain profiles.")
+print("Generated 36 distinct SoulCore biomes with biome-specific feature signatures, UnderEnd grave markers, Wormhole acid basins, Nether hanging-vine caverns, separate WorldEdit schematics for story builds, and expanded terrain profiles.")
 
 # Nether biome climate ranges tuned to leave distinct selection regions.
