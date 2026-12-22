@@ -804,6 +804,13 @@ def make_biome(dim, row):
       ]
     })
     features = template.get("features", [])
+    carvers = template.get("carvers", [])
+    # Crystal Mire is the one deliberately cave-heavy UnderEnd region:
+    # add the vanilla cave and canyon carvers to the otherwise floating-island
+    # dimension. Aquifers remain disabled in its noise settings, so the caves
+    # stay dry and expose the muddy strata and giant mineral chambers.
+    if dim == "underend" and name == "crystal_mire":
+      carvers = ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"]
     # Minecraft accepts biome feature-step arrays with omitted trailing empty steps;
     # normalize every generated biome to the full 11-step 1.21.11 layout.
     if len(features) > 11:
@@ -833,7 +840,7 @@ def make_biome(dim, row):
       "downfall": template.get("downfall", 0.0),
       "attributes": attributes,
       "effects": effects,
-      "carvers": template.get("carvers", []),
+      "carvers": carvers,
       "features": features,
       "spawners": template.get("spawners", {}),
       "spawn_costs": template.get("spawn_costs", {})
