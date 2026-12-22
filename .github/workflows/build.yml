@@ -229,6 +229,11 @@ jobs:
           )[0]
           assert "isOperator(ctx.getSource())" in chatmute_block
           assert "isHost(ctx.getSource())" not in chatmute_block
+          transition_block = core_source.split("private static void applyTeleportDarkness", 1)[1].split(
+              "private static void handleVoidTransitions", 1
+          )[0]
+          assert "StatusEffects.BLINDNESS" in transition_block, "Dimension transition fade is missing"
+          assert "StatusEffects.DARKNESS" in transition_block, "Dimension transition darkness is missing"
           underend_noise = json.loads((soul / "worldgen" / "noise_settings" / "underend.json").read_text())
           assert underend_noise["noise"]["height"] == 384, "UnderEnd height must include inherited upper ore ranges"
           assert "minecraft:bedrock_roof" not in json.dumps(underend_noise["surface_rule"]), (
