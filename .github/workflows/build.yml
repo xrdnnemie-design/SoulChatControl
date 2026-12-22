@@ -377,20 +377,9 @@ jobs:
                   if f"soulcore:{feature}" in encoded:
                       assert (soul / "worldgen/placed_feature" / f"{feature}.json").exists(), feature
 
-          structure_sets = list((soul / "worldgen" / "structure_set").glob("*.json"))
-          structures = list((soul / "worldgen" / "structure").glob("*.json"))
-          assert len(structure_sets) == 6, f"Expected 6 structure sets, got {len(structure_sets)}"
-          assert len(structures) == 6, f"Expected 6 structures, got {len(structures)}"
-
-          biome_ids = {f"soulcore:{path.stem}" for path in biomes}
-          structure_ids = {f"soulcore:{path.stem}" for path in structures}
-          for path in structures:
-              structure = json.loads(path.read_text())
-              assert set(structure["biomes"]).issubset(biome_ids), f"Unknown biome in {path}"
-          for path in structure_sets:
-              structure_set = json.loads(path.read_text())
-              for entry in structure_set["structures"]:
-                  assert entry["structure"] in structure_ids, f"Unknown structure in {path}"
+          # Story builds are distributed as standalone WorldEdit schematics.
+          assert not list((soul / "worldgen" / "structure").glob("*.json"))
+          assert not list((soul / "worldgen" / "structure_set").glob("*.json"))
 
           for path in [root / "minecraft/worldgen/noise_settings/overworld.json",
                        root / "minecraft/worldgen/noise_settings/nether.json",
