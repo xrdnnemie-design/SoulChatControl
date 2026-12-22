@@ -411,8 +411,18 @@ jobs:
 
       - name: Build
         run: |
+          set -euxo pipefail
+          exec > >(tee "$GITHUB_WORKSPACE/build.log") 2>&1
           cd "$PROJECT_DIR"
           gradle clean build --no-daemon
+
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoulCore-Build-Diagnostics
+          path: build.log
+          if-no-files-found: ignore
 
       - name: Verify packaged datapack matches generated resources
         run: |
