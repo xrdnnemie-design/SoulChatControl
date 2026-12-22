@@ -93,6 +93,7 @@ jobs:
           cp patches/PlayerListEntryMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/PlayerListEntryMixin.java"
           cp patches/FireworkBoostRestrictionMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/FireworkBoostRestrictionMixin.java"
           cp patches/WormholeDebugHudMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/WormholeDebugHudMixin.java"
+          cp patches/UnderEndDebugHudMixin.java "$PROJECT_DIR/src/main/java/ru/soulsmp/soulcore/mixin/UnderEndDebugHudMixin.java"
           python3 - <<'PY'
           import json
           import os
@@ -111,7 +112,7 @@ jobs:
               "package": "ru.soulsmp.soulcore.mixin",
               "compatibilityLevel": "JAVA_21",
               "mixins": ["PlayerListEntryMixin", "FireworkBoostRestrictionMixin"],
-              "client": ["WormholeDebugHudMixin"],
+              "client": ["WormholeDebugHudMixin", "UnderEndDebugHudMixin"],
               "injectors": {"defaultRequire": 1}
           }
           (resources / config_name).write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
