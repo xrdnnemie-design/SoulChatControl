@@ -809,6 +809,10 @@ def make_biome(dim, row):
         [feature for feature in step if feature.startswith("soulcore:")]
         for step in features
       ]
+      # UnderEnd has no vanilla feature baseline. Sort SoulCore-owned features
+      # inside each decoration step so biomes that share placed features keep
+      # one consistent global order and cannot form a cross-biome feature cycle.
+      features = [sorted(step) for step in features]
     return {
       "has_precipitation": template.get("has_precipitation", False),
       "temperature": template.get("temperature", 0.5),
