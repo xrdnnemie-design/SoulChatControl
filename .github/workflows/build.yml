@@ -255,8 +255,27 @@ jobs:
           assert len(biomes) == 36, f"Expected 36 biomes, got {len(biomes)}"
           structures = list((soul / "worldgen" / "structure").glob("*.json"))
           structure_sets = list((soul / "worldgen" / "structure_set").glob("*.json"))
-          assert not structures, f"Story structures must be schematics, found: {[p.name for p in structures]}"
-          assert not structure_sets, f"Story structure sets must be empty, found: {[p.name for p in structure_sets]}"
+          expected_structures = {"underend_ruins", "wormhole_ruins"}
+          assert {p.stem for p in structures} == expected_structures, (
+              f"Expected procedural UnderEnd/Wormhole structures, got {[p.stem for p in structures]}"
+          )
+          assert {p.stem for p in structure_sets} == expected_structures, (
+              f"Structure sets do not match expected ruins: {[p.stem for p in structure_sets]}"
+          )
+          for name in expected_structures:
+              structure = json.loads((soul / "worldgen/structure" / f"{name}.json").read_text())
+              pool = json.loads((soul / "worldgen/template_pool" / name / "start.json").read_text())
+              placement = json.loads((soul / "worldgen/structure_set" / f"{name}.json").read_text())
+              assert structure["type"] == "minecraft:jigsaw" and structure["size"] == 0
+              assert structure["start_pool"] == f"soulcore:{name}/start"
+              assert len(pool["elements"]) == 3, f"{name} must have three unique template variants"
+              assert placement["placement"]["type"] == "minecraft:random_spread"
+              for variant in range(3):
+                  prefix = "silent_citadel" if name == "underend_ruins" else "stranded_quarter"
+                  template = Path("src/main/resources/data/soulcore/structures") / name / f"{prefix}_{variant}.nbt"
+                  assert template.exists() and template.stat().st_size > 64, (
+                      f"Missing or empty structure template: {template}"
+                  )
           crystal_mire = json.loads((soul / "worldgen/biome/underend_crystal_mire.json").read_text())
           assert set(crystal_mire.get("carvers", [])) == {
               "minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"
@@ -383,9 +402,11 @@ jobs:
                   if f"soulcore:{feature}" in encoded:
                       assert (soul / "worldgen/placed_feature" / f"{feature}.json").exists(), feature
 
-          # Story builds are distributed as standalone WorldEdit schematics.
-          assert not list((soul / "worldgen" / "structure").glob("*.json"))
-          assert not list((soul / "worldgen" / "structure_set").glob("*.json"))
+          # Hand-built story landmarks remain external WorldEdit schematics;
+          # only environmental procedural ruins belong in worldgen registries.
+          assert {p.stem for p in (soul / "worldgen" / "structure").glob("*.json")} == {
+              "underend_ruins", "wormhole_ruins"
+          }
 
           for path in [root / "minecraft/worldgen/noise_settings/overworld.json",
                        root / "minecraft/worldgen/noise_settings/nether.json",
