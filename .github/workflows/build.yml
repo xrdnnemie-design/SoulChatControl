@@ -320,20 +320,26 @@ jobs:
                           f"{previous_step} and {step_index}"
                       )
 
-          # Custom Nether biomes may reuse only placed features already present
-          # in the canonical nether_wastes graph. Other vanilla biome feature
-          # lists can introduce global placed-feature dependency cycles.
+          # Nether biome profiles may add a small, curated set of geology features
+          # from the vanilla Basalt Deltas graph. All vanilla references are
+          # checked against the exact 1.21.11 data set below; runtime validation
+          # remains responsible for detecting placed-feature ordering cycles.
           baseline_url = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/worldgen/biome/nether_wastes.json"
           request = urllib.request.Request(baseline_url, headers={"User-Agent":"SoulCore-worldgen-validator"})
           with urllib.request.urlopen(request, timeout=20) as response:
               baseline = json.loads(response.read())
           baseline_features = {f for step in baseline["features"] for f in step}
+          curated_geology = {
+              "minecraft:delta", "minecraft:small_basalt_columns",
+              "minecraft:large_basalt_columns", "minecraft:basalt_blobs",
+              "minecraft:blackstone_blobs"
+          }
           for path in nether_biomes:
               biome = json.loads(path.read_text())
               custom_vanilla = {f for step in biome["features"] for f in step if f.startswith("minecraft:")}
-              assert custom_vanilla <= baseline_features, (
-                  f"{path.stem} adds vanilla placed features outside nether_wastes baseline: "
-                  f"{sorted(custom_vanilla - baseline_features)}"
+              assert custom_vanilla <= (baseline_features | curated_geology), (
+                  f"{path.stem} adds unapproved vanilla placed features: "
+                  f"{sorted(custom_vanilla - baseline_features - curated_geology)}"
               )
 
           # Validate vanilla placed-feature references against the 1.21.11
