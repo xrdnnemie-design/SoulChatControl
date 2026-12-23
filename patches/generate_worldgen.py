@@ -161,12 +161,15 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
         island_relief = {
           "type":"minecraft:add",
           "argument1":{"type":"minecraft:add",
-            "argument1":{"type":"minecraft:mul","argument1":0.42,
+            "argument1":{"type":"minecraft:mul","argument1":0.58,
                          "argument2":data["noise_router"]["ridges"]},
-            "argument2":{"type":"minecraft:mul","argument1":0.20,
+            "argument2":{"type":"minecraft:mul","argument1":0.28,
                          "argument2":data["noise_router"]["continents"]}},
-          "argument2":{"type":"minecraft:mul","argument1":-0.16,
-                       "argument2":data["noise_router"]["erosion"]}
+          "argument2":{"type":"minecraft:add",
+            "argument1":{"type":"minecraft:mul","argument1":-0.22,
+                         "argument2":data["noise_router"]["erosion"]},
+            "argument2":{"type":"minecraft:mul","argument1":0.12,
+                         "argument2":data["noise_router"]["vegetation"]}}
         }
         data["noise_router"]["final_density"] = {
           "type":"minecraft:add",
@@ -181,15 +184,18 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
         climate_relief = {
           "type":"minecraft:add",
           "argument1":{"type":"minecraft:add",
-            "argument1":{"type":"minecraft:mul","argument1":0.22,
+            "argument1":{"type":"minecraft:mul","argument1":0.30,
                          "argument2":data["noise_router"]["temperature"]},
-            "argument2":{"type":"minecraft:mul","argument1":0.18,
+            "argument2":{"type":"minecraft:mul","argument1":0.26,
                          "argument2":data["noise_router"]["vegetation"]}},
           "argument2":{"type":"minecraft:add",
-            "argument1":{"type":"minecraft:mul","argument1":0.16,
+            "argument1":{"type":"minecraft:mul","argument1":0.24,
                          "argument2":data["noise_router"]["continents"]},
-            "argument2":{"type":"minecraft:mul","argument1":0.12,
-                         "argument2":data["noise_router"]["ridges"]}}
+            "argument2":{"type":"minecraft:add",
+              "argument1":{"type":"minecraft:mul","argument1":0.28,
+                           "argument2":data["noise_router"]["ridges"]},
+              "argument2":{"type":"minecraft:mul","argument1":-0.18,
+                           "argument2":data["noise_router"]["erosion"]}}}
         }
         data["noise_router"]["final_density"] = {
           "type":"minecraft:add","argument1":base_density,"argument2":climate_relief
