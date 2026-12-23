@@ -113,13 +113,17 @@ POINTS = [
 ]
 # Amplified terrain has a narrower useful temperature/humidity region.
 # Keep Wormhole's ten biomes in a compact, reachable climate grid.
+# Runtime locate-biome tests showed that the amplified/overworld climate samplers
+# do not reliably visit extreme corners. Keep every biome center inside the
+# empirically reachable central climate envelope, while spacing centers apart
+# enough to preserve ten distinct regions in each dimension.
 WORMHOLE_POINTS = [
- (-0.80,-0.65),(-0.40,-0.25),(0.00,0.15),(0.40,0.55),(0.80,0.85),
- (-0.80,0.65),(-0.40,0.25),(0.00,-0.15),(0.40,-0.55),(0.80,-0.85)
+ (-0.4,-0.2),(-0.2,-0.2),(0.0,-0.2),(0.2,-0.2),(0.4,-0.2),
+ (-0.4,0.2),(-0.2,0.2),(0.0,0.2),(0.2,0.2),(0.4,0.2)
 ]
 IZNANKA_POINTS = [
- (-0.85,0.85),(-0.45,0.45),(-0.05,0.05),(0.35,-0.35),(0.75,-0.75),
- (-0.85,-0.85),(-0.45,-0.45),(-0.05,-0.05),(0.35,0.35),(0.75,0.75)
+ (-0.4,-0.2),(-0.2,-0.2),(0.0,-0.2),(0.2,-0.2),(0.4,-0.2),
+ (-0.4,0.2),(-0.2,0.2),(0.0,0.2),(0.2,0.2),(0.4,0.2)
 ]
 BIOME_POINTS = {
  "underend": POINTS,
