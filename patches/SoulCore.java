@@ -109,6 +109,7 @@ public class SoulCore implements ModInitializer {
         // Run before entity ticks so the player is transferred before vanilla void damage.
         ServerTickEvents.START_WORLD_TICK.register(SoulCore::handleVoidTransitions);
         ServerTickEvents.START_WORLD_TICK.register(SoulCore::handleStoryPortals);
+        ServerTickEvents.START_WORLD_TICK.register(SoulCore::handleIznankaRifts);
 
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             if (!"underend".equals(SETTINGS.spawnModes.get(newPlayer.getUuidAsString()))) return;
@@ -321,6 +322,41 @@ public class SoulCore implements ModInitializer {
         // Blindness briefly hides the destination; both effects expire without particles or HUD icons.
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 50, 0, true, false, false));
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 100, 0, true, false, false));
+    }
+
+    private static void handleIznankaRifts(ServerWorld world) {
+        if (!world.getRegistryKey().equals(World.OVERWORLD)) return;
+        ServerWorld iznanka = world.getServer().getWorld(IZNANKA_KEY);
+        if (iznanka == null) return;
+
+        for (ServerPlayerEntity player : List.copyOf(world.getPlayers())) {
+            BlockPos feet = player.getBlockPos();
+            // The marker is a lodestone embedded in a crying-obsidian portal
+            // floor. Search only a small local volume to keep the tick cost low.
+            BlockPos marker = null;
+            for (int dy = -3; dy <= 3 && marker == null; dy++) {
+                for (int dx = -2; dx <= 2 && marker == null; dx++) {
+                    for (int dz = -2; dz <= 2; dz++) {
+                        BlockPos candidate = feet.add(dx, dy, dz);
+                        if (!world.getBlockState(candidate).isOf(Blocks.LODESTONE)) continue;
+                        if (!world.getBlockState(candidate.add(2, 0, 0)).isOf(Blocks.CRYING_OBSIDIAN)
+                                || !world.getBlockState(candidate.add(-2, 0, 0)).isOf(Blocks.CRYING_OBSIDIAN)
+                                || !world.getBlockState(candidate.add(0, 0, 2)).isOf(Blocks.CRYING_OBSIDIAN)
+                                || !world.getBlockState(candidate.add(0, 0, -2)).isOf(Blocks.CRYING_OBSIDIAN)) continue;
+                        marker = candidate;
+                        break;
+                    }
+                }
+            }
+            if (marker == null || player.squaredDistanceTo(
+                    marker.getX() + 0.5, marker.getY() + 0.5, marker.getZ() + 0.5) > 25.0) continue;
+
+            BlockPos destination = findSafeSurface(iznanka, marker);
+            if (destination == null) continue;
+            player.teleport(iznanka, destination.getX() + 0.5, destination.getY(),
+                    destination.getZ() + 0.5, Set.of(), player.getYaw(), player.getPitch(), false);
+            applyTeleportDarkness(player);
+        }
     }
 
     private static void handleVoidTransitions(ServerWorld world) {
