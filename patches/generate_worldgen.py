@@ -511,12 +511,34 @@ BIOME_FEATURES = {
   "floating_crown": {9:["minecraft:trees_meadow","minecraft:flower_meadow","minecraft:forest_rock"]}
  },
  "nether": {
-  "crimson_thickets": {2:["soulcore:nether_crimson_core"]},
-  "obsidian_mountains": {2:["soulcore:nether_obsidian_core"]},
-  "ashen_sea": {2:["soulcore:nether_ashen_core"]},
-  "soul_forests": {2:["soulcore:nether_soul_core"]},
-  "crystal_caverns": {2:["soulcore:nether_prism"]},
-  "forgotten_lands": {2:["soulcore:nether_forgotten_core"]}
+  "crimson_thickets": {
+   2:["soulcore:nether_crimson_core"],
+   7:["minecraft:patch_crimson_roots"],
+   9:["minecraft:crimson_fungi","minecraft:crimson_forest_vegetation","minecraft:weeping_vines"]
+  },
+  "obsidian_mountains": {
+   4:["minecraft:delta","minecraft:small_basalt_columns","minecraft:large_basalt_columns"],
+   2:["soulcore:nether_obsidian_core"],
+   7:["minecraft:basalt_blobs","minecraft:blackstone_blobs"]
+  },
+  "ashen_sea": {
+   2:["soulcore:nether_ashen_core","minecraft:basalt_pillar"],
+   7:["minecraft:patch_soul_fire","minecraft:ore_soul_sand"],
+   9:["minecraft:spring_lava"]
+  },
+  "soul_forests": {
+   2:["soulcore:nether_soul_core"],
+   9:["minecraft:warped_fungi","minecraft:warped_forest_vegetation","minecraft:nether_sprouts","minecraft:twisting_vines"]
+  },
+  "crystal_caverns": {
+   2:["soulcore:nether_prism"],
+   9:["soulcore:crystal_spire_emerald_nether","soulcore:crystal_spire_turquoise_nether","soulcore:crystal_spire_blue_nether","soulcore:crystal_spire_violet_nether","soulcore:crystal_spire_rose_nether","soulcore:crystal_spire_gold_nether"]
+  },
+  "forgotten_lands": {
+   2:["soulcore:nether_forgotten_core"],
+   7:["minecraft:patch_fire","minecraft:ore_magma","minecraft:ore_quartz_nether"],
+   9:["minecraft:brown_mushroom_normal","minecraft:red_mushroom_normal"]
+  }
  }
 }
 
@@ -560,7 +582,12 @@ DETAIL_FEATURES = {
   "floating_crown": {9:["minecraft:flower_meadow","minecraft:patch_tall_grass"]}
  },
  "nether": {
-  "crystal_caverns": {2:["soulcore:nether_prism"],9:["soulcore:crystal_spire_emerald_nether","soulcore:crystal_spire_turquoise_nether","soulcore:crystal_spire_blue_nether","soulcore:crystal_spire_violet_nether","soulcore:crystal_spire_rose_nether","soulcore:crystal_spire_gold_nether"]}
+  "crimson_thickets": {9:["minecraft:weeping_vines"]},
+  "obsidian_mountains": {4:["minecraft:large_basalt_columns"],7:["minecraft:blackstone_blobs"]},
+  "ashen_sea": {7:["minecraft:patch_soul_fire"]},
+  "soul_forests": {9:["minecraft:twisting_vines","minecraft:nether_sprouts"]},
+  "crystal_caverns": {9:["soulcore:crystal_spire_emerald_nether","soulcore:crystal_spire_turquoise_nether","soulcore:crystal_spire_blue_nether","soulcore:crystal_spire_violet_nether","soulcore:crystal_spire_rose_nether","soulcore:crystal_spire_gold_nether"]},
+  "forgotten_lands": {7:["minecraft:ore_magma","minecraft:ore_quartz_nether"]}
  }
 }
 
@@ -604,7 +631,12 @@ BIOME_ACCENTS = {
   "floating_crown": {9:["minecraft:trees_meadow","minecraft:forest_rock"]}
  },
  "nether": {
-  "crystal_caverns": {2:["soulcore:nether_prism"]}
+  "crimson_thickets": {7:["minecraft:patch_crimson_roots"]},
+  "obsidian_mountains": {4:["minecraft:small_basalt_columns"]},
+  "ashen_sea": {7:["minecraft:ore_soul_sand"]},
+  "soul_forests": {9:["minecraft:warped_fungi"]},
+  "crystal_caverns": {2:["soulcore:nether_prism"]},
+  "forgotten_lands": {7:["minecraft:patch_fire"]}
  }
 }
 
@@ -982,6 +1014,11 @@ def make_nether_biomes():
         canonical_nether_features = get_biome_template("nether_wastes").get("features", [])
         template["features"] = list(canonical_nether_features)
         template["features"] += [[] for _ in range(11 - len(template["features"]))]
+        # Nether Wastes has mushroom patches in its final decoration step.
+        # Remove that generic vegetation layer: each SoulCore Nether biome
+        # receives its own curated flora/geology plan below instead of all six
+        # looking like Nether Wastes with a different floor palette.
+        template["features"][9] = []
         template["features"] = add_biome_signature("nether", name, template["features"])
         # Nether custom biomes retain only the canonical Nether Wastes
         # vanilla feature graph; visual identity comes from SoulCore-owned
