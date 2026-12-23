@@ -152,6 +152,27 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
             data["noise_router"][sampler_key] = overworld_router[sampler_key]
         for climate_key in ("temperature", "vegetation"):
             data["noise_router"][climate_key]["xz_scale"] *= 0.5
+        # The vanilla floating-islands preset has a very smooth, sparse density
+        # field. Increase horizontal sampling detail and let the overworld
+        # continental/ridge samplers deform the island mass itself, producing
+        # broken cliffs, terraces, ridgelines and irregular island edges.
+        data["noise"]["size_horizontal"] = 1
+        island_density = data["noise_router"]["final_density"]
+        island_relief = {
+          "type":"minecraft:add",
+          "argument1":{"type":"minecraft:add",
+            "argument1":{"type":"minecraft:mul","argument1":0.42,
+                         "argument2":data["noise_router"]["ridges"]},
+            "argument2":{"type":"minecraft:mul","argument1":0.20,
+                         "argument2":data["noise_router"]["continents"]}},
+          "argument2":{"type":"minecraft:mul","argument1":-0.16,
+                       "argument2":data["noise_router"]["erosion"]}
+        }
+        data["noise_router"]["final_density"] = {
+          "type":"minecraft:add",
+          "argument1":island_density,
+          "argument2":island_relief
+        }
     # Dimension-specific density shaping: temperature/vegetation climate fields
     # influence relief, so biome climate regions also produce different terrain.
     # The Overworld preset remains untouched.
