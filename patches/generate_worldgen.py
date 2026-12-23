@@ -161,14 +161,14 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
         island_relief = {
           "type":"minecraft:add",
           "argument1":{"type":"minecraft:add",
-            "argument1":{"type":"minecraft:mul","argument1":0.58,
+            "argument1":{"type":"minecraft:mul","argument1":0.96,
                          "argument2":data["noise_router"]["ridges"]},
-            "argument2":{"type":"minecraft:mul","argument1":0.28,
+            "argument2":{"type":"minecraft:mul","argument1":0.52,
                          "argument2":data["noise_router"]["continents"]}},
           "argument2":{"type":"minecraft:add",
-            "argument1":{"type":"minecraft:mul","argument1":-0.22,
+            "argument1":{"type":"minecraft:mul","argument1":-0.42,
                          "argument2":data["noise_router"]["erosion"]},
-            "argument2":{"type":"minecraft:mul","argument1":0.12,
+            "argument2":{"type":"minecraft:mul","argument1":0.30,
                          "argument2":data["noise_router"]["vegetation"]}}
         }
         data["noise_router"]["final_density"] = {
@@ -184,17 +184,17 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
         climate_relief = {
           "type":"minecraft:add",
           "argument1":{"type":"minecraft:add",
-            "argument1":{"type":"minecraft:mul","argument1":0.30,
+            "argument1":{"type":"minecraft:mul","argument1":0.48,
                          "argument2":data["noise_router"]["temperature"]},
-            "argument2":{"type":"minecraft:mul","argument1":0.26,
+            "argument2":{"type":"minecraft:mul","argument1":0.42,
                          "argument2":data["noise_router"]["vegetation"]}},
           "argument2":{"type":"minecraft:add",
-            "argument1":{"type":"minecraft:mul","argument1":0.24,
+            "argument1":{"type":"minecraft:mul","argument1":0.58,
                          "argument2":data["noise_router"]["continents"]},
             "argument2":{"type":"minecraft:add",
-              "argument1":{"type":"minecraft:mul","argument1":0.28,
+              "argument1":{"type":"minecraft:mul","argument1":0.82,
                            "argument2":data["noise_router"]["ridges"]},
-              "argument2":{"type":"minecraft:mul","argument1":-0.18,
+              "argument2":{"type":"minecraft:mul","argument1":-0.48,
                            "argument2":data["noise_router"]["erosion"]}}}
         }
         data["noise_router"]["final_density"] = {
@@ -347,20 +347,29 @@ def make_vanilla_world_profiles():
     nether["noise"]["size_vertical"] = 1
     nether["sea_level"] = 64
 
-    # Add restrained multi-scale relief to the vanilla Nether density field.
-    # This changes actual terrain silhouettes (ridges, broken shelves and hollows),
-    # rather than only recolouring the surface. The vanilla density remains the base.
+    # Give the Nether a genuinely broken vertical profile. The vanilla density
+    # is only the structural starting point; broad continental/ridge signals
+    # now carve tall spines, deep troughs and suspended shelves instead of
+    # relying on a tiny surface-noise perturbation.
     original_density = nether["noise_router"]["final_density"]
-    detail_noise = {
-      "type":"minecraft:noise",
-      "noise":"minecraft:nether_state_selector",
-      "xz_scale":0.035,
-      "y_scale":0.018
+    nether_router = nether["noise_router"]
+    nether_relief = {
+      "type":"minecraft:add",
+      "argument1":{"type":"minecraft:add",
+        "argument1":{"type":"minecraft:mul","argument1":0.78,
+                     "argument2":nether_router["ridges"]},
+        "argument2":{"type":"minecraft:mul","argument1":0.42,
+                     "argument2":nether_router["continents"]}},
+      "argument2":{"type":"minecraft:add",
+        "argument1":{"type":"minecraft:mul","argument1":0.34,
+                     "argument2":nether_router["temperature"]},
+        "argument2":{"type":"minecraft:mul","argument1":-0.30,
+                     "argument2":nether_router["erosion"]}}
     }
     nether["noise_router"]["final_density"] = {
       "type":"minecraft:add",
       "argument1":original_density,
-      "argument2":{"type":"minecraft:mul","argument1":0.12,"argument2":detail_noise}
+      "argument2":nether_relief
     }
 
     # Biome-specific floor and ceiling strata. The vanilla bedrock boundaries
