@@ -1073,6 +1073,87 @@ def _add_line(blocks, start, end, block):
                        round(z1+(z2-z1)*t), block))
 
 
+
+def _add_underend_interior_detail(blocks, variant):
+    # Four small shrine rooms make the citadel explorable instead of a bare ring.
+    stone = ("minecraft:polished_deepslate", "minecraft:deepslate_bricks",
+             "minecraft:cracked_deepslate_bricks")[variant % 3]
+    trim = ("minecraft:obsidian", "minecraft:reinforced_deepslate",
+            "minecraft:polished_blackstone_bricks")[variant % 3]
+    accent = ("minecraft:amethyst_block", "minecraft:sculk",
+              "minecraft:crying_obsidian")[variant % 3]
+    rooms = [(4,4,4,9,7,9), (19,4,4,24,7,9),
+             (4,4,19,9,7,24), (19,4,19,24,7,24)]
+    for index, (x1,y1,z1,x2,y2,z2) in enumerate(rooms):
+        _add_box(blocks,x1,y1,z1,x2,y2,z2,stone,hollow=True)
+        # Broken roof ribs and a contrasting floor medallion.
+        for x in range(x1+1,x2):
+            if (x+index+variant)%2 == 0:
+                blocks.append((x,y2,z1,trim))
+                blocks.append((x,y2,z2,trim))
+        for z in range(z1+1,z2):
+            if (z+index)%2 == 0:
+                blocks.append((x1,y2,z,trim))
+                blocks.append((x2,y2,z,trim))
+        cx,cz=(x1+x2)//2,(z1+z2)//2
+        _add_box(blocks,cx-1, y1, cz-1, cx+1, y1, cz+1, trim)
+        blocks.extend([(cx,y1+1,cz,accent),(cx,y1+2,cz,accent)])
+        # Narrow openings facing the central court.
+        opening = (x2 if index in (0,2) else x1, y1+2, cz) if index in (0,2) else (cx,y1+2,z2 if index==1 else z1)
+        blocks.append((*opening, "minecraft:air"))
+    # Broken colonnade, floor inlays and hanging mineral ribs.
+    for x,z in ((11,5),(17,5),(11,23),(17,23),(5,11),(23,11),(5,17),(23,17)):
+        for y in range(1,8):
+            blocks.append((x,y,z,trim if y in (1,7) else stone))
+        blocks.append((x,8,z,accent))
+    for x in range(10,19):
+        for z in range(10,19):
+            if (x+z+variant)%3 == 0:
+                blocks.append((x,1,z,trim))
+    for start,end in (((8,12,8),(11,15,11)),((20,12,8),(17,15,11)),
+                      ((8,11,20),(11,15,17)),((20,13,20),(17,15,17))):
+        _add_line(blocks,start,end,trim)
+
+
+def _add_wormhole_interior_detail(blocks, variant):
+    foundation = ("minecraft:tuff_bricks", "minecraft:andesite",
+                  "minecraft:cracked_stone_bricks")[variant % 3]
+    wall = ("minecraft:mossy_stone_bricks", "minecraft:stone_bricks",
+            "minecraft:oxidized_cut_copper")[variant % 3]
+    accent = ("minecraft:oxidized_copper", "minecraft:lantern",
+              "minecraft:chain")[variant % 3]
+    # Interior floors, dividing walls, window frames and collapsed roof beams.
+    rooms = [(4,4,4,9,7,9), (19,4,4,26,9,10), (9,4,21,16,7,27)]
+    for index,(x1,y1,z1,x2,y2,z2) in enumerate(rooms):
+        _add_box(blocks,x1,y1,z1,x2,y1,z2,foundation)
+        for x in range(x1+1,x2):
+            if (x+variant+index)%2 == 0:
+                blocks.append((x,y2,z1,wall))
+        for z in range(z1+1,z2):
+            if (z+variant)%2 == 0:
+                blocks.append((x1,y2,z,wall))
+        # Interior partitions stop short of the roof, leaving sightlines through.
+        mid=(x1+x2)//2
+        for z in range(z1+1,z2):
+            if (z+index)%3 != 0:
+                blocks.append((mid,y1+1,z,wall))
+        for x,z in ((x1+1,z1+1),(x2-1,z1+1),(x1+1,z2-1),(x2-1,z2-1)):
+            for y in range(y1+1,y2):
+                blocks.append((x,y,z,foundation))
+        blocks.append(((x1+x2)//2,y1+1,(z1+z2)//2,accent))
+    # A second broken cross-street and a raised central platform.
+    for x in range(3,29):
+        if (x+variant)%5 not in (0,1):
+            blocks.append((x,2,17,foundation))
+    _add_box(blocks,12,3,12,18,4,18,wall)
+    _add_box(blocks,14,5,14,16,6,16,foundation)
+    # Repeated supports are deliberately interrupted to read as ruins.
+    for x,z,h in ((3,14,9),(27,14,8),(14,3,10),(14,27,7)):
+        for y in range(1,h):
+            if (y+variant)%5 != 0:
+                blocks.append((x,y,z,wall if y%3 else foundation))
+        blocks.append((x,h,z,accent))
+
 def _underend_template(variant):
     blocks = []
     stone = ("minecraft:polished_deepslate", "minecraft:deepslate_bricks",
@@ -1123,6 +1204,7 @@ def _underend_template(variant):
     # Scattered crystal / sculk clusters, not trees.
     for x, y, z in ((8,2,8),(20,2,8),(8,2,20),(20,2,20),(14,3,5),(5,3,14),(23,3,14)):
         blocks.extend([(x,y,z,accent),(x,y+1,z,accent)])
+    _add_underend_interior_detail(blocks, variant)
     palette = list(dict.fromkeys(b for _,_,_,b in blocks))
     return (29, 17, 29), palette, blocks
 
@@ -1180,6 +1262,7 @@ def _wormhole_template(variant):
     # Debris fans at both ends prevent a clean, symmetrical plaza look.
     for x,z in ((2,18),(6,18),(22,18),(28,19),(17,5),(4,12),(25,12)):
         blocks.extend([(x,2,z,foundation),(x+1,2,z,wall)])
+    _add_wormhole_interior_detail(blocks, variant)
     palette = list(dict.fromkeys(b for _,_,_,b in blocks))
     return (31, 16, 31), palette, blocks
 
