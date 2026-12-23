@@ -152,16 +152,23 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
             data["noise_router"][sampler_key] = overworld_router[sampler_key]
         for climate_key in ("temperature", "vegetation"):
             data["noise_router"][climate_key]["xz_scale"] *= 0.5
-    # Dimension-specific density shaping: regional climate now affects landform
-    # relief as well as biome selection. The Overworld preset remains untouched.
+    # Dimension-specific density shaping: temperature/vegetation climate fields
+    # influence relief, so biome climate regions also produce different terrain.
+    # The Overworld preset remains untouched.
     base_density = json.loads(json.dumps(data["noise_router"]["final_density"]))
     if dim == "wormhole":
         climate_relief = {
           "type":"minecraft:add",
-          "argument1":{"type":"minecraft:mul","argument1":0.22,
-                       "argument2":data["noise_router"]["continents"]},
-          "argument2":{"type":"minecraft:mul","argument1":0.12,
-                       "argument2":data["noise_router"]["ridges"]}
+          "argument1":{"type":"minecraft:add",
+            "argument1":{"type":"minecraft:mul","argument1":0.22,
+                         "argument2":data["noise_router"]["temperature"]},
+            "argument2":{"type":"minecraft:mul","argument1":0.18,
+                         "argument2":data["noise_router"]["vegetation"]}},
+          "argument2":{"type":"minecraft:add",
+            "argument1":{"type":"minecraft:mul","argument1":0.16,
+                         "argument2":data["noise_router"]["continents"]},
+            "argument2":{"type":"minecraft:mul","argument1":0.12,
+                         "argument2":data["noise_router"]["ridges"]}}
         }
         data["noise_router"]["final_density"] = {
           "type":"minecraft:add","argument1":base_density,"argument2":climate_relief
@@ -170,10 +177,16 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     elif dim == "iznanka":
         climate_relief = {
           "type":"minecraft:add",
-          "argument1":{"type":"minecraft:mul","argument1":-0.18,
-                       "argument2":data["noise_router"]["erosion"]},
-          "argument2":{"type":"minecraft:mul","argument1":0.16,
-                       "argument2":data["noise_router"]["ridges"]}
+          "argument1":{"type":"minecraft:add",
+            "argument1":{"type":"minecraft:mul","argument1":-0.18,
+                         "argument2":data["noise_router"]["erosion"]},
+            "argument2":{"type":"minecraft:mul","argument1":-0.15,
+                         "argument2":data["noise_router"]["temperature"]}},
+          "argument2":{"type":"minecraft:add",
+            "argument1":{"type":"minecraft:mul","argument1":0.20,
+                         "argument2":data["noise_router"]["vegetation"]},
+            "argument2":{"type":"minecraft:mul","argument1":0.16,
+                         "argument2":data["noise_router"]["ridges"]}}
         }
         data["noise_router"]["final_density"] = {
           "type":"minecraft:add","argument1":base_density,"argument2":climate_relief
