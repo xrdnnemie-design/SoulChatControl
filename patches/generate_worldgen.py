@@ -369,8 +369,11 @@ def make_vanilla_world_profiles():
       "argument2":{"type":"minecraft:add",
         "argument1":{"type":"minecraft:mul","argument1":0.34,
                      "argument2":nether_router["temperature"]},
-        "argument2":{"type":"minecraft:mul","argument1":-0.30,
-                     "argument2":nether_router["erosion"]}}
+        "argument2":{"type":"minecraft:add",
+          "argument1":{"type":"minecraft:mul","argument1":0.28,
+                       "argument2":nether_router["vegetation"]},
+          "argument2":{"type":"minecraft:mul","argument1":-0.30,
+                       "argument2":nether_router["erosion"]}}}
     }
     nether["noise_router"]["final_density"] = {
       "type":"minecraft:add",
@@ -1329,6 +1332,24 @@ def make_procedural_structures():
         pool_elements = []
         for variant in range(3):
             size, palette, blocks = cfg["builder"](variant)
+            # Give the two ruin systems enough footprint for real interiors,
+            # larger rooms and connected streets. Mineral landmarks keep their
+            # hand-authored scale so their silhouettes remain tall and sharp.
+            if name in ("underend_ruins", "wormhole_ruins"):
+                horizontal_scale = 1.5
+                vertical_scale = 1.35
+                new_width = round(size[0] * horizontal_scale)
+                new_height = round(size[1] * vertical_scale)
+                new_depth = round(size[2] * horizontal_scale)
+                old_cx, old_cz = (size[0] - 1) / 2, (size[2] - 1) / 2
+                new_cx, new_cz = (new_width - 1) / 2, (new_depth - 1) / 2
+                blocks = [
+                    (round((x - old_cx) * horizontal_scale + new_cx),
+                     round(y * vertical_scale),
+                     round((z - old_cz) * horizontal_scale + new_cz), block)
+                    for x, y, z, block in blocks
+                ]
+                size = (new_width, new_height, new_depth)
             template_id = f"{name}/{cfg['prefix']}_{variant}"
             write_structure_template(template_root / f"{template_id}.nbt", size, palette, blocks)
             pool_elements.append({
