@@ -1140,6 +1140,8 @@ def _iznanka_rift_template(variant):
                     blocks.append((x + side * offset, 3 - offset, z, stone))
         for x in range(center - half_width + 1, center + half_width):
             blocks.append((x, floor_y, z, "minecraft:deepslate"))
+            for y in range(floor_y + 1, 7):
+                blocks.append((x, y, z, "minecraft:air"))
     # Portal chamber at the ravine's center, with a recognizable glowing frame.
     px, pz, py = 22, 22, -1
     for x in range(px - 3, px + 4):
@@ -1167,7 +1169,10 @@ def _iznanka_rift_template(variant):
         y = 3 - step
         for x in range(px - 1, px + 2):
             blocks.append((x, y, z, stone if (x + step) % 3 else rift_edge))
-    size = (48, 16, 48)
+    # Structure template coordinates must be non-negative; lift the carved
+    # fissure geometry four blocks within its template bounding box.
+    blocks = [(x, y + 4, z, block) for x, y, z, block in blocks]
+    size = (48, 20, 48)
     return size, list(dict.fromkeys(block for _,_,_,block in blocks)), blocks
 
 
