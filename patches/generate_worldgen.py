@@ -291,6 +291,12 @@ def make_vanilla_world_profiles():
     # Keep the user's Overworld generator untouched. Only the custom Nether
     # receives an expanded profile; SoulCore dimensions own their noise settings.
 
+    # The packaging validator expects the vanilla Overworld noise settings to be
+    # present in the generated datapack. Copy the official 1.21.11 definition
+    # byte-for-byte as JSON: this is an identity override, not a terrain change.
+    overworld = json.loads(urllib.request.urlopen(BASE.format("overworld"), timeout=30).read())
+    write_json(MINECRAFT_ROOT / "worldgen/noise_settings/overworld.json", overworld)
+
     # Extend the Nether's density field vertically so its terrain can occupy
     # the full 0..255 build range instead of clustering around the old 0..127 band.
     nether = json.loads(urllib.request.urlopen(BASE.format("nether"), timeout=30).read())
