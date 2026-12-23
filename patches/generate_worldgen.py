@@ -933,10 +933,12 @@ def make_nether_biomes():
     for row, point in zip(NETHER_BIOMES, custom_points):
         name = row[0]
         template = make_biome("nether", row)
-        # Do not concatenate feature lists from unrelated vanilla biomes:
-        # their cross-step dependencies can form a Feature order cycle at datapack load.
-        # Keep the primary biome's complete, internally ordered feature graph.
-        template["features"] = list(template.get("features", []))
+        # Every custom Nether biome uses the exact Nether Wastes placed-feature
+        # graph. Its biome-specific identity is supplied by terrain surfaces,
+        # SoulCore features and climate placement, not foreign feature graphs
+        # whose cross-step dependencies can create a global ordering cycle.
+        canonical_nether_features = get_biome_template("nether_wastes").get("features", [])
+        template["features"] = list(canonical_nether_features)
         template["features"] += [[] for _ in range(11 - len(template["features"]))]
         template["features"] = add_biome_signature("nether", name, template["features"])
         # Nether custom biomes retain only the canonical Nether Wastes
