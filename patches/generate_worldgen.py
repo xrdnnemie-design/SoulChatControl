@@ -1114,6 +1114,63 @@ def _add_wormhole_interior_detail(blocks, variant):
                 blocks.append((x,y,z,wall if y%3 else foundation))
         blocks.append((x,h,z,accent))
 
+def _iznanka_rift_template(variant):
+    # A long, broken surface fissure. The portal sits inside the ravine,
+    # not over a void drop; the lodestone is the server-side activation marker.
+    palette = [
+      ("minecraft:deepslate_bricks", "minecraft:crying_obsidian", "minecraft:purple_stained_glass"),
+      ("minecraft:tuff_bricks", "minecraft:crying_obsidian", "minecraft:magenta_stained_glass"),
+      ("minecraft:polished_blackstone_bricks", "minecraft:crying_obsidian", "minecraft:amethyst_block")
+    ]
+    stone, rift_edge, portal_glow = palette[variant % 3]
+    blocks = []
+    # Jagged ravine lips, 35 blocks long, with irregular depth and width.
+    for z in range(3, 42):
+        center = 22 + ((z * 7 + variant * 11) % 5) - 2
+        half_width = 2 + ((z + variant * 3) % 3)
+        floor_y = 0 - ((z * 3 + variant) % 4)
+        for side in (-1, 1):
+            x = center + side * half_width
+            for y in range(floor_y, 4):
+                if (z * 5 + y * 3 + side + variant) % 9 != 0:
+                    blocks.append((x, y, z, rift_edge if y <= 1 else stone))
+            # Broken ledges and fractured stone teeth around the crack.
+            for offset in range(1, 4):
+                if (z + offset + variant) % 4 == 0:
+                    blocks.append((x + side * offset, 3 - offset, z, stone))
+        for x in range(center - half_width + 1, center + half_width):
+            blocks.append((x, floor_y, z, "minecraft:deepslate"))
+    # Portal chamber at the ravine's center, with a recognizable glowing frame.
+    px, pz, py = 22, 22, -1
+    for x in range(px - 3, px + 4):
+        for z in range(pz - 3, pz + 4):
+            blocks.append((x, py, z, "minecraft:crying_obsidian"))
+    # Lodestone marker beneath the portal center; nearby blocks make it unique.
+    blocks.append((px, py, pz, "minecraft:lodestone"))
+    for dx, dz in ((-2,0),(2,0),(0,-2),(0,2),(-2,-2),(2,2),(-2,2),(2,-2)):
+        blocks.append((px+dx, py, pz+dz, rift_edge))
+    # A vertical broken arch and luminous inner surface, not a Nether portal.
+    for y in range(0, 7):
+        for x in (px - 3, px + 3):
+            if (y + variant) % 5 != 0:
+                blocks.append((x, y, pz, rift_edge))
+    for y in range(1, 6):
+        blocks.append((px, y, pz - 3, stone))
+        blocks.append((px, y, pz + 3, stone))
+    for x in range(px - 2, px + 3):
+        for y in range(1, 6):
+            if (x + y + variant) % 4 != 0:
+                blocks.append((x, y, pz, portal_glow))
+    # Fractured stair-like access from the surface down to the portal.
+    for step in range(1, 8):
+        z = pz - 8 + step
+        y = 3 - step
+        for x in range(px - 1, px + 2):
+            blocks.append((x, y, z, stone if (x + step) % 3 else rift_edge))
+    size = (48, 16, 48)
+    return size, list(dict.fromkeys(block for _,_,_,block in blocks)), blocks
+
+
 def _underend_mineral_template(variant):
     # Large mineral formations are built from stone/crystal blocks, never logs
     # or foliage. Each variant has a different mineral family and silhouette.
@@ -1307,6 +1364,11 @@ def make_procedural_structures():
         (structure_root / f"{obsolete}.json").unlink(missing_ok=True)
         (set_root / f"{obsolete}.json").unlink(missing_ok=True)
     definitions = {
+      "iznanka_rifts": {
+        "biomes": ["#minecraft:is_overworld"],
+        "spacing": 72, "separation": 36, "salt": 7291043,
+        "builder": _iznanka_rift_template, "prefix": "surface_fissure"
+      },
       "underend_ruins": {
         "biomes": ["soulcore:underend_ashen_wastes", "soulcore:underend_dead_stars",
                    "soulcore:underend_echo_fields", "soulcore:underend_obsidian_ridges",
