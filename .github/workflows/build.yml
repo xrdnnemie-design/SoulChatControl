@@ -168,6 +168,7 @@ jobs:
           PY
           echo "STAGE: static datapack validation"
           python3 - <<'PY'
+          import gzip
           import json
           import os
           import re
@@ -276,6 +277,8 @@ jobs:
                   assert template.exists() and template.stat().st_size > 64, (
                       f"Missing or empty structure template: {template}"
                   )
+                  with gzip.open(template, "rb") as stream:
+                      assert stream.read(1) == b"\\x0a", f"Invalid compressed NBT root: {template}"
           crystal_mire = json.loads((soul / "worldgen/biome/underend_crystal_mire.json").read_text())
           assert set(crystal_mire.get("carvers", [])) == {
               "minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"
