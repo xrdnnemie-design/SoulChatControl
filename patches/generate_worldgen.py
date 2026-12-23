@@ -817,7 +817,9 @@ def make_biome(dim, row):
       "iznanka": "plains",
       "nether": "nether_wastes"
     }
-    source_name = canonical_sources[dim]
+    # Use each biome's own vanilla climate/ecology metadata as a starting point,
+    # never the same Plains template for every Wormhole and Iznanka region.
+    source_name = BIOME_SOURCES.get(dim, {}).get(name, canonical_sources[dim])
     template = get_biome_template(source_name)
     cloud = "#00FFFFFF" if dim == "underend" else "#55" + f"{sky:06X}"
     effects = {
@@ -839,6 +841,11 @@ def make_biome(dim, row):
     })
     features = template.get("features", [])
     carvers = template.get("carvers", [])
+    if dim in ("underend", "wormhole", "iznanka"):
+      # These dimensions use explicit per-biome feature plans below. Inheriting
+      # Plains/End feature baselines made unrelated vanilla vegetation appear
+      # in every biome and visually flattened the biome differences.
+      features = [[] for _ in range(11)]
     # Crystal Mire is the one deliberately cave-heavy UnderEnd region:
     # add the vanilla cave and canyon carvers to the otherwise floating-island
     # dimension. Aquifers remain disabled in its noise settings, so the caves
@@ -853,20 +860,10 @@ def make_biome(dim, row):
     features = add_biome_signature(dim, name, features)
     # UnderEnd is a void-island dimension, not a flooded cave network.
     # Keep any fluid-source feature out even if a future baseline changes.
-    if dim == "underend":
-      # End Highlands has a tiny feature baseline, but the biome-specific
-      # vanilla placed features added below can still create global ordering
-      # cycles between biome feature lists (Minecraft indexes placed features
-      # across every biome in a dimension). Keep UnderEnd's decoration graph
-      # fully SoulCore-owned and deterministic; its custom features do not
-      # depend on vanilla placed-feature ordering.
-      features = [
-        [feature for feature in step if feature.startswith("soulcore:")]
-        for step in features
-      ]
-      # UnderEnd has no vanilla feature baseline. Sort SoulCore-owned features
-      # inside each decoration step so biomes that share placed features keep
-      # one consistent global order and cannot form a cross-biome feature cycle.
+    if dim in ("underend", "wormhole", "iznanka"):
+      # Sort each decoration step consistently across the dimension. This
+      # avoids cross-biome placed-feature ordering cycles while retaining only
+      # the deliberately selected features for each biome.
       features = [sorted(step) for step in features]
     return {
       "has_precipitation": template.get("has_precipitation", False),
