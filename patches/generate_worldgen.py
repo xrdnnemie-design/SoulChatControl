@@ -532,7 +532,7 @@ BIOME_FEATURES = {
   },
   "crystal_caverns": {
    2:["soulcore:nether_prism"],
-   9:["soulcore:crystal_spire_emerald_nether"]
+   9:["soulcore:nether_prism"]
   },
   "forgotten_lands": {
    2:["soulcore:nether_forgotten_core"],
@@ -586,7 +586,7 @@ DETAIL_FEATURES = {
   "obsidian_mountains": {4:["minecraft:large_basalt_columns"],7:["minecraft:blackstone_blobs"]},
   "ashen_sea": {7:["minecraft:patch_soul_fire"]},
   "soul_forests": {9:["minecraft:twisting_vines","minecraft:nether_sprouts"]},
-  "crystal_caverns": {9:["soulcore:crystal_spire_emerald_nether"]},
+  "crystal_caverns": {9:["soulcore:nether_prism"]},
   "forgotten_lands": {7:["minecraft:ore_magma","minecraft:ore_quartz_nether"]}
  }
 }
