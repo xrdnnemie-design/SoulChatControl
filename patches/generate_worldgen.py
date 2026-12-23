@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 import json
+import gzip
+import struct
 import urllib.request
 from pathlib import Path
 
@@ -995,6 +997,259 @@ def make_nether_biomes():
     dimension["generator"]["biome_source"] = {"type":"minecraft:multi_noise","biomes":entries}
     write_json(MINECRAFT_ROOT / "dimension" / "the_nether.json", dimension)
 
+
+
+def _nbt_string(value):
+    raw = value.encode("utf-8")
+    return struct.pack(">H", len(raw)) + raw
+
+
+def _nbt_named(tag_type, name, payload):
+    return bytes([tag_type]) + _nbt_string(name) + payload
+
+
+def _nbt_compound(entries):
+    return b"".join(entries) + b"\x00"
+
+
+def _nbt_int(value):
+    return struct.pack(">i", value)
+
+
+def _nbt_int_array(values):
+    return struct.pack(">i", len(values)) + b"".join(_nbt_int(v) for v in values)
+
+
+def _nbt_list(element_type, payloads):
+    return bytes([element_type]) + struct.pack(">i", len(payloads)) + b"".join(payloads)
+
+
+def write_structure_template(path, size, palette, blocks):
+    # Vanilla structure-template NBT: DataVersion, size, palette, blocks, entities.
+    palette_tags = []
+    for block_name in palette:
+        palette_tags.append(_nbt_compound([
+            _nbt_named(8, "Name", _nbt_string(block_name))
+        ]))
+    block_tags = []
+    palette_index = {name: index for index, name in enumerate(palette)}
+    for x, y, z, block_name in blocks:
+        block_tags.append(_nbt_compound([
+            _nbt_named(11, "pos", _nbt_int_array((x, y, z))),
+            _nbt_named(3, "state", _nbt_int(palette_index[block_name]))
+        ]))
+    root = _nbt_compound([
+        _nbt_named(3, "DataVersion", _nbt_int(4671)),
+        _nbt_named(9, "size", _nbt_list(3, [_nbt_int(v) for v in size])),
+        _nbt_named(9, "palette", _nbt_list(10, palette_tags)),
+        _nbt_named(9, "blocks", _nbt_list(10, block_tags)),
+        _nbt_named(9, "entities", _nbt_list(10, [])),
+    ])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wb") as stream:
+        stream.write(b"\x0a" + _nbt_string("") + root)
+
+
+def _add_box(blocks, x1, y1, z1, x2, y2, z2, block, hollow=False):
+    for x in range(x1, x2 + 1):
+        for y in range(y1, y2 + 1):
+            for z in range(z1, z2 + 1):
+                if hollow and x1 < x < x2 and y1 < y < y2 and z1 < z < z2:
+                    continue
+                blocks.append((x, y, z, block))
+
+
+def _add_line(blocks, start, end, block):
+    x1, y1, z1 = start
+    x2, y2, z2 = end
+    steps = max(abs(x2-x1), abs(y2-y1), abs(z2-z1), 1)
+    for i in range(steps + 1):
+        t = i / steps
+        blocks.append((round(x1+(x2-x1)*t), round(y1+(y2-y1)*t),
+                       round(z1+(z2-z1)*t), block))
+
+
+def _underend_template(variant):
+    blocks = []
+    stone = ("minecraft:polished_deepslate", "minecraft:deepslate_bricks",
+             "minecraft:cracked_deepslate_bricks")[variant % 3]
+    trim = ("minecraft:obsidian", "minecraft:reinforced_deepslate",
+            "minecraft:polished_blackstone_bricks")[variant % 3]
+    accent = ("minecraft:amethyst_block", "minecraft:sculk",
+              "minecraft:crying_obsidian")[variant % 3]
+    # A broken circular sanctuary with an open, collapsed center.
+    for y in range(0, 3):
+        radius = 12 - (y // 2)
+        for x in range(-radius, radius + 1):
+            for z in range(-radius, radius + 1):
+                d = x*x + z*z
+                if (radius-1)**2 <= d <= radius**2:
+                    blocks.append((x+14, y, z+14, stone if y else trim))
+    # Four broken outer walls and corner buttresses.
+    for x in range(5, 24):
+        for y in range(2, 7):
+            if (x + variant) % 7 not in (0, 1):
+                blocks.append((x, y, 2, stone))
+                blocks.append((x, y, 26, stone))
+    for z in range(5, 24):
+        for y in range(2, 7):
+            if (z + variant) % 6 not in (0,):
+                blocks.append((2, y, z, stone))
+                blocks.append((26, y, z, stone))
+    for x, z in ((3,3),(25,3),(3,25),(25,25),(14,3),(14,25),(3,14),(25,14)):
+        height = 7 + ((x + z + variant) % 5)
+        for y in range(1, height):
+            blocks.append((x, y, z, trim if y in (1,height-1) else stone))
+        blocks.extend([(x+1,height-1,z,accent),(x-1,height-1,z,accent)])
+    # Central fractured dais and a deliberately incomplete spire.
+    _add_box(blocks, 10, 1, 10, 18, 2, 18, trim)
+    _add_box(blocks, 12, 3, 12, 16, 4, 16, stone, hollow=True)
+    for y in range(5, 14):
+        width = 2 if y < 9 else 1
+        for x in range(14-width, 15+width):
+            for z in range(14-width, 15+width):
+                if (x+z+y+variant) % 5:
+                    blocks.append((x, y, z, trim if y % 3 == 0 else stone))
+    # Four diagonal ribs make the silhouette read as a shattered crown.
+    for direction in (-1, 1):
+        _add_line(blocks, (7,7,7), (4,12,4), trim)
+        _add_line(blocks, (21,7,7), (24,11,4), trim)
+        _add_line(blocks, (7,7,21), (4,10,24), trim)
+        _add_line(blocks, (21,7,21), (24,13,24), trim)
+    # Scattered crystal / sculk clusters, not trees.
+    for x, y, z in ((8,2,8),(20,2,8),(8,2,20),(20,2,20),(14,3,5),(5,3,14),(23,3,14)):
+        blocks.extend([(x,y,z,accent),(x,y+1,z,accent)])
+    palette = list(dict.fromkeys(b for _,_,_,b in blocks))
+    return (29, 17, 29), palette, blocks
+
+
+def _wormhole_template(variant):
+    blocks = []
+    foundation = ("minecraft:tuff_bricks", "minecraft:andesite",
+                  "minecraft:cracked_stone_bricks")[variant % 3]
+    wall = ("minecraft:mossy_stone_bricks", "minecraft:stone_bricks",
+            "minecraft:oxidized_cut_copper")[variant % 3]
+    roof = ("minecraft:weathered_cut_copper", "minecraft:dark_oak_planks",
+            "minecraft:deepslate_tiles")[variant % 3]
+    accent = ("minecraft:oxidized_copper", "minecraft:lantern",
+              "minecraft:chain")[variant % 3]
+    # A fractured causeway across a dry sinkhole.
+    for x in range(2, 29):
+        for z in range(13, 17):
+            if (x + variant*3) % 9 not in (0, 1):
+                blocks.append((x, 1 + ((x+variant) % 2), z, foundation))
+    # Suspended broken bridge spans, with hanging supports.
+    for x in (5, 12, 20, 26):
+        for y in range(2, 6):
+            blocks.append((x, y, 14, wall))
+        blocks.append((x, 5, 13, accent))
+        blocks.append((x, 5, 15, accent))
+    # Three asymmetrical ruined buildings with open interiors.
+    buildings = [
+        (3, 3, 3, 10, 8, 10),
+        (18, 3, 3, 27, 11, 11),
+        (8, 3, 20, 17, 9, 28),
+    ]
+    for index, (x1,y1,z1,x2,y2,z2) in enumerate(buildings):
+        _add_box(blocks,x1,y1,z1,x2,y2,z2,wall,hollow=True)
+        for x in range(x1+1,x2):
+            if (x+index+variant)%3 == 0:
+                blocks.append((x,y2,z1,roof))
+        for z in range(z1+1,z2):
+            if (z+index)%3 == 0:
+                blocks.append((x1,y2,z,roof))
+        # Deliberate wall gaps, broken lintels and exposed beams.
+        for y in range(y1+2,y2):
+            blocks.append((x1,y,z1,wall))
+        blocks.append((x2,y2,z2,roof))
+        blocks.append((x1,y2,z2,accent))
+    # Leaning towers and snapped arches.
+    for x,z,h in ((5,6,12),(24,7,14),(13,24,10)):
+        for y in range(1,h):
+            xx = x + (1 if y > h//2 and variant == 1 else 0)
+            blocks.append((xx,y,z,foundation if y%4==0 else wall))
+        _add_line(blocks,(x, h-2, z),(x+3,h+1,z+2),roof)
+    # Broken arch over the road.
+    _add_line(blocks,(10,3,12),(10,8,12),wall)
+    _add_line(blocks,(10,8,12),(15,8,12),roof)
+    _add_line(blocks,(15,8,12),(15,3,12),wall)
+    # Debris fans at both ends prevent a clean, symmetrical plaza look.
+    for x,z in ((2,18),(6,18),(22,18),(28,19),(17,5),(4,12),(25,12)):
+        blocks.extend([(x,2,z,foundation),(x+1,2,z,wall)])
+    palette = list(dict.fromkeys(b for _,_,_,b in blocks))
+    return (31, 16, 31), palette, blocks
+
+
+def make_procedural_structures():
+    # These are environmental ruins, not the hand-built story landmarks.
+    # Each pool offers three independently generated NBT variants.
+    structure_root = ROOT / "worldgen/structure"
+    set_root = ROOT / "worldgen/structure_set"
+    pool_root = ROOT / "worldgen/template_pool"
+    template_root = ROOT / "structures"
+    definitions = {
+      "underend_ruins": {
+        "biomes": ["soulcore:underend_ashen_wastes", "soulcore:underend_dead_stars",
+                   "soulcore:underend_echo_fields", "soulcore:underend_obsidian_ridges",
+                   "soulcore:underend_shattered_crown", "soulcore:underend_crystal_mire"],
+        "spacing": 44, "separation": 20, "salt": 7182931,
+        "builder": _underend_template, "prefix": "silent_citadel"
+      },
+      "wormhole_ruins": {
+        "biomes": ["soulcore:wormhole_rusted_meadows", "soulcore:wormhole_hollow_highlands",
+                   "soulcore:wormhole_ashen_coast", "soulcore:wormhole_red_static",
+                   "soulcore:wormhole_fractured_grove", "soulcore:wormhole_silent_dunes"],
+        "spacing": 38, "separation": 17, "salt": 9135721,
+        "builder": _wormhole_template, "prefix": "stranded_quarter"
+      }
+    }
+    for name, cfg in definitions.items():
+        pool_elements = []
+        for variant in range(3):
+            size, palette, blocks = cfg["builder"](variant)
+            template_id = f"{name}/{cfg['prefix']}_{variant}"
+            write_structure_template(template_root / f"{template_id}.nbt", size, palette, blocks)
+            pool_elements.append({
+              "weight": 1,
+              "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": f"soulcore:{template_id}",
+                "processors": "minecraft:empty",
+                "projection": "rigid"
+              }
+            })
+        write_json(pool_root / f"{name}/start.json", {
+          "fallback": "minecraft:empty",
+          "elements": pool_elements
+        })
+        write_json(structure_root / f"{name}.json", {
+          "type": "minecraft:jigsaw",
+          "biomes": cfg["biomes"],
+          "step": "surface_structures",
+          "terrain_adaptation": "beard_thin",
+          "spawn_overrides": {},
+          "start_pool": f"soulcore:{name}/start",
+          "size": 0,
+          "start_height": {"absolute": 0},
+          "project_start_to_heightmap": "WORLD_SURFACE_WG",
+          "max_distance_from_center": 80,
+          "use_expansion_hack": False,
+          "liquid_settings": "ignore_waterlogging"
+        })
+        write_json(set_root / f"{name}.json", {
+          "structures": [{"structure": f"soulcore:{name}", "weight": 1}],
+          "placement": {
+            "type": "minecraft:random_spread",
+            "spacing": cfg["spacing"],
+            "separation": cfg["separation"],
+            "salt": cfg["salt"],
+            "spread_type": "triangular"
+          }
+        })
+    print("Generated two procedural ruin systems with six unique NBT templates.")
+
+
+
 def remove_story_structures():
     # Story landmarks are distributed as standalone WorldEdit schematics,
     # never as randomly generated world structures.
@@ -1032,7 +1287,7 @@ def make_dimension_type(dim, min_y, height):
     })
     write_json(ROOT / "dimension_type" / f"{dim}_type.json", data)
 
-remove_story_structures()
+make_procedural_structures()
 make_vanilla_world_profiles()
 make_nether_biomes()
 
@@ -1076,6 +1331,6 @@ for dim, rows in SETS.items():
     }
     write_json(ROOT / "dimension" / f"{dim}.json", dimension)
 
-print("Generated 36 SoulCore biomes with separate dimension density profiles, distinct Wormhole/Iznanka climate maps, biome feature signatures, crystal chambers, and WorldEdit-only story builds.")
+print("Generated 36 SoulCore biomes with separate dimension density profiles, distinct Wormhole/Iznanka climate maps, biome feature signatures, crystal chambers, and procedural UnderEnd/Wormhole ruin structures plus WorldEdit-only story builds.")
 
 # Nether biome climate ranges tuned to leave distinct selection regions.
