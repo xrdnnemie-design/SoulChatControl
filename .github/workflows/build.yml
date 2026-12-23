@@ -256,13 +256,22 @@ jobs:
           assert len(biomes) == 36, f"Expected 36 biomes, got {len(biomes)}"
           structures = list((soul / "worldgen" / "structure").glob("*.json"))
           structure_sets = list((soul / "worldgen" / "structure_set").glob("*.json"))
-          expected_structures = {"underend_ruins", "wormhole_ruins"}
+          expected_structures = {
+              "underend_ruins", "wormhole_ruins",
+              "underend_mineral_formations", "iznanka_rifts"
+          }
           assert {p.stem for p in structures} == expected_structures, (
-              f"Expected procedural UnderEnd/Wormhole structures, got {[p.stem for p in structures]}"
+              f"Unexpected procedural structure registry: {[p.stem for p in structures]}"
           )
           assert {p.stem for p in structure_sets} == expected_structures, (
-              f"Structure sets do not match expected ruins: {[p.stem for p in structure_sets]}"
+              f"Structure sets do not match procedural structures: {[p.stem for p in structure_sets]}"
           )
+          prefixes = {
+              "underend_ruins": "silent_citadel",
+              "wormhole_ruins": "stranded_quarter",
+              "underend_mineral_formations": "mineral_crown",
+              "iznanka_rifts": "surface_fissure"
+          }
           for name in expected_structures:
               structure = json.loads((soul / "worldgen/structure" / f"{name}.json").read_text())
               pool = json.loads((soul / "worldgen/template_pool" / name / "start.json").read_text())
@@ -271,14 +280,18 @@ jobs:
               assert structure["start_pool"] == f"soulcore:{name}/start"
               assert len(pool["elements"]) == 3, f"{name} must have three unique template variants"
               assert placement["placement"]["type"] == "minecraft:random_spread"
+              if name == "iznanka_rifts":
+                  assert structure["biomes"] == ["#minecraft:is_overworld"], (
+                      "Iznanka rifts must generate in Overworld biomes"
+                  )
               for variant in range(3):
-                  prefix = "silent_citadel" if name == "underend_ruins" else "stranded_quarter"
-                  template = Path("src/main/resources/data/soulcore/structures") / name / f"{prefix}_{variant}.nbt"
+                  template = Path("src/main/resources/data/soulcore/structures") / name / f"{prefixes[name]}_{variant}.nbt"
                   assert template.exists() and template.stat().st_size > 64, (
                       f"Missing or empty structure template: {template}"
                   )
                   with gzip.open(template, "rb") as stream:
-                      assert stream.read(1) == b"\x0a", f"Invalid compressed NBT root: {template}"
+                      assert stream.read(1) == b"\\x0a", f"Invalid compressed NBT root: {template}"
+          assert "handleIznankaRifts" in core_source, "Overworld Iznanka rift activation is missing"
           crystal_mire = json.loads((soul / "worldgen/biome/underend_crystal_mire.json").read_text())
           assert set(crystal_mire.get("carvers", [])) == {
               "minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"
