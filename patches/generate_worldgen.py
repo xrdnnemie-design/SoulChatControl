@@ -476,15 +476,15 @@ def hex_color(value):
 BIOME_FEATURES = {
  "underend": {
   "ashen_wastes": {9:["minecraft:patch_dead_bush","soulcore:grave_markers"]},
-  "crystal_mire": {2:["soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode","soulcore:turquoise_crystal_geode","soulcore:rose_crystal_geode","soulcore:gold_crystal_geode"],7:["minecraft:pointed_dripstone","minecraft:large_dripstone"],9:["minecraft:glow_lichen","minecraft:spore_blossom","minecraft:cave_vines","soulcore:crystal_spire_emerald_underend","soulcore:crystal_spire_turquoise_underend","soulcore:crystal_spire_blue_underend","soulcore:crystal_spire_violet_underend","soulcore:crystal_spire_rose_underend","soulcore:crystal_spire_gold_underend"]},
+  "crystal_mire": {2:["soulcore:mire_crystal_geode","soulcore:emerald_crystal_geode","soulcore:quartz_crystal_geode","soulcore:turquoise_crystal_geode","soulcore:rose_crystal_geode","soulcore:gold_crystal_geode"],7:["minecraft:pointed_dripstone","minecraft:large_dripstone"],9:["minecraft:glow_lichen","minecraft:spore_blossom","minecraft:cave_vines"]},
   "dead_stars": {7:["minecraft:sculk_patch_deep_dark","minecraft:sculk_vein"],9:["soulcore:grave_markers_cracked"]},
   "echo_fields": {9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen","soulcore:grave_lights"]},
   "obsidian_ridges": {2:["minecraft:basalt_pillar"],4:["minecraft:large_basalt_columns"],9:["soulcore:grave_markers"]},
   "soul_mist": {9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen","soulcore:grave_lights","soulcore:grave_markers_cracked"]},
   "black_ice": {4:["minecraft:ice_spike","minecraft:ice_patch","minecraft:blue_ice"],9:["soulcore:grave_markers","soulcore:grave_lights"]},
-  "shattered_crown": {2:["minecraft:amethyst_geode"],7:["minecraft:pointed_dripstone"],9:["soulcore:grave_markers_cracked","soulcore:grave_lights","soulcore:crystal_spire_rose_underend"]},
-  "void_gardens": {9:["minecraft:rooted_azalea_tree","minecraft:spore_blossom","minecraft:cave_vines","soulcore:grave_markers","soulcore:crystal_spire_emerald_underend"]},
-  "celestial_sky": {2:["minecraft:amethyst_geode"],9:["minecraft:glowstone_extra","minecraft:glow_lichen","soulcore:grave_lights","soulcore:crystal_spire_violet_underend"]}
+  "shattered_crown": {2:["minecraft:amethyst_geode"],7:["minecraft:pointed_dripstone"],9:["soulcore:grave_markers_cracked","soulcore:grave_lights"]},
+  "void_gardens": {9:["minecraft:rooted_azalea_tree","minecraft:spore_blossom","minecraft:cave_vines","soulcore:grave_markers"]},
+  "celestial_sky": {2:["minecraft:amethyst_geode"],9:["minecraft:glowstone_extra","minecraft:glow_lichen","soulcore:grave_lights"]}
  },
  "wormhole": {
   "rusted_meadows": {9:["minecraft:trees_windswept_savanna","minecraft:patch_dead_bush_badlands"]},
@@ -532,7 +532,7 @@ BIOME_FEATURES = {
   },
   "crystal_caverns": {
    2:["soulcore:nether_prism"],
-   9:["soulcore:crystal_spire_emerald_nether","soulcore:crystal_spire_turquoise_nether","soulcore:crystal_spire_blue_nether","soulcore:crystal_spire_violet_nether","soulcore:crystal_spire_rose_nether","soulcore:crystal_spire_gold_nether"]
+   9:["soulcore:crystal_spire_emerald_nether"]
   },
   "forgotten_lands": {
    2:["soulcore:nether_forgotten_core"],
@@ -547,7 +547,7 @@ BIOME_FEATURES = {
 DETAIL_FEATURES = {
  "underend": {
   "ashen_wastes": {9:["minecraft:patch_dead_bush","minecraft:glow_lichen"]},
-  "crystal_mire": {9:["soulcore:crystal_spire_emerald_underend","soulcore:crystal_spire_violet_underend","soulcore:crystal_spire_gold_underend","minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen"]},
+  "crystal_mire": {9:["minecraft:spore_blossom","minecraft:cave_vines","minecraft:glow_lichen"]},
   "dead_stars": {7:["minecraft:sculk_vein"],9:["minecraft:glow_lichen"]},
   "echo_fields": {9:["minecraft:cave_vines","minecraft:spore_blossom"]},
   "obsidian_ridges": {2:["minecraft:basalt_pillar"],9:["minecraft:glow_lichen"]},
@@ -586,7 +586,7 @@ DETAIL_FEATURES = {
   "obsidian_mountains": {4:["minecraft:large_basalt_columns"],7:["minecraft:blackstone_blobs"]},
   "ashen_sea": {7:["minecraft:patch_soul_fire"]},
   "soul_forests": {9:["minecraft:twisting_vines","minecraft:nether_sprouts"]},
-  "crystal_caverns": {9:["soulcore:crystal_spire_emerald_nether","soulcore:crystal_spire_turquoise_nether","soulcore:crystal_spire_blue_nether","soulcore:crystal_spire_violet_nether","soulcore:crystal_spire_rose_nether","soulcore:crystal_spire_gold_nether"]},
+  "crystal_caverns": {9:["soulcore:crystal_spire_emerald_nether"]},
   "forgotten_lands": {7:["minecraft:ore_magma","minecraft:ore_quartz_nether"]}
  }
 }
@@ -748,86 +748,6 @@ def make_soulcore_features():
     crystal_geode("gold_crystal_geode", "minecraft:tuff",
                   "minecraft:raw_gold_block", "minecraft:ochre_froglight", 42, -48, 22, 1.3,
                   crystal_accent=False)
-
-    # SoulCore crystal spires: tall, tapered mineral pillars with a distinct
-    # colored core and translucent-looking crown. Six palettes share a shape
-    # language but never collapse into a single vanilla amethyst geode.
-    def crystal_spire(name, core, crown, base_height, height_rand_a, foliage_height,
-                      radius, chance, min_y, max_y, count, shape):
-        if shape == "forked":
-            trunk_placer = {"type":"minecraft:forking_trunk_placer",
-                            "base_height":base_height,"height_rand_a":height_rand_a,
-                            "height_rand_b":0}
-            foliage_placer = {"type":"minecraft:blob_foliage_placer",
-                              "height":foliage_height,"offset":0,"radius":radius}
-        elif shape == "bent":
-            trunk_placer = {"type":"minecraft:bending_trunk_placer",
-                            "base_height":base_height,
-                            "bend_length":{"type":"minecraft:uniform","min_inclusive":2,
-                                           "max_inclusive":4},
-                            "height_rand_a":height_rand_a,"height_rand_b":0,
-                            "min_height_for_leaves":max(3,base_height-2)}
-            foliage_placer = {"type":"minecraft:pine_foliage_placer",
-                              "height":{"type":"minecraft:uniform",
-                                        "min_inclusive":foliage_height,
-                                        "max_inclusive":foliage_height+1},
-                              "offset":1,"radius":radius}
-        elif shape == "cluster":
-            trunk_placer = {"type":"minecraft:straight_trunk_placer",
-                            "base_height":base_height,"height_rand_a":height_rand_a,
-                            "height_rand_b":0}
-            foliage_placer = {"type":"minecraft:blob_foliage_placer",
-                              "height":foliage_height+1,"offset":0,"radius":radius+1}
-        else:
-            trunk_placer = {"type":"minecraft:straight_trunk_placer",
-                            "base_height":base_height,"height_rand_a":height_rand_a,
-                            "height_rand_b":0}
-            foliage_placer = {"type":"minecraft:pine_foliage_placer",
-                              "height":{"type":"minecraft:uniform",
-                                        "min_inclusive":foliage_height,
-                                        "max_inclusive":foliage_height+1},
-                              "offset":1,"radius":radius}
-        configured = {
-          "type":"minecraft:tree",
-          "config":{
-            "decorators":[],
-            "dirt_provider":{"type":"minecraft:simple_state_provider","state":{"Name":"minecraft:mud"}},
-            "foliage_placer":foliage_placer,
-            "foliage_provider":{"type":"minecraft:simple_state_provider","state":{"Name":crown}},
-            "force_dirt":True,
-            "ignore_vines":True,
-            "minimum_size":{"type":"minecraft:two_layers_feature_size","limit":2,
-                            "lower_size":0,"upper_size":2},
-            "trunk_placer":trunk_placer,
-            "trunk_provider":{"type":"minecraft:simple_state_provider","state":{"Name":core}}
-          }
-        }
-        write_json(ROOT / "worldgen/configured_feature" / f"{name}.json", configured)
-        for suffix, low_y, high_y in (("underend", -56, 24), ("nether", 8, 210)):
-            write_json(ROOT / "worldgen/placed_feature" / f"{name}_{suffix}.json", {
-              "feature":f"soulcore:{name}",
-              "placement":[
-                {"type":"minecraft:rarity_filter","chance":chance * 3 if suffix == "underend" else chance},
-                {"type":"minecraft:count","count":{"type":"minecraft:uniform",
-                                                    "min_inclusive":1,"max_inclusive":1 if suffix == "underend" else count}},
-                {"type":"minecraft:in_square"},
-                {"type":"minecraft:height_range","height":{"type":"minecraft:uniform",
-                  "min_inclusive":{"absolute":low_y},"max_inclusive":{"absolute":high_y}}},
-                {"type":"minecraft:biome"}
-              ]
-            })
-
-    spire_palettes = [
-      ("emerald","minecraft:emerald_block","minecraft:lime_stained_glass",13,8,3,1,3,-56,24,2,"spire"),
-      ("turquoise","minecraft:prismarine","minecraft:cyan_stained_glass",15,9,3,1,3,-56,24,2,"bent"),
-      ("blue","minecraft:lapis_block","minecraft:light_blue_stained_glass",17,10,3,1,4,-56,24,2,"forked"),
-      ("violet","minecraft:amethyst_block","minecraft:purple_stained_glass",19,10,4,1,4,-56,24,2,"spire"),
-      ("rose","minecraft:pink_concrete","minecraft:pink_stained_glass",12,8,3,1,4,-56,24,2,"cluster"),
-      ("gold","minecraft:ochre_froglight","minecraft:yellow_stained_glass",16,9,3,1,5,-56,24,2,"forked")
-    ]
-    for color, core, crown, base_height, height_rand, foliage_height, radius, chance, min_y, max_y, count, shape in spire_palettes:
-        crystal_spire(f"crystal_spire_{color}", core, crown, base_height,
-                      height_rand, foliage_height, radius, chance, min_y, max_y, count, shape)
 
     # Surface grave markers are intentionally sparse and only place on solid
     # ground. They provide a recognizable cemetery trace without a copied build.
@@ -1191,6 +1111,70 @@ def _add_wormhole_interior_detail(blocks, variant):
                 blocks.append((x,y,z,wall if y%3 else foundation))
         blocks.append((x,h,z,accent))
 
+def _underend_mineral_template(variant):
+    # Large mineral formations are built from stone/crystal blocks, never logs
+    # or foliage. Each variant has a different mineral family and silhouette.
+    palettes = [
+      ("minecraft:amethyst_block", "minecraft:calcite", "minecraft:purple_stained_glass", "minecraft:polished_deepslate"),
+      ("minecraft:prismarine", "minecraft:dark_prismarine", "minecraft:light_blue_stained_glass", "minecraft:deepslate_bricks"),
+      ("minecraft:quartz_block", "minecraft:calcite", "minecraft:white_stained_glass", "minecraft:tuff_bricks")
+    ]
+    core, shell, crown, foundation = palettes[variant % len(palettes)]
+    blocks = []
+    # Broken mineral shelf with exposed strata and several open gaps.
+    for x in range(2, 23):
+        for z in range(2, 23):
+            dx, dz = x - 12, z - 12
+            distance = dx*dx + dz*dz
+            if distance < 105 and (x*7 + z*11 + variant) % 8 not in (0, 1):
+                blocks.append((x, 0, z, foundation))
+                if distance < 72 and (x + z + variant) % 3 == 0:
+                    blocks.append((x, 1, z, shell))
+    # Five tapered mineral towers, with jagged crowns and exposed inner cores.
+    towers = [
+      (6, 7, 18 + variant, 3),
+      (18, 6, 24 - variant, 3),
+      (7, 18, 15 + variant * 2, 2),
+      (18, 18, 20 + variant, 2),
+      (12, 12, 27 - variant, 2)
+    ]
+    for index, (cx, cz, height, base_radius) in enumerate(towers):
+        for y in range(1, height + 1):
+            taper = max(0, base_radius - (y // 6))
+            radius = max(0, taper)
+            for dx in range(-radius, radius + 1):
+                for dz in range(-radius, radius + 1):
+                    if abs(dx) + abs(dz) > radius + 1:
+                        continue
+                    wobble = (cx * 3 + cz * 5 + y * 7 + variant + index) % 9
+                    if wobble in (0, 1) and abs(dx) + abs(dz) == radius + 1:
+                        continue
+                    block = core if (dx == 0 and dz == 0) or (y + index) % 4 == 0 else shell
+                    blocks.append((cx + dx + ((y // 7) % 2), y, cz + dz, block))
+        # Jagged translucent-looking crown shards.
+        for shard in range(4):
+            sx = cx + ((shard * 5 + variant) % 5) - 2
+            sz = cz + ((shard * 3 + index) % 5) - 2
+            top = height + (shard % 3)
+            blocks.append((sx, top, sz, crown if shard % 2 == 0 else core))
+            if shard % 2 == 0:
+                blocks.append((sx, top - 1, sz, core))
+    # Natural mineral veins connect nearby formations without making a flat wall.
+    for a, b in (((6, 7, 9), (12, 12, 13)),
+                 ((18, 6, 11), (12, 12, 16)),
+                 ((7, 18, 8), (12, 12, 12)),
+                 ((18, 18, 10), (12, 12, 18))):
+        _add_line(blocks, a, b, shell)
+    # Isolated shards and fractured strata around the formation.
+    for x, z, h in ((3, 12, 4), (21, 12, 6), (12, 3, 5), (12, 21, 4),
+                    (4, 20, 3), (20, 4, 5)):
+        for y in range(1, h + 1):
+            if (x + z + y + variant) % 4 != 0:
+                blocks.append((x + (y % 2), y, z, core if y % 3 else crown))
+    palette = list(dict.fromkeys(block for _, _, _, block in blocks))
+    return (25, 32, 25), palette, blocks
+
+
 def _underend_template(variant):
     blocks = []
     stone = ("minecraft:polished_deepslate", "minecraft:deepslate_bricks",
@@ -1326,6 +1310,12 @@ def make_procedural_structures():
                    "soulcore:underend_shattered_crown", "soulcore:underend_crystal_mire"],
         "spacing": 44, "separation": 20, "salt": 7182931,
         "builder": _underend_template, "prefix": "silent_citadel"
+      },
+      "underend_mineral_formations": {
+        "biomes": ["soulcore:underend_crystal_mire", "soulcore:underend_shattered_crown",
+                   "soulcore:underend_celestial_sky"],
+        "spacing": 30, "separation": 14, "salt": 4819207,
+        "builder": _underend_mineral_template, "prefix": "mineral_crown"
       },
       "wormhole_ruins": {
         "biomes": ["soulcore:wormhole_rusted_meadows", "soulcore:wormhole_hollow_highlands",
