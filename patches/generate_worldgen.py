@@ -1187,6 +1187,14 @@ def make_procedural_structures():
     set_root = ROOT / "worldgen/structure_set"
     pool_root = ROOT / "worldgen/template_pool"
     template_root = ROOT / "structures"
+    # Remove obsolete prototype files while preserving the two active ruin systems.
+    for obsolete in (
+        "underend_rift_ruin", "underend_buried_city",
+        "wormhole_rift_ruin", "wormhole_stranded_vessels",
+        "iznanka_rift_ruin", "iznanka_forgotten_shelters",
+    ):
+        (structure_root / f"{obsolete}.json").unlink(missing_ok=True)
+        (set_root / f"{obsolete}.json").unlink(missing_ok=True)
     definitions = {
       "underend_ruins": {
         "biomes": ["soulcore:underend_ashen_wastes", "soulcore:underend_dead_stars",
