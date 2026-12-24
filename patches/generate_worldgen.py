@@ -811,6 +811,108 @@ def make_soulcore_features():
     })
 
 
+# Ground-level storytelling details: each biome gets a distinct worn path material
+# and a matching low-frequency lantern style. These are separate placed features,
+# so they never overwrite trees, large formations or the procedural structures.
+BIOME_GROUND_DETAILS = {
+ "underend": {
+  "ashen_wastes": ("minecraft:gravel","minecraft:soul_lantern"),
+  "crystal_mire": ("minecraft:mud","minecraft:sea_lantern"),
+  "dead_stars": ("minecraft:coarse_dirt","minecraft:soul_lantern"),
+  "echo_fields": ("minecraft:rooted_dirt","minecraft:lantern"),
+  "obsidian_ridges": ("minecraft:polished_blackstone","minecraft:soul_lantern"),
+  "soul_mist": ("minecraft:podzol","minecraft:soul_lantern"),
+  "black_ice": ("minecraft:packed_ice","minecraft:sea_lantern"),
+  "shattered_crown": ("minecraft:calcite","minecraft:lantern"),
+  "void_gardens": ("minecraft:moss_block","minecraft:sea_lantern"),
+  "celestial_sky": ("minecraft:quartz_bricks","minecraft:end_rod")
+ },
+ "wormhole": {
+  "rusted_meadows": ("minecraft:coarse_dirt","minecraft:lantern"),
+  "upside_down_forest": ("minecraft:rooted_dirt","minecraft:soul_lantern"),
+  "glass_marsh": ("minecraft:mud","minecraft:sea_lantern"),
+  "hollow_highlands": ("minecraft:gravel","minecraft:lantern"),
+  "ashen_coast": ("minecraft:gravel","minecraft:soul_lantern"),
+  "red_static": ("minecraft:red_sandstone","minecraft:lantern"),
+  "sunken_fields": ("minecraft:mud","minecraft:sea_lantern"),
+  "fractured_grove": ("minecraft:podzol","minecraft:lantern"),
+  "silent_dunes": ("minecraft:sandstone","minecraft:lantern"),
+  "inverted_sky": ("minecraft:amethyst_block","minecraft:end_rod")
+ },
+ "iznanka": {
+  "mirror_pines": ("minecraft:podzol","minecraft:soul_lantern"),
+  "pale_bloom": ("minecraft:calcite","minecraft:lantern"),
+  "night_bog": ("minecraft:mud","minecraft:soul_lantern"),
+  "hanging_vales": ("minecraft:stone_bricks","minecraft:lantern"),
+  "bonewood": ("minecraft:bone_block","minecraft:soul_lantern"),
+  "blue_embers": ("minecraft:blue_ice","minecraft:soul_lantern"),
+  "muted_orchard": ("minecraft:rooted_dirt","minecraft:lantern"),
+  "withered_sea": ("minecraft:prismarine_bricks","minecraft:sea_lantern"),
+  "far_echoes": ("minecraft:podzol","minecraft:soul_lantern"),
+  "floating_crown": ("minecraft:quartz_bricks","minecraft:end_rod")
+ },
+ "nether": {
+  "crimson_thickets": ("minecraft:crimson_nylium","minecraft:shroomlight"),
+  "obsidian_mountains": ("minecraft:polished_blackstone","minecraft:soul_lantern"),
+  "ashen_sea": ("minecraft:soul_soil","minecraft:soul_lantern"),
+  "soul_forests": ("minecraft:warped_nylium","minecraft:shroomlight"),
+  "crystal_caverns": ("minecraft:amethyst_block","minecraft:shroomlight"),
+  "forgotten_lands": ("minecraft:red_nether_bricks","minecraft:lantern")
+ }
+}
+
+def make_ground_detail_features():
+    # Support blocks are deliberately broad natural/stone surfaces; lanterns
+    # and path patches only appear on valid ground, not floating in open air.
+    supports = [
+      "minecraft:netherrack","minecraft:crimson_nylium","minecraft:warped_nylium",
+      "minecraft:soul_sand","minecraft:soul_soil","minecraft:basalt","minecraft:blackstone",
+      "minecraft:polished_blackstone","minecraft:stone","minecraft:deepslate",
+      "minecraft:tuff","minecraft:calcite","minecraft:amethyst_block","minecraft:mud",
+      "minecraft:clay","minecraft:gravel","minecraft:coarse_dirt","minecraft:podzol",
+      "minecraft:rooted_dirt","minecraft:moss_block","minecraft:grass_block",
+      "minecraft:dirt","minecraft:sand","minecraft:red_sand","minecraft:red_sandstone",
+      "minecraft:sandstone","minecraft:packed_ice","minecraft:blue_ice",
+      "minecraft:prismarine","minecraft:prismarine_bricks","minecraft:bone_block",
+      "minecraft:quartz_bricks","minecraft:stone_bricks"
+    ]
+    for dimension, biomes in BIOME_GROUND_DETAILS.items():
+      for biome, (path_block, light_block) in biomes.items():
+        for suffix, block, tries, spread in (
+          ("trail", path_block, 28, 7),
+          ("lanterns", light_block, 3, 10)
+        ):
+          name = f"{dimension}_{biome}_{suffix}"
+          write_json(ROOT / "worldgen/configured_feature" / f"{name}.json", {
+            "type":"minecraft:random_patch",
+            "config":{
+              "tries":tries,"xz_spread":spread,"y_spread":1,
+              "feature":{
+                "feature":{
+                  "type":"minecraft:simple_block",
+                  "config":{"to_place":{"type":"minecraft:simple_state_provider","state":{"Name":block}}}
+                },
+                "placement":[
+                  {"type":"minecraft:block_predicate_filter","predicate":{
+                    "type":"minecraft:all_of","predicates":[
+                      {"type":"minecraft:matching_blocks","blocks":"minecraft:air"},
+                      {"type":"minecraft:matching_blocks","blocks":supports,"offset":[0,-1,0]}
+                    ]
+                  }}
+                ]
+              }
+            }
+          })
+          write_json(ROOT / "worldgen/placed_feature" / f"{name}.json", {
+            "feature":f"soulcore:{name}",
+            "placement":[
+              {"type":"minecraft:rarity_filter","chance":1 if suffix == "trail" else 3},
+              {"type":"minecraft:in_square"},
+              {"type":"minecraft:heightmap","heightmap":"MOTION_BLOCKING"},
+              {"type":"minecraft:biome"}
+            ]
+          })
+
 def make_biome(dim, row):
     name, grass, water, sky, fog, particle = row
     # Copy valid vanilla generation content from a biome with a similar
@@ -867,6 +969,12 @@ def make_biome(dim, row):
         raise ValueError(f"{dim}: vanilla biome {source_name} has {len(features)} feature steps (expected at most 11)")
     features = list(features) + [[] for _ in range(11 - len(features))]
     features = add_biome_signature(dim, name, features)
+    # Add biome-specific worn trails and sparse lantern markers after the
+    # ecological feature signature, without replacing existing trees/grass.
+    for suffix in ("trail", "lanterns"):
+      detail_id = f"soulcore:{dim}_{name}_{suffix}"
+      if detail_id not in features[9]:
+        features[9].append(detail_id)
     # UnderEnd is a void-island dimension, not a flooded cave network.
     # Keep any fluid-source feature out even if a future baseline changes.
     if dim in ("underend", "wormhole", "iznanka"):
@@ -898,6 +1006,7 @@ NETHER_BIOMES = [
 
 def make_nether_biomes():
     make_soulcore_features()
+    make_ground_detail_features()
     # Keep all five vanilla Nether biomes and add six custom regions using
     # multi-noise climate selection. The new biomes use only vanilla blocks,
     # vegetation, particles and configured features.
@@ -1455,7 +1564,7 @@ def make_procedural_structures():
             "spread_type": "triangular"
           }
         })
-    print("Generated two procedural ruin systems with six unique NBT templates.")
+    print("Generated four procedural structure systems with twelve unique NBT templates.")
 
 
 
