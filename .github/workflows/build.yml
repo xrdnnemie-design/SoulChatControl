@@ -329,17 +329,26 @@ jobs:
           with urllib.request.urlopen(request, timeout=20) as response:
               baseline = json.loads(response.read())
           baseline_features = {f for step in baseline["features"] for f in step}
-          curated_geology = {
+          curated_nether_features = {
+              # Basalt/obsidian geology used by Obsidian Mountains.
               "minecraft:delta", "minecraft:small_basalt_columns",
               "minecraft:large_basalt_columns", "minecraft:basalt_blobs",
-              "minecraft:blackstone_blobs"
+              "minecraft:blackstone_blobs",
+              # Biome-specific crimson and warped flora.
+              "minecraft:crimson_forest_vegetation", "minecraft:crimson_fungi",
+              "minecraft:patch_crimson_roots", "minecraft:weeping_vines",
+              "minecraft:warped_fungi", "minecraft:warped_forest_vegetation",
+              "minecraft:nether_sprouts", "minecraft:twisting_vines",
+              # Soul-sand coast and forgotten volcanic ground details.
+              "minecraft:ore_soul_sand", "minecraft:patch_fire",
+              "minecraft:glowstone_extra", "minecraft:ore_quartz_nether"
           }
           for path in nether_biomes:
               biome = json.loads(path.read_text())
               custom_vanilla = {f for step in biome["features"] for f in step if f.startswith("minecraft:")}
-              assert custom_vanilla <= (baseline_features | curated_geology), (
+              assert custom_vanilla <= (baseline_features | curated_nether_features), (
                   f"{path.stem} adds unapproved vanilla placed features: "
-                  f"{sorted(custom_vanilla - baseline_features - curated_geology)}"
+                  f"{sorted(custom_vanilla - baseline_features - curated_nether_features)}"
               )
 
           # Validate vanilla placed-feature references against the 1.21.11
