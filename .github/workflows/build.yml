@@ -341,7 +341,7 @@ jobs:
               "minecraft:nether_sprouts", "minecraft:twisting_vines",
               # Soul-sand coast and forgotten volcanic ground details.
               "minecraft:ore_soul_sand", "minecraft:patch_fire",
-              "minecraft:glowstone_extra", "minecraft:ore_quartz_nether"
+              "minecraft:glowstone_extra", "minecraft:ore_quartz_nether", "minecraft:basalt_pillar"
           }
           for path in nether_biomes:
               biome = json.loads(path.read_text())
