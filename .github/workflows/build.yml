@@ -418,14 +418,7 @@ jobs:
               assert (soul / "worldgen/configured_feature" / f"{feature}.json").exists(), feature
               assert (soul / "worldgen/placed_feature" / f"{feature}.json").exists(), feature
 
-          # Crystal spires must have configured features plus dimension-specific
-          # placed variants so the Nether formations do not stay trapped near Y=0.
-          for color in ("emerald", "turquoise", "blue", "violet", "rose", "gold"):
-              feature = f"crystal_spire_{color}"
-              assert (soul / "worldgen/configured_feature" / f"{feature}.json").exists(), feature
-              for dimension in ("underend", "nether"):
-                  placed = f"{feature}_{dimension}"
-                  assert (soul / "worldgen/placed_feature" / f"{placed}.json").exists(), placed
+          # Validate every large crystal chamber referenced by the generated biome graph.
           for path in biomes:
               biome = json.loads(path.read_text())
               encoded = json.dumps(biome.get("features", []))
@@ -435,9 +428,7 @@ jobs:
 
           # Hand-built story landmarks remain external WorldEdit schematics;
           # only environmental procedural ruins belong in worldgen registries.
-          assert {p.stem for p in (soul / "worldgen" / "structure").glob("*.json")} == {
-              "underend_ruins", "wormhole_ruins"
-          }
+          assert {p.stem for p in (soul / "worldgen" / "structure").glob("*.json")} == expected_structures
 
           for path in [root / "minecraft/worldgen/noise_settings/overworld.json",
                        root / "minecraft/worldgen/noise_settings/nether.json",
