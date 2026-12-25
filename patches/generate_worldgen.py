@@ -1196,13 +1196,19 @@ def _add_wormhole_interior_detail(blocks, variant):
         for x in range(x1+1,x2):
             if (x+variant+index)%2 == 0:
                 blocks.append((x,y2,z1,wall))
-        for z in range(z1+1,z2):            if (z+variant)%2 == 0:
+        for z in range(z1+1,z2):
+            if (z+variant)%2 == 0:
                 blocks.append((x1,y2,z,wall))
-        # Interior partitions stop short of the roof, leaving sightlines through.        mid=(x1+x2)//2
-        for z in range(z1+1,z2):            if (z+index)%3 != 0:
-                blocks.append((mid,y1+1,z,wall))        for x,z in ((x1+1,z1+1),(x2-1,z1+1),(x1+1,z2-1),(x2-1,z2-1)):
-            for y in range(y1+1,y2):                blocks.append((x,y,z,foundation))
-        blocks.append(((x1+x2)//2,y1+1,(z1+z2)//2,accent))    # A second broken cross-street and a raised central platform.
+        # Interior partitions stop short of the roof, leaving sightlines through.
+        mid=(x1+x2)//2
+        for z in range(z1+1,z2):
+            if (z+index)%3 != 0:
+                blocks.append((mid,y1+1,z,wall))
+        for x,z in ((x1+1,z1+1),(x2-1,z1+1),(x1+1,z2-1),(x2-1,z2-1)):
+            for y in range(y1+1,y2):
+                blocks.append((x,y,z,foundation))
+        blocks.append(((x1+x2)//2,y1+1,(z1+z2)//2,accent))
+    # A second broken cross-street and a raised central platform.
     for x in range(3,29):
         if (x+variant)%5 not in (0,1):
             blocks.append((x,2,17,foundation))
