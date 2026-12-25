@@ -1002,7 +1002,7 @@ def make_biome(dim, row):
         features[9].append(detail_id)
     # UnderEnd is a void-island dimension, not a flooded cave network.
     # Keep any fluid-source feature out even if a future baseline changes.
-    if dim in ("underend", "wormhole", "iznanka"):
+    if dim in ("underend", "wormhole", "iznanka", "nether"):
       # Sort each decoration step consistently across the dimension. This
       # avoids cross-biome placed-feature ordering cycles while retaining only
       # the deliberately selected features for each biome.
@@ -1063,16 +1063,10 @@ def make_nether_biomes():
     for row, point in zip(NETHER_BIOMES, custom_points):
         name = row[0]
         template = make_biome("nether", row)
-        # Every custom Nether biome uses the exact Nether Wastes placed-feature
-        # graph. Its biome-specific identity is supplied by terrain surfaces,
-        # SoulCore features and climate placement, not foreign feature graphs
-        # whose cross-step dependencies can create a global ordering cycle.
-        canonical_nether_features = get_biome_template("nether_wastes").get("features", [])
-        template["features"] = list(canonical_nether_features)
-        template["features"] += [[] for _ in range(11 - len(template["features"]))]
-        # Keep the canonical Nether Wastes feature graph byte-for-byte identical
-        # across all custom Nether biomes. Biome-only placed features can
-        # introduce cross-biome ordering cycles against vanilla Basalt Deltas.
+        # Keep the explicit per-biome feature plan from make_biome().
+        # Each custom Nether biome has its own SoulCore geology/vegetation
+        # accents; feature steps are sorted consistently to minimize order
+        # conflicts, and the runtime datapack test checks for global cycles.
         write_json(ROOT / "worldgen/biome" / f"nether_{name}.json", template)
         t,h,offset = point
         entries.append({"biome":f"soulcore:nether_{name}","parameters":{
