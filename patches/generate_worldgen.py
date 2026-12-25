@@ -227,40 +227,40 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
         data["noise"]["size_horizontal"] = 2
     surfaces = {
       "underend": [
-        ["minecraft:gray_concrete", "minecraft:polished_deepslate", "minecraft:deepslate"],
-        ["minecraft:mud", "minecraft:rooted_dirt", "minecraft:clay"],
-        ["minecraft:sculk", "minecraft:deepslate", "minecraft:reinforced_deepslate"],
-        ["minecraft:calcite", "minecraft:tuff", "minecraft:stone"],
-        ["minecraft:obsidian", "minecraft:polished_basalt", "minecraft:blackstone"],
-        ["minecraft:soul_soil", "minecraft:coarse_dirt", "minecraft:tuff"],
-        ["minecraft:packed_ice", "minecraft:blue_ice", "minecraft:gravel"],
-        ["minecraft:purple_terracotta", "minecraft:calcite", "minecraft:tuff"],
-        ["minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:mud"],
-        ["minecraft:calcite", "minecraft:quartz_block", "minecraft:diorite"]
+        ["minecraft:gray_concrete", "minecraft:polished_deepslate", "minecraft:deepslate_bricks", "minecraft:cracked_deepslate_bricks", "minecraft:tuff"],
+        ["minecraft:mud", "minecraft:rooted_dirt", "minecraft:clay", "minecraft:moss_block", "minecraft:packed_mud"],
+        ["minecraft:sculk", "minecraft:deepslate", "minecraft:reinforced_deepslate", "minecraft:sculk_catalyst", "minecraft:polished_deepslate"],
+        ["minecraft:calcite", "minecraft:tuff", "minecraft:stone", "minecraft:andesite", "minecraft:polished_tuff"],
+        ["minecraft:obsidian", "minecraft:polished_basalt", "minecraft:blackstone", "minecraft:basalt", "minecraft:polished_blackstone"],
+        ["minecraft:soul_soil", "minecraft:coarse_dirt", "minecraft:tuff", "minecraft:gravel", "minecraft:rooted_dirt"],
+        ["minecraft:packed_ice", "minecraft:blue_ice", "minecraft:gravel", "minecraft:ice", "minecraft:stone"],
+        ["minecraft:purple_terracotta", "minecraft:calcite", "minecraft:tuff", "minecraft:amethyst_block", "minecraft:polished_tuff"],
+        ["minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:mud", "minecraft:clay", "minecraft:azalea_leaves"],
+        ["minecraft:calcite", "minecraft:quartz_block", "minecraft:diorite", "minecraft:amethyst_block", "minecraft:quartz_bricks"]
       ],
       "wormhole": [
-        ["minecraft:coarse_dirt", "minecraft:rooted_dirt", "minecraft:granite"],
-        ["minecraft:warped_nylium", "minecraft:warped_wart_block", "minecraft:netherrack"],
-        ["minecraft:clay", "minecraft:mud", "minecraft:moss_block"],
-        ["minecraft:tuff", "minecraft:andesite", "minecraft:gravel"],
-        ["minecraft:sand", "minecraft:sandstone", "minecraft:gravel"],
-        ["minecraft:red_sand", "minecraft:red_terracotta", "minecraft:red_concrete"],
-        ["minecraft:mud", "minecraft:clay", "minecraft:gravel"],
-        ["minecraft:podzol", "minecraft:rooted_dirt", "minecraft:moss_block"],
-        ["minecraft:sand", "minecraft:sandstone", "minecraft:red_sandstone"],
-        ["minecraft:calcite", "minecraft:prismarine", "minecraft:gravel"]
+        ["minecraft:coarse_dirt", "minecraft:rooted_dirt", "minecraft:granite", "minecraft:andesite", "minecraft:mossy_cobblestone"],
+        ["minecraft:warped_nylium", "minecraft:warped_wart_block", "minecraft:netherrack", "minecraft:crimson_nylium", "minecraft:basalt"],
+        ["minecraft:clay", "minecraft:mud", "minecraft:moss_block", "minecraft:packed_mud", "minecraft:rooted_dirt"],
+        ["minecraft:tuff", "minecraft:andesite", "minecraft:gravel", "minecraft:stone_bricks", "minecraft:cobblestone"],
+        ["minecraft:sand", "minecraft:sandstone", "minecraft:gravel", "minecraft:cut_sandstone", "minecraft:dead_bush"],
+        ["minecraft:red_sand", "minecraft:red_terracotta", "minecraft:red_concrete", "minecraft:orange_terracotta", "minecraft:granite"],
+        ["minecraft:mud", "minecraft:clay", "minecraft:gravel", "minecraft:moss_block", "minecraft:packed_mud"],
+        ["minecraft:podzol", "minecraft:rooted_dirt", "minecraft:moss_block", "minecraft:mossy_cobblestone", "minecraft:coarse_dirt"],
+        ["minecraft:sand", "minecraft:sandstone", "minecraft:red_sandstone", "minecraft:cut_red_sandstone", "minecraft:terracotta"],
+        ["minecraft:calcite", "minecraft:prismarine", "minecraft:gravel", "minecraft:dark_prismarine", "minecraft:sea_lantern"]
       ],
       "iznanka": [
-        ["minecraft:podzol", "minecraft:coarse_dirt", "minecraft:moss_block"],
-        ["minecraft:pink_terracotta", "minecraft:calcite", "minecraft:white_concrete"],
-        ["minecraft:mud", "minecraft:moss_block", "minecraft:rooted_dirt"],
-        ["minecraft:purple_terracotta", "minecraft:calcite", "minecraft:tuff"],
-        ["minecraft:bone_block", "minecraft:white_terracotta", "minecraft:calcite"],
-        ["minecraft:blue_ice", "minecraft:packed_ice", "minecraft:basalt"],
-        ["minecraft:rooted_dirt", "minecraft:podzol", "minecraft:moss_block"],
-        ["minecraft:prismarine", "minecraft:clay", "minecraft:gravel"],
-        ["minecraft:deepslate", "minecraft:calcite", "minecraft:tuff"],
-        ["minecraft:calcite", "minecraft:quartz_block", "minecraft:diorite"]
+        ["minecraft:podzol", "minecraft:coarse_dirt", "minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:mossy_cobblestone"],
+        ["minecraft:pink_terracotta", "minecraft:calcite", "minecraft:white_concrete", "minecraft:cherry_planks", "minecraft:quartz_bricks"],
+        ["minecraft:mud", "minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:clay", "minecraft:packed_mud"],
+        ["minecraft:purple_terracotta", "minecraft:calcite", "minecraft:tuff", "minecraft:amethyst_block", "minecraft:polished_tuff"],
+        ["minecraft:bone_block", "minecraft:white_terracotta", "minecraft:calcite", "minecraft:quartz_block", "minecraft:dripstone_block"],
+        ["minecraft:blue_ice", "minecraft:packed_ice", "minecraft:basalt", "minecraft:blue_terracotta", "minecraft:polished_basalt"],
+        ["minecraft:rooted_dirt", "minecraft:podzol", "minecraft:moss_block", "minecraft:coarse_dirt", "minecraft:azalea_leaves"],
+        ["minecraft:prismarine", "minecraft:clay", "minecraft:gravel", "minecraft:dark_prismarine", "minecraft:prismarine_bricks"],
+        ["minecraft:deepslate", "minecraft:calcite", "minecraft:tuff", "minecraft:polished_deepslate", "minecraft:cracked_deepslate_bricks"],
+        ["minecraft:calcite", "minecraft:quartz_block", "minecraft:diorite", "minecraft:amethyst_block", "minecraft:quartz_bricks"]
       ]
     }
     ceilings = {
@@ -278,10 +278,8 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
       ],
       "wormhole": []
     }[dim] if dim in ("underend", "wormhole") else []
-    # Wormhole must not form repeated horizontal bands: use a single exposed
-    # surface material per biome and no artificial ceiling strata.
-    if dim == "wormhole":
-        surfaces[dim] = [[palette[0]] for palette in surfaces[dim]]
+    # Wormhole uses irregular multi-material strata: several close hues and
+    # rough textures per biome prevent the old single-block painted terrain.
     rules = []
     for row, palette, ceiling in zip(rows, surfaces[dim], ceilings or [None] * len(rows)):
         biome_id = f"soulcore:{dim}_{row[0]}"
@@ -383,19 +381,28 @@ def make_vanilla_world_profiles():
 
     # Biome-specific floor and ceiling strata. The vanilla bedrock boundaries
     # are kept first so no custom material can replace the Nether roof/floor.
+    # Curated palettes adapted from builder palette references: each biome
+    # has a dominant material, supporting textures, dark anchors and highlights.
+    # Layered surface rules apply these as natural patches instead of flat swaps.
     nether_palettes = {
-      "crimson_thickets": (["minecraft:crimson_nylium", "minecraft:netherrack", "minecraft:nether_wart_block"],
-                           ["minecraft:nether_wart_block", "minecraft:netherrack", "minecraft:crimson_nylium"]),
-      "obsidian_mountains": (["minecraft:basalt", "minecraft:blackstone", "minecraft:polished_blackstone"],
-                            ["minecraft:polished_blackstone", "minecraft:basalt", "minecraft:blackstone"]),
-      "ashen_sea": (["minecraft:soul_sand", "minecraft:soul_soil", "minecraft:gravel"],
-                    ["minecraft:gravel", "minecraft:soul_soil", "minecraft:soul_sand"]),
-      "soul_forests": (["minecraft:warped_nylium", "minecraft:netherrack", "minecraft:warped_wart_block"],
-                       ["minecraft:warped_wart_block", "minecraft:netherrack", "minecraft:warped_nylium"]),
-      "crystal_caverns": (["minecraft:amethyst_block", "minecraft:calcite", "minecraft:basalt"],
-                          ["minecraft:basalt", "minecraft:calcite", "minecraft:amethyst_block"]),
-      "forgotten_lands": (["minecraft:red_sand", "minecraft:red_terracotta", "minecraft:red_concrete"],
-                          ["minecraft:red_concrete", "minecraft:red_terracotta", "minecraft:red_sand"]),
+      "crimson_thickets": (
+        ["minecraft:crimson_nylium","minecraft:netherrack","minecraft:nether_wart_block","minecraft:crimson_stem","minecraft:shroomlight"],
+        ["minecraft:nether_wart_block","minecraft:crimson_nylium","minecraft:netherrack","minecraft:crimson_hyphae","minecraft:shroomlight"]),
+      "obsidian_mountains": (
+        ["minecraft:basalt","minecraft:blackstone","minecraft:polished_blackstone","minecraft:polished_blackstone_bricks","minecraft:crying_obsidian"],
+        ["minecraft:polished_blackstone","minecraft:basalt","minecraft:blackstone","minecraft:polished_blackstone_bricks","minecraft:crying_obsidian"]),
+      "ashen_sea": (
+        ["minecraft:soul_sand","minecraft:soul_soil","minecraft:gravel","minecraft:basalt","minecraft:bone_block"],
+        ["minecraft:gravel","minecraft:soul_soil","minecraft:soul_sand","minecraft:basalt","minecraft:bone_block"]),
+      "soul_forests": (
+        ["minecraft:warped_nylium","minecraft:netherrack","minecraft:warped_wart_block","minecraft:warped_planks","minecraft:shroomlight"],
+        ["minecraft:warped_wart_block","minecraft:warped_nylium","minecraft:netherrack","minecraft:warped_hyphae","minecraft:shroomlight"]),
+      "crystal_caverns": (
+        ["minecraft:amethyst_block","minecraft:calcite","minecraft:basalt","minecraft:tuff","minecraft:quartz_block"],
+        ["minecraft:basalt","minecraft:calcite","minecraft:amethyst_block","minecraft:tuff","minecraft:quartz_block"]),
+      "forgotten_lands": (
+        ["minecraft:red_sand","minecraft:red_terracotta","minecraft:red_sandstone","minecraft:terracotta","minecraft:gold_block"],
+        ["minecraft:red_sandstone","minecraft:red_terracotta","minecraft:red_sand","minecraft:terracotta","minecraft:gold_block"]),
     }
     base_nether_rule = nether["surface_rule"]
     base_sequence = base_nether_rule.get("sequence", [base_nether_rule])
