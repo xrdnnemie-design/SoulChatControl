@@ -281,7 +281,7 @@ jobs:
               assert len(pool["elements"]) == 3, f"{name} must have three unique template variants"
               assert placement["placement"]["type"] == "minecraft:random_spread"
               if name == "iznanka_rifts":
-                  assert structure["biomes"] == ["#minecraft:is_overworld"], (
+                  assert structure["biomes"] == "#minecraft:is_overworld", (
                       "Iznanka rifts must generate in Overworld biomes"
                   )
               for variant in range(3):
