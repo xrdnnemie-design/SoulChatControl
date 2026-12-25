@@ -1597,3 +1597,57 @@ def make_dimension_type(dim, min_y, height):
     data["cardinal_light"] = "default"
     data["ambient_light"] = 0.08 if dim == "underend" else 0.0
     data.setdefault("attributes", {})
+    data["attributes"].update({
+      "minecraft:visual/sky_color": sky,
+      "minecraft:visual/fog_color": fog,
+      "minecraft:visual/cloud_color": cloud
+    })
+    write_json(ROOT / "dimension_type" / f"{dim}_type.json", data)
+
+make_procedural_structures()
+make_vanilla_world_profiles()
+make_nether_biomes()
+
+# Separate End-like destination for the Soul SMP story route.
+# The build command places the single cinematic island at fixed coordinates.
+write_json(ROOT / "dimension" / "far_end.json", {
+  "type": "minecraft:the_end",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:end",
+    "biome_source": {"type": "minecraft:fixed", "biome": "minecraft:the_end"}
+  }
+})
+
+for dim, rows in SETS.items():
+    biome_names = {row[0] for row in rows}
+    if len(rows) != 10 or set(BIOME_SOURCES[dim]) != biome_names:
+        raise ValueError(f"{dim}: biome source mapping must cover exactly ten unique biomes")
+    if len(POINTS) != len(rows):
+        raise ValueError(f"{dim}: biome climate point count mismatch")
+    preset, dimension_type, block, min_y, height = NOISE_PRESETS[dim]
+    make_dimension_type(dim, min_y, height)
+    make_noise_settings(dim, preset, block, min_y, height, rows)
+    entries = []
+    for i, row in enumerate(rows):
+        name = row[0]
+        t, h = BIOME_POINTS[dim][i]
+        params = {
+          "temperature":[t-0.16,t+0.16], "humidity":[h-0.16,h+0.16],
+          "continentalness":[-1.0,1.0], "erosion":[-1.0,1.0],
+          "depth":[-1.0,1.0], "weirdness":[-1.0,1.0], "offset":0.0
+        }
+        entries.append({"parameters":params,"biome":f"soulcore:{dim}_{name}"})
+        write_json(ROOT / "worldgen/biome" / f"{dim}_{name}.json", make_biome(dim,row))
+    dimension = {
+      "type": dimension_type,
+      "generator": {
+        "type":"minecraft:noise", "settings":f"soulcore:{dim}",
+        "biome_source":{"type":"minecraft:multi_noise","biomes":entries}
+      }
+    }
+    write_json(ROOT / "dimension" / f"{dim}.json", dimension)
+
+print("Generated 36 SoulCore biomes with separate dimension density profiles, distinct Wormhole/Iznanka climate maps, biome feature signatures, crystal chambers, and procedural UnderEnd/Wormhole ruin structures plus WorldEdit-only story builds.")
+
+# Nether biome climate ranges tuned to leave distinct selection regions.
