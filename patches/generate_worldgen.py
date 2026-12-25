@@ -397,8 +397,8 @@ def make_vanilla_world_profiles():
       "forgotten_lands": (["minecraft:red_sand", "minecraft:red_terracotta", "minecraft:red_concrete"],
                           ["minecraft:red_concrete", "minecraft:red_terracotta", "minecraft:red_sand"]),
     }
-    base_nether_rule = nether["surface_rule"]    base_sequence = base_nether_rule.get("sequence", [base_nether_rule])
-    def has_bedrock_rule(node):
+    base_nether_rule = nether["surface_rule"]
+    base_sequence = base_nether_rule.get("sequence", [base_nether_rule])    def has_bedrock_rule(node):
         if isinstance(node, dict):
             if node.get("type") == "minecraft:block" and node.get("result_state", {}).get("Name") == "minecraft:bedrock":
                 return True
@@ -797,8 +797,7 @@ def make_soulcore_features():
       "config":{
         "barrier":{"type":"minecraft:simple_state_provider","state":{"Name":"minecraft:tuff"}},
         "fluid":{"type":"minecraft:simple_state_provider","state":{"Name":"minecraft:lime_stained_glass"}}      }
-    })    write_json(ROOT / "worldgen/placed_feature" / "acid_pools.json", {      "feature":"soulcore:acid_pool",      "placement":[
-        {"type":"minecraft:rarity_filter","chance":8},
+    })    write_json(ROOT / "worldgen/placed_feature" / "acid_pools.json", {      "feature":"soulcore:acid_pool",      "placement":[        {"type":"minecraft:rarity_filter","chance":8},
         {"type":"minecraft:in_square"},
         {"type":"minecraft:heightmap","heightmap":"WORLD_SURFACE_WG"},
         {"type":"minecraft:biome"}
@@ -1197,8 +1196,7 @@ def _add_wormhole_interior_detail(blocks, variant):
         # Interior partitions stop short of the roof, leaving sightlines through.        mid=(x1+x2)//2
         for z in range(z1+1,z2):            if (z+index)%3 != 0:
                 blocks.append((mid,y1+1,z,wall))        for x,z in ((x1+1,z1+1),(x2-1,z1+1),(x1+1,z2-1),(x2-1,z2-1)):
-            for y in range(y1+1,y2):
-                blocks.append((x,y,z,foundation))
+            for y in range(y1+1,y2):                blocks.append((x,y,z,foundation))
         blocks.append(((x1+x2)//2,y1+1,(z1+z2)//2,accent))
     # A second broken cross-street and a raised central platform.
     for x in range(3,29):
