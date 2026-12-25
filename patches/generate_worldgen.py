@@ -19,6 +19,25 @@ DIMENSION_TYPE_BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-d
 NETHER_TYPE_BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/dimension_type/the_nether.json"
 MINECRAFT_ROOT = Path("src/main/resources/data/minecraft")
 
+def fetch_url(url, timeout=30, attempts=7):
+    """Retry transient upstream errors so a temporary raw-GitHub 503 cannot abort generation."""
+    import time
+    last_error = None
+    for attempt in range(attempts):
+        try:
+            request = urllib.request.Request(
+                url, headers={"User-Agent": "SoulCore-worldgen-generator"}
+            )
+            return urllib.request.urlopen(request, timeout=timeout)
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as exc:
+            last_error = exc
+            status = getattr(exc, "code", None)
+            if status not in (None, 429, 500, 502, 503, 504) and not isinstance(exc, TimeoutError):
+                raise
+            if attempt + 1 < attempts:
+                time.sleep(min(2 ** attempt, 20))
+    raise RuntimeError(f"Unable to fetch {url} after {attempts} attempts: {last_error}") from last_error
+
 BIOME_BASE = "https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/worldgen/biome/{}.json"
 BIOME_SOURCES = {
  "underend": {
