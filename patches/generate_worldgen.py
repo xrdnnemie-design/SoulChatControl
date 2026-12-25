@@ -1042,21 +1042,9 @@ def make_nether_biomes():
         canonical_nether_features = get_biome_template("nether_wastes").get("features", [])
         template["features"] = list(canonical_nether_features)
         template["features"] += [[] for _ in range(11 - len(template["features"]))]
-        # Nether Wastes has mushroom patches in its final decoration step.
-        # Remove that generic vegetation layer: each SoulCore Nether biome
-        # receives its own curated flora/geology plan below instead of all six
-        # looking like Nether Wastes with a different floor palette.
-        template["features"][9] = []
-        template["features"] = add_biome_signature("nether", name, template["features"])
-        # Nether custom biomes retain only the canonical Nether Wastes
-        # vanilla feature graph; visual identity comes from SoulCore-owned
-        # configured/placed features and the per-biome surface palettes.
-        if name in ("obsidian_mountains", "ashen_sea"):
-            for step in range(6, 11):
-                template["features"][step] = [
-                    f for f in template["features"][step]
-                    if not any(token in json.dumps(f) for token in ("crimson_", "warped_", "fungus", "roots"))
-                ]
+        # Keep the canonical Nether Wastes feature graph byte-for-byte identical
+        # across all custom Nether biomes. Biome-only placed features can
+        # introduce cross-biome ordering cycles against vanilla Basalt Deltas.
         write_json(ROOT / "worldgen/biome" / f"nether_{name}.json", template)
         t,h,offset = point
         entries.append({"biome":f"soulcore:nether_{name}","parameters":{
