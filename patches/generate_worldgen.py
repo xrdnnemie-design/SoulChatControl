@@ -520,9 +520,7 @@ BIOME_FEATURES = {
    9:["minecraft:crimson_fungi","minecraft:crimson_forest_vegetation","minecraft:weeping_vines"]
   },
   "obsidian_mountains": {
-   4:["minecraft:delta","minecraft:small_basalt_columns","minecraft:large_basalt_columns"],
-   2:["soulcore:nether_obsidian_core"],
-   7:["minecraft:basalt_blobs","minecraft:blackstone_blobs"]
+   2:["soulcore:nether_obsidian_core"]
   },
   "ashen_sea": {
    2:["soulcore:nether_ashen_core","minecraft:basalt_pillar"],
@@ -634,7 +632,7 @@ BIOME_ACCENTS = {
  },
  "nether": {
   "crimson_thickets": {7:["minecraft:patch_crimson_roots"]},
-  "obsidian_mountains": {4:["minecraft:small_basalt_columns"]},
+  "obsidian_mountains": {},
   "ashen_sea": {7:["minecraft:ore_soul_sand"]},
   "soul_forests": {9:["minecraft:warped_fungi"]},
   "crystal_caverns": {2:["soulcore:nether_prism"]},
