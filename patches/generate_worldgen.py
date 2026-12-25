@@ -397,7 +397,8 @@ def make_vanilla_world_profiles():
       "forgotten_lands": (["minecraft:red_sand", "minecraft:red_terracotta", "minecraft:red_concrete"],
                           ["minecraft:red_concrete", "minecraft:red_terracotta", "minecraft:red_sand"]),
     }
-    base_nether_rule = nether["surface_rule"]    base_sequence = base_nether_rule.get("sequence", [base_nether_rule])
+    base_nether_rule = nether["surface_rule"]
+    base_sequence = base_nether_rule.get("sequence", [base_nether_rule])
     def has_bedrock_rule(node):
         if isinstance(node, dict):
             if node.get("type") == "minecraft:block" and node.get("result_state", {}).get("Name") == "minecraft:bedrock":
