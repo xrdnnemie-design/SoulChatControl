@@ -936,7 +936,7 @@ def make_ground_detail_features():
             ]
           })
 
-def isolate_nether_vanilla_features(features):
+def isolate_nether_vanilla_features(features, biome_name):
     # Vanilla Nether biomes share placed-feature IDs with globally fixed
     # decoration steps. Reusing those IDs in a custom biome at another step
     # creates a cross-biome dependency cycle during chunk generation.
@@ -949,8 +949,9 @@ def isolate_nether_vanilla_features(features):
                 isolated.append(feature_id)
                 continue
             path = feature_id.split(":", 1)[1]
-            clone_id = f"soulcore:nether_vanilla_{path}"
-            clone_path = ROOT / "worldgen/placed_feature" / f"nether_vanilla_{path}.json"
+            clone_name = f"nether_{biome_name}_vanilla_{path}"
+            clone_id = f"soulcore:{clone_name}"
+            clone_path = ROOT / "worldgen/placed_feature" / f"{clone_name}.json"
             if not clone_path.exists():
                 url = f"https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/worldgen/placed_feature/{path}.json"
                 with fetch_url(url, timeout=30) as response:
@@ -1020,7 +1021,7 @@ def make_biome(dim, row):
     features = list(features) + [[] for _ in range(11 - len(features))]
     features = add_biome_signature(dim, name, features)
     if dim == "nether":
-        features = isolate_nether_vanilla_features(features)
+        features = isolate_nether_vanilla_features(features, name)
     # Add biome-specific worn trails and sparse lantern markers after the
     # ecological feature signature, without replacing existing trees/grass.
     for suffix in ("trail", "lanterns"):
