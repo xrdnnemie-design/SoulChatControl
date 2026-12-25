@@ -936,6 +936,31 @@ def make_ground_detail_features():
             ]
           })
 
+def isolate_nether_vanilla_features(features):
+    # Vanilla Nether biomes share placed-feature IDs with globally fixed
+    # decoration steps. Reusing those IDs in a custom biome at another step
+    # creates a cross-biome dependency cycle during chunk generation.
+    # Clone each referenced vanilla placed-feature definition into SoulCore's
+    # namespace, preserving its configured feature and placement behavior.
+    for step, entries in enumerate(features):
+        isolated = []
+        for feature_id in entries:
+            if not feature_id.startswith("minecraft:"):
+                isolated.append(feature_id)
+                continue
+            path = feature_id.split(":", 1)[1]
+            clone_id = f"soulcore:nether_vanilla_{path}"
+            clone_path = ROOT / "worldgen/placed_feature" / f"nether_vanilla_{path}.json"
+            if not clone_path.exists():
+                url = f"https://raw.githubusercontent.com/misode/mcmeta/1.21.11-data/data/minecraft/worldgen/placed_feature/{path}.json"
+                with fetch_url(url, timeout=30) as response:
+                    placed = json.loads(response.read())
+                write_json(clone_path, placed)
+            isolated.append(clone_id)
+        features[step] = isolated
+    return features
+
+
 def make_biome(dim, row):
     name, grass, water, sky, fog, particle = row
     # Copy valid vanilla generation content from a biome with a similar
@@ -994,6 +1019,8 @@ def make_biome(dim, row):
         raise ValueError(f"{dim}: vanilla biome {source_name} has {len(features)} feature steps (expected at most 11)")
     features = list(features) + [[] for _ in range(11 - len(features))]
     features = add_biome_signature(dim, name, features)
+    if dim == "nether":
+        features = isolate_nether_vanilla_features(features)
     # Add biome-specific worn trails and sparse lantern markers after the
     # ecological feature signature, without replacing existing trees/grass.
     for suffix in ("trail", "lanterns"):
