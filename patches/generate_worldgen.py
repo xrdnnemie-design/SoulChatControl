@@ -593,7 +593,7 @@ DETAIL_FEATURES = {
   "obsidian_mountains": {4:["minecraft:large_basalt_columns"],7:["minecraft:blackstone_blobs"]},
   "ashen_sea": {7:["minecraft:patch_soul_fire"]},
   "soul_forests": {9:["minecraft:twisting_vines","minecraft:nether_sprouts"]},
-  "crystal_caverns": {},
+  "crystal_caverns": {7:["minecraft:ore_quartz_nether","minecraft:ore_magma"],9:["minecraft:glowstone_extra"]},
   "forgotten_lands": {7:["minecraft:ore_magma","minecraft:ore_quartz_nether"]}
  }
 }
