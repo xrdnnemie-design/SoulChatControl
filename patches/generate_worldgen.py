@@ -300,7 +300,7 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
                   "then_run":{
                     "type":"minecraft:condition",
                     "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":layer,"secondary_depth_range":4,"surface_type":"ceiling"},
-                    "then_run":{"type":"minecraft:block","result_state":{"Name":ceiling[layer]}}
+                    "then_run":{"type":"minecraft:block","result_state":{"Name":ceiling[layer % len(ceiling)]}}
                   }
                 })
     # Preserve bedrock boundaries before biome surface overrides, otherwise
