@@ -956,10 +956,12 @@ def make_biome(dim, row):
     })
     features = template.get("features", [])
     carvers = template.get("carvers", [])
-    if dim in ("underend", "wormhole", "iznanka"):
-      # These dimensions use explicit per-biome feature plans below. Inheriting
-      # Plains/End feature baselines made unrelated vanilla vegetation appear
-      # in every biome and visually flattened the biome differences.
+    if dim in ("underend", "wormhole", "iznanka", "nether"):
+      # All custom dimensions use explicit per-biome feature plans below.
+      # Inheriting different vanilla Nether feature graphs can duplicate
+      # signatures or introduce global placed-feature ordering cycles.
+      # Nether flora and geology is added explicitly through the per-biome
+      # feature tables, including each biome own landmark core.
       features = [[] for _ in range(11)]
     # Crystal Mire is the one deliberately cave-heavy UnderEnd region:
     # add the vanilla cave and canyon carvers to the otherwise floating-island
