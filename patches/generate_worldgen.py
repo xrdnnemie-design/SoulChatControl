@@ -798,7 +798,12 @@ def make_soulcore_features():
       "config":{
         "barrier":{"type":"minecraft:simple_state_provider","state":{"Name":"minecraft:tuff"}},
         "fluid":{"type":"minecraft:simple_state_provider","state":{"Name":"minecraft:lime_stained_glass"}}      }
-    })    write_json(ROOT / "worldgen/placed_feature" / "acid_pools.json", {      "feature":"soulcore:acid_pool",      "placement":[        {"type":"minecraft:rarity_filter","chance":8},        {"type":"minecraft:in_square"},
+    })
+    write_json(ROOT / "worldgen/placed_feature" / "acid_pools.json", {
+      "feature":"soulcore:acid_pool",
+      "placement":[
+        {"type":"minecraft:rarity_filter","chance":8},
+        {"type":"minecraft:in_square"},
         {"type":"minecraft:heightmap","heightmap":"WORLD_SURFACE_WG"},
         {"type":"minecraft:biome"}
       ]
