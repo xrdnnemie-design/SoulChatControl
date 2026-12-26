@@ -304,7 +304,8 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     # remaining palette materials were only written as deeper vertical layers.
     # Split the top layer into broad noise-driven patches so every palette is
     # visible across the actual terrain, while retaining layered subsoil.
-    noise_edges = [-1.7976931348623157e308, -0.12, -0.04, 0.04, 0.12, 1.7976931348623157e308]
+    # Wide, contiguous bands select palette materials across large surface regions.
+    noise_edges = [-1.7976931348623157e308, -0.48, -0.16, 0.16, 0.48, 1.7976931348623157e308]
     for row, palette, ceiling in zip(rows, surfaces[dim], ceilings or [None] * len(rows)):
         biome_id = f"soulcore:{dim}_{row[0]}"
         for layer, surface in enumerate(palette):
@@ -324,6 +325,16 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
                         }
                       }
                     })
+                # Guaranteed biome-specific fallback if the noise sampler misses all bands.
+                rules.append({
+                  "type":"minecraft:condition",
+                  "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
+                  "then_run":{
+                    "type":"minecraft:condition",
+                    "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":0,"secondary_depth_range":4,"surface_type":"floor"},
+                    "then_run":{"type":"minecraft:block","result_state":{"Name":palette[0]}}
+                  }
+                })
             else:
                 rules.append({
                   "type":"minecraft:condition",
@@ -1578,23 +1589,25 @@ def make_procedural_structures():
         "builder": _iznanka_rift_template, "prefix": "surface_fissure"
       },
       "underend_ruins": {
-        "biomes": ["soulcore:underend_ashen_wastes", "soulcore:underend_dead_stars",
-                   "soulcore:underend_echo_fields", "soulcore:underend_obsidian_ridges",
-                   "soulcore:underend_shattered_crown", "soulcore:underend_crystal_mire"],
-        "spacing": 80, "separation": 36, "salt": 7182931,
+        "biomes": [f"soulcore:underend_{name}" for name in (
+                   "ashen_wastes", "crystal_mire", "dead_stars", "echo_fields",
+                   "obsidian_ridges", "soul_mist", "black_ice", "shattered_crown",
+                   "void_gardens", "celestial_sky")],
+        "spacing": 32, "separation": 12, "salt": 7182931,
         "builder": _underend_template, "prefix": "silent_citadel"
       },
       "underend_mineral_formations": {
         "biomes": ["soulcore:underend_crystal_mire", "soulcore:underend_shattered_crown",
                    "soulcore:underend_celestial_sky"],
-        "spacing": 56, "separation": 24, "salt": 4819207,
+        "spacing": 40, "separation": 16, "salt": 4819207,
         "builder": _underend_mineral_template, "prefix": "mineral_crown"
       },
       "wormhole_ruins": {
-        "biomes": ["soulcore:wormhole_rusted_meadows", "soulcore:wormhole_hollow_highlands",
-                   "soulcore:wormhole_ashen_coast", "soulcore:wormhole_red_static",
-                   "soulcore:wormhole_fractured_grove", "soulcore:wormhole_silent_dunes"],
-        "spacing": 72, "separation": 32, "salt": 9135721,
+        "biomes": [f"soulcore:wormhole_{name}" for name in (
+                   "rusted_meadows", "upside_down_forest", "glass_marsh", "hollow_highlands",
+                   "ashen_coast", "red_static", "sunken_fields", "fractured_grove",
+                   "silent_dunes", "inverted_sky")],
+        "spacing": 32, "separation": 12, "salt": 9135721,
         "builder": _wormhole_template, "prefix": "stranded_quarter"
       }
     }
