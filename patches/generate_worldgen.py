@@ -1585,7 +1585,7 @@ def make_procedural_structures():
     definitions = {
       "iznanka_rifts": {
         "biomes": "#minecraft:is_overworld",
-        "spacing": 32, "separation": 12, "salt": 7291043,
+        "spacing": 8, "separation": 3, "salt": 7291043,
         "builder": _iznanka_rift_template, "prefix": "surface_fissure"
       },
       "underend_ruins": {
@@ -1593,13 +1593,13 @@ def make_procedural_structures():
                    "ashen_wastes", "crystal_mire", "dead_stars", "echo_fields",
                    "obsidian_ridges", "soul_mist", "black_ice", "shattered_crown",
                    "void_gardens", "celestial_sky")],
-        "spacing": 32, "separation": 12, "salt": 7182931,
+        "spacing": 12, "separation": 4, "salt": 7182931,
         "builder": _underend_template, "prefix": "silent_citadel"
       },
       "underend_mineral_formations": {
         "biomes": ["soulcore:underend_crystal_mire", "soulcore:underend_shattered_crown",
                    "soulcore:underend_celestial_sky"],
-        "spacing": 40, "separation": 16, "salt": 4819207,
+        "spacing": 16, "separation": 5, "salt": 4819207,
         "builder": _underend_mineral_template, "prefix": "mineral_crown"
       },
       "wormhole_ruins": {
@@ -1607,7 +1607,7 @@ def make_procedural_structures():
                    "rusted_meadows", "upside_down_forest", "glass_marsh", "hollow_highlands",
                    "ashen_coast", "red_static", "sunken_fields", "fractured_grove",
                    "silent_dunes", "inverted_sky")],
-        "spacing": 32, "separation": 12, "salt": 9135721,
+        "spacing": 12, "separation": 4, "salt": 9135721,
         "builder": _wormhole_template, "prefix": "stranded_quarter"
       }
     }
