@@ -297,81 +297,46 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
       ],
       "wormhole": []
     }[dim] if dim in ("underend", "wormhole") else []
-    # Wormhole uses irregular multi-material strata: several close hues and
-    # rough textures per biome prevent the old single-block painted terrain.
+    # Do not paint the terrain with stacked palette layers or random noise patches.
+    # Each biome gets one coherent natural ground material. The rest of its palette
+    # must appear in three-dimensional formations and vegetation features, not strata.
+    ground_materials = {
+      "underend": {
+        "ashen_wastes":"minecraft:soul_soil", "crystal_mire":"minecraft:mud",
+        "dead_stars":"minecraft:sculk", "echo_fields":"minecraft:coarse_dirt",
+        "obsidian_ridges":"minecraft:basalt", "soul_mist":"minecraft:soul_soil",
+        "black_ice":"minecraft:packed_ice", "shattered_crown":"minecraft:tuff",
+        "void_gardens":"minecraft:moss_block", "celestial_sky":"minecraft:calcite"
+      },
+      "wormhole": {
+        "rusted_meadows":"minecraft:coarse_dirt", "upside_down_forest":"minecraft:warped_nylium",
+        "glass_marsh":"minecraft:mud", "hollow_highlands":"minecraft:tuff",
+        "ashen_coast":"minecraft:sand", "red_static":"minecraft:red_sand",
+        "sunken_fields":"minecraft:mud", "fractured_grove":"minecraft:podzol",
+        "silent_dunes":"minecraft:sand", "inverted_sky":"minecraft:calcite"
+      },
+      "iznanka": {
+        "mirror_pines":"minecraft:podzol", "pale_bloom":"minecraft:grass_block",
+        "night_bog":"minecraft:mud", "hanging_vales":"minecraft:grass_block",
+        "bonewood":"minecraft:white_terracotta", "blue_embers":"minecraft:blue_ice",
+        "muted_orchard":"minecraft:podzol", "withered_sea":"minecraft:gravel",
+        "far_echoes":"minecraft:podzol", "floating_crown":"minecraft:grass_block"
+      }
+    }
     rules = []
-    # The first palette block used to cover the entire exposed surface; the
-    # remaining palette materials were only written as deeper vertical layers.
-    # Split the top layer into broad noise-driven patches so every palette is
-    # visible across the actual terrain, while retaining layered subsoil.
-    # Wide, contiguous bands select palette materials across large surface regions.
-    noise_edges = [-1.7976931348623157e308, -0.48, -0.16, 0.16, 0.48, 1.7976931348623157e308]
-    for row, palette, ceiling in zip(rows, surfaces[dim], ceilings or [None] * len(rows)):
+    for row in rows:
         biome_id = f"soulcore:{dim}_{row[0]}"
-        for layer, surface in enumerate(palette):
-            if layer == 0:
-                for patch_index, patch_block in enumerate(palette):
-                    rules.append({
-                      "type":"minecraft:condition",
-                      "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
-                      "then_run":{
-                        "type":"minecraft:condition",
-                        "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":0,"secondary_depth_range":4,"surface_type":"floor"},
-                        "then_run":{
-                          "type":"minecraft:condition",
-                          "if_true":{"type":"minecraft:noise_threshold","noise":"minecraft:surface",
-                                     "min_threshold":noise_edges[patch_index],"max_threshold":noise_edges[patch_index+1]},
-                          "then_run":{"type":"minecraft:block","result_state":{"Name":patch_block}}
-                        }
-                      }
-                    })
-                # Guaranteed biome-specific fallback if the noise sampler misses all bands.
-                rules.append({
-                  "type":"minecraft:condition",
-                  "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
-                  "then_run":{
-                    "type":"minecraft:condition",
-                    "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":0,"secondary_depth_range":4,"surface_type":"floor"},
-                    "then_run":{"type":"minecraft:block","result_state":{"Name":palette[0]}}
-                  }
-                })
-            else:
-                rules.append({
-                  "type":"minecraft:condition",
-                  "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
-                  "then_run":{
-                    "type":"minecraft:condition",
-                    "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":layer,"secondary_depth_range":4,"surface_type":"floor"},
-                    "then_run":{"type":"minecraft:block","result_state":{"Name":surface}}
-                  }
-                })
-            if ceiling is not None:
-                if layer == 0:
-                    for patch_index, patch_block in enumerate(ceiling):
-                        rules.append({
-                          "type":"minecraft:condition",
-                          "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
-                          "then_run":{
-                            "type":"minecraft:condition",
-                            "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":0,"secondary_depth_range":4,"surface_type":"ceiling"},
-                            "then_run":{
-                              "type":"minecraft:condition",
-                              "if_true":{"type":"minecraft:noise_threshold","noise":"minecraft:surface",
-                                         "min_threshold":noise_edges[patch_index],"max_threshold":noise_edges[patch_index+1]},
-                              "then_run":{"type":"minecraft:block","result_state":{"Name":patch_block}}
-                            }
-                          }
-                        })
-                else:
-                    rules.append({
-                      "type":"minecraft:condition",
-                      "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
-                      "then_run":{
-                        "type":"minecraft:condition",
-                        "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":layer,"secondary_depth_range":4,"surface_type":"ceiling"},
-                        "then_run":{"type":"minecraft:block","result_state":{"Name":ceiling[layer % len(ceiling)]}}
-                      }
-                    })
+        ground = ground_materials[dim][row[0]]
+        rules.append({
+          "type":"minecraft:condition",
+          "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
+          "then_run":{
+            "type":"minecraft:condition",
+            "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":0,"secondary_depth_range":4,"surface_type":"floor"},
+            "then_run":{"type":"minecraft:block","result_state":{"Name":ground}}
+          }
+        })
+    # Keep the natural ceiling material; no artificial horizontal ceiling strata.
     # Preserve bedrock boundaries before biome surface overrides, otherwise
     # a custom floor/ceiling rule could replace the bedrock roof or floor.
     base_rule = data["surface_rule"]
