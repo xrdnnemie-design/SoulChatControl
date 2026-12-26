@@ -733,46 +733,46 @@ def make_soulcore_features():
     crystal_geode("violet_cathedral", "minecraft:deepslate",
                   "minecraft:calcite", "minecraft:amethyst_block", 32, -48, 48, 1.15)
     crystal_geode("fractured_geode", "minecraft:tuff",
-                  "minecraft:crying_obsidian", "minecraft:amethyst_block", 36, -32, 96, 1.0)
+                  "minecraft:crying_obsidian", "minecraft:amethyst_block", 84, -32, 96, 1.0)
     crystal_geode("nether_prism", "minecraft:blackstone",
-                  "minecraft:quartz_block", "minecraft:amethyst_block", 42, 8, 210, 1.2)
+                  "minecraft:quartz_block", "minecraft:amethyst_block", 88, 8, 210, 1.2)
 
     # Each Nether region receives its own SoulCore-owned geode landmark.
     # These unique placed-feature IDs avoid importing conflicting vanilla
     # biome feature orders while keeping every biome visually distinct.
     crystal_geode("nether_crimson_core", "minecraft:netherrack",
-                  "minecraft:crimson_nylium", "minecraft:shroomlight", 44, 8, 210, 1.0,
+                  "minecraft:crimson_nylium", "minecraft:shroomlight", 96, 8, 210, 1.0,
                   crystal_accent=False)
     crystal_geode("nether_obsidian_core", "minecraft:basalt",
-                  "minecraft:blackstone", "minecraft:crying_obsidian", 42, 8, 210, 1.1,
+                  "minecraft:blackstone", "minecraft:crying_obsidian", 92, 8, 210, 1.1,
                   crystal_accent=False)
     crystal_geode("nether_ashen_core", "minecraft:soul_sand",
-                  "minecraft:soul_soil", "minecraft:bone_block", 46, 8, 210, 1.0,
+                  "minecraft:soul_soil", "minecraft:bone_block", 104, 8, 210, 1.0,
                   crystal_accent=False)
     crystal_geode("nether_soul_core", "minecraft:warped_nylium",
-                  "minecraft:warped_wart_block", "minecraft:shroomlight", 44, 8, 210, 1.0,
+                  "minecraft:warped_wart_block", "minecraft:shroomlight", 96, 8, 210, 1.0,
                   crystal_accent=False)
     crystal_geode("nether_forgotten_core", "minecraft:red_sandstone",
-                  "minecraft:red_terracotta", "minecraft:gold_block", 48, 8, 210, 1.0,
+                  "minecraft:red_terracotta", "minecraft:gold_block", 112, 8, 210, 1.0,
                   crystal_accent=False)
     # Crystal Mire: muddy cavern floors with several mineral families embedded
     # in broad, irregular geode chambers. These are deliberately rare landmarks.
     crystal_geode("mire_crystal_geode", "minecraft:mud",
-                  "minecraft:clay", "minecraft:amethyst_block", 28, -58, 20, 1.6)
+                  "minecraft:clay", "minecraft:amethyst_block", 72, -58, 20, 1.6)
     crystal_geode("emerald_crystal_geode", "minecraft:deepslate",
-                  "minecraft:tuff", "minecraft:emerald_block", 32, -54, 12, 1.35,
+                  "minecraft:tuff", "minecraft:emerald_block", 84, -54, 12, 1.35,
                   crystal_accent=False)
     crystal_geode("quartz_crystal_geode", "minecraft:calcite",
-                  "minecraft:dripstone_block", "minecraft:quartz_block", 30, -42, 32, 1.4,
+                  "minecraft:dripstone_block", "minecraft:quartz_block", 80, -42, 32, 1.4,
                   crystal_accent=False)
     crystal_geode("turquoise_crystal_geode", "minecraft:stone",
-                  "minecraft:prismarine_bricks", "minecraft:prismarine", 34, -56, 16, 1.25,
+                  "minecraft:prismarine_bricks", "minecraft:prismarine", 88, -56, 16, 1.25,
                   crystal_accent=False)
     crystal_geode("rose_crystal_geode", "minecraft:deepslate",
-                  "minecraft:calcite", "minecraft:pink_concrete", 38, -52, 18, 1.2,
+                  "minecraft:calcite", "minecraft:pink_concrete", 96, -52, 18, 1.2,
                   crystal_accent=False)
     crystal_geode("gold_crystal_geode", "minecraft:tuff",
-                  "minecraft:raw_gold_block", "minecraft:ochre_froglight", 42, -48, 22, 1.3,
+                  "minecraft:raw_gold_block", "minecraft:ochre_froglight", 104, -48, 22, 1.3,
                   crystal_accent=False)
 
     # Surface grave markers are intentionally sparse and only place on solid
@@ -1521,20 +1521,20 @@ def make_procedural_structures():
         "biomes": ["soulcore:underend_ashen_wastes", "soulcore:underend_dead_stars",
                    "soulcore:underend_echo_fields", "soulcore:underend_obsidian_ridges",
                    "soulcore:underend_shattered_crown", "soulcore:underend_crystal_mire"],
-        "spacing": 44, "separation": 20, "salt": 7182931,
+        "spacing": 80, "separation": 36, "salt": 7182931,
         "builder": _underend_template, "prefix": "silent_citadel"
       },
       "underend_mineral_formations": {
         "biomes": ["soulcore:underend_crystal_mire", "soulcore:underend_shattered_crown",
                    "soulcore:underend_celestial_sky"],
-        "spacing": 30, "separation": 14, "salt": 4819207,
+        "spacing": 56, "separation": 24, "salt": 4819207,
         "builder": _underend_mineral_template, "prefix": "mineral_crown"
       },
       "wormhole_ruins": {
         "biomes": ["soulcore:wormhole_rusted_meadows", "soulcore:wormhole_hollow_highlands",
                    "soulcore:wormhole_ashen_coast", "soulcore:wormhole_red_static",
                    "soulcore:wormhole_fractured_grove", "soulcore:wormhole_silent_dunes"],
-        "spacing": 38, "separation": 17, "salt": 9135721,
+        "spacing": 72, "separation": 32, "salt": 9135721,
         "builder": _wormhole_template, "prefix": "stranded_quarter"
       }
     }
