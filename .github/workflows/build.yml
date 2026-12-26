@@ -595,7 +595,7 @@ jobs:
           for attempt in range(30):
               try:
                   rcon = socket.create_connection(("127.0.0.1", 25575), timeout=10)
-                  rcon.settimeout(70)
+                  rcon.settimeout(120)
                   break
               except OSError:
                   time.sleep(1)
@@ -615,7 +615,7 @@ jobs:
               request_id = request_counter
               request_counter += 1
               send_rcon(rcon, request_id, 2, text)
-              deadline = time.time() + 70
+              deadline = time.time() + 120
               while time.time() < deadline:
                   response_id, response_type, response = receive_rcon(rcon)
                   if response_id == request_id:
@@ -680,6 +680,23 @@ jobs:
               if missing_biomes:
                   details = "; ".join(f"{biome} ({dimension}): {response}" for dimension, biome, response in missing_biomes)
                   raise SystemExit(f"Unreachable custom biomes: {details}")
+
+              # Regression-test the command that previously froze the server.
+              structure_targets = (
+                  ("minecraft:overworld", "soulcore:iznanka_rifts"),
+                  ("soulcore:underend", "soulcore:underend_ruins"),
+                  ("soulcore:underend", "soulcore:underend_mineral_formations"),
+                  ("soulcore:wormhole", "soulcore:wormhole_ruins"),
+              )
+              for dimension, structure in structure_targets:
+                  started = time.monotonic()
+                  response = command(f"execute in {dimension} run locate structure {structure}")
+                  elapsed = time.monotonic() - started
+                  if not coordinate_pattern.search(response):
+                      raise SystemExit(f"Structure locate failed for {structure} in {dimension} after {elapsed:.1f}s: {response}")
+                  if elapsed > 90:
+                      raise SystemExit(f"Structure locate too slow for {structure} in {dimension}: {elapsed:.1f}s")
+                  print(f"Located {structure} in {dimension} in {elapsed:.1f}s: {response}", flush=True)
           except BaseException:
               try:
                   command("stop")
