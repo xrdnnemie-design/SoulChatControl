@@ -300,28 +300,67 @@ def make_noise_settings(dim, preset, block, min_y, height, rows):
     # Wormhole uses irregular multi-material strata: several close hues and
     # rough textures per biome prevent the old single-block painted terrain.
     rules = []
+    # The first palette block used to cover the entire exposed surface; the
+    # remaining palette materials were only written as deeper vertical layers.
+    # Split the top layer into broad noise-driven patches so every palette is
+    # visible across the actual terrain, while retaining layered subsoil.
+    noise_edges = [-1.7976931348623157e308, -0.12, -0.04, 0.04, 0.12, 1.7976931348623157e308]
     for row, palette, ceiling in zip(rows, surfaces[dim], ceilings or [None] * len(rows)):
         biome_id = f"soulcore:{dim}_{row[0]}"
         for layer, surface in enumerate(palette):
-            rules.append({
-              "type":"minecraft:condition",
-              "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
-              "then_run":{
-                "type":"minecraft:condition",
-                "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":layer,"secondary_depth_range":4,"surface_type":"floor"},
-                "then_run":{"type":"minecraft:block","result_state":{"Name":surface}}
-              }
-            })
-            if ceiling is not None:
+            if layer == 0:
+                for patch_index, patch_block in enumerate(palette):
+                    rules.append({
+                      "type":"minecraft:condition",
+                      "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
+                      "then_run":{
+                        "type":"minecraft:condition",
+                        "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":0,"secondary_depth_range":4,"surface_type":"floor"},
+                        "then_run":{
+                          "type":"minecraft:condition",
+                          "if_true":{"type":"minecraft:noise_threshold","noise":"minecraft:surface",
+                                     "min_threshold":noise_edges[patch_index],"max_threshold":noise_edges[patch_index+1]},
+                          "then_run":{"type":"minecraft:block","result_state":{"Name":patch_block}}
+                        }
+                      }
+                    })
+            else:
                 rules.append({
                   "type":"minecraft:condition",
                   "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
                   "then_run":{
                     "type":"minecraft:condition",
-                    "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":layer,"secondary_depth_range":4,"surface_type":"ceiling"},
-                    "then_run":{"type":"minecraft:block","result_state":{"Name":ceiling[layer % len(ceiling)]}}
+                    "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":layer,"secondary_depth_range":4,"surface_type":"floor"},
+                    "then_run":{"type":"minecraft:block","result_state":{"Name":surface}}
                   }
                 })
+            if ceiling is not None:
+                if layer == 0:
+                    for patch_index, patch_block in enumerate(ceiling):
+                        rules.append({
+                          "type":"minecraft:condition",
+                          "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
+                          "then_run":{
+                            "type":"minecraft:condition",
+                            "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":0,"secondary_depth_range":4,"surface_type":"ceiling"},
+                            "then_run":{
+                              "type":"minecraft:condition",
+                              "if_true":{"type":"minecraft:noise_threshold","noise":"minecraft:surface",
+                                         "min_threshold":noise_edges[patch_index],"max_threshold":noise_edges[patch_index+1]},
+                              "then_run":{"type":"minecraft:block","result_state":{"Name":patch_block}}
+                            }
+                          }
+                        })
+                else:
+                    rules.append({
+                      "type":"minecraft:condition",
+                      "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
+                      "then_run":{
+                        "type":"minecraft:condition",
+                        "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,"offset":layer,"secondary_depth_range":4,"surface_type":"ceiling"},
+                        "then_run":{"type":"minecraft:block","result_state":{"Name":ceiling[layer % len(ceiling)]}}
+                      }
+                    })
     # Preserve bedrock boundaries before biome surface overrides, otherwise
     # a custom floor/ceiling rule could replace the bedrock roof or floor.
     base_rule = data["surface_rule"]
@@ -436,20 +475,41 @@ def make_vanilla_world_profiles():
     boundary_rules = [rule for rule in base_sequence if has_bedrock_rule(rule)]
     remaining_rules = [rule for rule in base_sequence if not has_bedrock_rule(rule)]
     layered_rules = []
+    noise_edges = [-1.7976931348623157e308, -0.12, -0.04, 0.04, 0.12, 1.7976931348623157e308]
     for biome_name, (floor_palette, ceiling_palette) in nether_palettes.items():
         biome_id = f"soulcore:nether_{biome_name}"
         for surface_type, palette in (("floor", floor_palette), ("ceiling", ceiling_palette)):
             for layer, block_name in enumerate(palette):
-                layered_rules.append({
-                  "type":"minecraft:condition",
-                  "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
-                  "then_run":{
-                    "type":"minecraft:condition",
-                    "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,
-                               "offset":layer,"secondary_depth_range":4,"surface_type":surface_type},
-                    "then_run":{"type":"minecraft:block","result_state":{"Name":block_name}}
-                  }
-                })
+                if layer == 0:
+                    # Mosaic the whole exposed floor/ceiling with all five
+                    # palette materials instead of burying four of them.
+                    for patch_index, patch_block in enumerate(palette):
+                        layered_rules.append({
+                          "type":"minecraft:condition",
+                          "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
+                          "then_run":{
+                            "type":"minecraft:condition",
+                            "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,
+                                       "offset":0,"secondary_depth_range":4,"surface_type":surface_type},
+                            "then_run":{
+                              "type":"minecraft:condition",
+                              "if_true":{"type":"minecraft:noise_threshold","noise":"minecraft:surface",
+                                         "min_threshold":noise_edges[patch_index],"max_threshold":noise_edges[patch_index+1]},
+                              "then_run":{"type":"minecraft:block","result_state":{"Name":patch_block}}
+                            }
+                          }
+                        })
+                else:
+                    layered_rules.append({
+                      "type":"minecraft:condition",
+                      "if_true":{"type":"minecraft:biome","biome_is":[biome_id]},
+                      "then_run":{
+                        "type":"minecraft:condition",
+                        "if_true":{"type":"minecraft:stone_depth","add_surface_depth":True,
+                                   "offset":layer,"secondary_depth_range":4,"surface_type":surface_type},
+                        "then_run":{"type":"minecraft:block","result_state":{"Name":block_name}}
+                      }
+                    })
     nether["surface_rule"] = {
       "type":"minecraft:sequence",
       "sequence":boundary_rules + layered_rules + remaining_rules
