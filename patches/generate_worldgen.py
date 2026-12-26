@@ -1585,7 +1585,7 @@ def make_procedural_structures():
     definitions = {
       "iznanka_rifts": {
         "biomes": "#minecraft:is_overworld",
-        "spacing": 72, "separation": 36, "salt": 7291043,
+        "spacing": 32, "separation": 12, "salt": 7291043,
         "builder": _iznanka_rift_template, "prefix": "surface_fissure"
       },
       "underend_ruins": {
